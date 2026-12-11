@@ -7,7 +7,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>Duo 全息舞台</title>
-<meta name="claude:search" content="A head-tracked glasses-free 3D hologram stage for folding phones. The front camera follows the viewer's face and an off-axis projection makes a small singing character appear to stand on the half-folded screen. Supports flip fold, book fold and single screen, and loading your own VRM or GLB model.">
+<meta name="claude:search" content="A head-tracked glasses-free 3D hologram stage for folding phones. The front camera follows the viewer's face and an off-axis projection makes three small original characters sing and dance on the half-folded screen to built-in synthesized songs or your own music file. Supports flip fold, book fold and single screen, and loading your own VRM or GLB model.">
 <style>
 /* VOICE: 小巧的夜間演唱會舞台，介面退到最後
    IDEA: 摺疊手機變成一個有深度的玻璃展示盒
@@ -36,7 +36,7 @@ button,select,input{font:inherit;color:inherit}
 </style>
 <div id="start"><div class="box">
   <h1>Duo 全息舞台</h1>
-  <p>手機半摺立在桌上，前鏡頭追蹤你的臉；頭往旁邊移，角色的角度就跟著轉。</p>
+  <p>手機半摺立在桌上，前鏡頭追蹤你的臉；頭往旁邊移，角色的角度就跟著轉。按下開始會一起播放音樂。</p>
   <button class="btn" id="goCam">開啟前鏡頭開始</button>
   <button class="btn ghost" id="goTouch">不用鏡頭，用手指拖曳試玩</button>
   <div id="msg"></div>
@@ -63,6 +63,14 @@ button,select,input{font:inherit;color:inherit}
 <button id="gear" aria-label="設定">⚙︎</button>
 <div id="hud"></div>
 <video id="prev" playsinline muted></video>
+<style>
+#dock{position:fixed;left:max(10px,env(safe-area-inset-left));bottom:max(12px,env(safe-area-inset-bottom));display:flex;gap:8px;z-index:10}
+#dock button{min-height:44px;padding:0 16px;border-radius:22px;border:1px solid rgba(255,255,255,.18);background:rgba(20,16,44,.6);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);font-size:15px}
+#toast{position:fixed;left:50%;top:22%;transform:translate(-50%,-6px);padding:8px 18px;border-radius:20px;background:rgba(20,16,44,.8);font-size:18px;font-weight:700;opacity:0;transition:opacity .2s,transform .2s;pointer-events:none;z-index:11}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+</style>
+<div id="dock"><button id="playBtn" aria-pressed="false">▶ 音樂</button><button id="castBtn">換角色</button></div>
+<div id="toast"></div>
 <div id="sheet" role="dialog" aria-label="設定">
   <h2>設定 <button id="close" aria-label="關閉">×</button></h2>
   <div class="row"><label for="mode">擺放方式</label>
@@ -84,13 +92,21 @@ button,select,input{font:inherit;color:inherit}
   </div>
 
   <div class="sec">角色</div>
-  <div class="row"><label for="ht">角色高度</label><input type="range" id="ht" min="5" max="16" step="0.5"><output id="htO"></output></div>
+  <div class="row"><label for="cast">上台角色</label>
+    <select id="cast"><option value="rei">小蕾（麥克風主唱）</option><option value="hoshi">小星（魔法棒）</option><option value="kai">阿凱（街舞）</option><option value="all">三人同台</option></select><span></span></div>
+  <div class="row"><label for="ht">角色高度</label><input type="range" id="ht" min="4" max="16" step="0.5"><output id="htO"></output></div>
   <div class="chips">
     <label class="chip" style="display:inline-flex;align-items:center">載入 VRM / GLB 模型<input type="file" id="file" accept=".vrm,.glb,.gltf"></label>
-    <button class="chip" id="useDefault">換回原創角色</button>
     <button class="chip" id="reset">重設全部</button>
   </div>
-  <p class="note" id="modelNote">預設是原創角色「小蕾」。想放自己的角色，請載入你有權使用的 VRM 或 GLB 模型，模型只在你的手機上讀取，不會上傳。</p>
+  <p class="note" id="modelNote">小蕾、小星、阿凱都是原創角色。想放自己的角色，請載入你有權使用的 VRM 或 GLB 模型，模型只在你的手機上讀取，不會上傳；載入後從「上台角色」選回原創角色即可換回。</p>
+
+  <div class="sec">音樂</div>
+  <div class="row"><label for="track">曲目</label>
+    <select id="track"><option value="auto">跟著角色換歌</option><option value="rei">小蕾〈星光麥克風〉</option><option value="hoshi">小星〈夜空許願〉</option><option value="kai">阿凱〈街角節拍〉</option><option value="file">我的音樂檔</option></select><span></span></div>
+  <div class="row"><label for="vol">音量</label><input type="range" id="vol" min="0" max="1" step="0.05"><output id="volO"></output></div>
+  <div class="chips"><label class="chip" style="display:inline-flex;align-items:center">選自己的音樂檔（mp3 / m4a）<input type="file" id="mfile" accept="audio/*"></label></div>
+  <p class="note" id="musicNote">三首都是即時合成的原創小曲，角色會跟著節拍跳舞、嘴巴跟著音量動。沒聲音的話，把 iPhone 側邊靜音開關打開再試。</p>
 </div>
 
 <script type="importmap">
@@ -109,11 +125,11 @@ const $ = id => document.getElementById(id);
 const V = (x=0,y=0,z=0) => new THREE.Vector3(x,y,z);
 
 /* ---------- 設定 ---------- */
-const DEF = {mode:'flip',fold:105,wcm:7.2,fov:70,ipd:6.3,camx:0,smooth:0.5,flipx:false,showprev:false,room:true,hudon:false,ht:6};
+const DEF = {mode:'flip',fold:105,wcm:7.2,fov:70,ipd:6.3,camx:0,smooth:0.5,flipx:false,showprev:false,room:true,hudon:false,ht:6,cast:'rei',track:'auto',vol:0.7};
 let S = {...DEF};
 try{ Object.assign(S, JSON.parse(localStorage.getItem('duoHolo')||'{}')); }catch(e){}
 const save = () => { try{ localStorage.setItem('duoHolo', JSON.stringify(S)); }catch(e){} };
-const fmt = {fold:v=>v+'°',wcm:v=>(+v).toFixed(1)+'cm',fov:v=>v+'°',ipd:v=>(+v).toFixed(1)+'cm',camx:v=>(+v).toFixed(1)+'cm',smooth:v=>(+v).toFixed(2),ht:v=>v+'cm'};
+const fmt = {fold:v=>v+'°',wcm:v=>(+v).toFixed(1)+'cm',fov:v=>v+'°',ipd:v=>(+v).toFixed(1)+'cm',camx:v=>(+v).toFixed(1)+'cm',smooth:v=>(+v).toFixed(2),ht:v=>v+'cm',vol:v=>Math.round(v*100)+'%'};
 function bindUI(){
   for(const k of Object.keys(DEF)){
     const el=$(k); if(!el) continue;
@@ -122,7 +138,11 @@ function bindUI(){
     el.oninput = () => {
       S[k] = el.type==='checkbox' ? el.checked : (el.tagName==='SELECT' ? el.value : +el.value);
       if(fmt[k]) $(k+'O').textContent=fmt[k](S[k]);
-      save(); applySettings();
+      save();
+      if(k==='cast'){ setCast(S.cast); return; }
+      if(k==='track'){ music.restart(); return; }
+      if(k==='vol'){ music.setVol(S.vol); return; }
+      applySettings();
     };
   }
 }
@@ -174,57 +194,106 @@ const ring = new THREE.Mesh(new THREE.TorusGeometry(4.3,0.08,8,96), ringMat); ri
 const glow = new THREE.Mesh(new THREE.CircleGeometry(6,48), new THREE.MeshBasicMaterial({color:0xff7a8a, transparent:true, opacity:.12, depthWrite:false}));
 glow.rotation.x=-Math.PI/2; glow.position.y=0.02; podium.add(glow);
 
-/* ---------- 原創角色「小蕾」：珊瑚色短鮑伯頭、奶油色連帽洋裝、手拿麥克風 ---------- */
-function buildRei(){
-  const g = new THREE.Group();
-  const skin=toon(0xffe2d2), hair=toon(0xff7a8a), hairD=toon(0xe85a72), dress=toon(0xfff4e0), trim=toon(0xffc24a), shoe=toon(0x4b3a8c), dark=new THREE.MeshBasicMaterial({color:0x35234a}), white=new THREE.MeshBasicMaterial({color:0xffffff}), blushM=new THREE.MeshBasicMaterial({color:0xff9fb0,transparent:true,opacity:.7});
+/* ---------- 原創角色：小蕾、小星、阿凱（全由幾何體組成） ---------- */
+function starGeo(r1,r2,depth){
+  const s=new THREE.Shape();
+  for(let i=0;i<10;i++){ const a=Math.PI/2+i*Math.PI/5, r=i%2?r2:r1, x=Math.cos(a)*r, y=Math.sin(a)*r; i?s.lineTo(x,y):s.moveTo(x,y); }
+  s.closePath(); const g=new THREE.ExtrudeGeometry(s,{depth,bevelEnabled:false}); g.translate(0,0,-depth/2); return g;
+}
+const CHARS = {
+  rei:  {name:'小蕾', hair:0xff7a8a, hairD:0xe85a72, top:0xfff4e0, bottom:0xfff4e0, trim:0xffc24a, shoe:0x4b3a8c, style:'bob',  outfit:'dress',  prop:'mic',  dance:'sway',  song:'rei'},
+  hoshi:{name:'小星', hair:0x9b8cff, hairD:0x7563e6, top:0xffffff, bottom:0x2f3a7a, trim:0xe5484d, shoe:0x2f3a7a, style:'buns', outfit:'sailor', prop:'wand', dance:'wand',  song:'hoshi'},
+  kai:  {name:'阿凱', hair:0x4a2f28, hairD:0x33201b, top:0xff9a3c, bottom:0x3b5bdb, trim:0xe5484d, shoe:0xf4f1ea, style:'spiky',outfit:'pants',  prop:'none', dance:'hiphop',song:'kai'},
+};
+function buildChar(key){
+  const C = CHARS[key], g = new THREE.Group();
+  const skin=toon(0xffe2d2), hair=toon(C.hair), hairD=toon(C.hairD), top=toon(C.top), bottom=toon(C.bottom), trim=toon(C.trim), shoe=toon(C.shoe);
+  const dark=new THREE.MeshBasicMaterial({color:0x35234a}), white=new THREE.MeshBasicMaterial({color:0xffffff}), blushM=new THREE.MeshBasicMaterial({color:0xff9fb0,transparent:true,opacity:.7});
   const body = new THREE.Group(); g.add(body);
-  // 腿與鞋
   for(const s of [-1,1]){
     const leg = mesh(new THREE.CylinderGeometry(0.28,0.24,2.3,12), skin, .08); leg.position.set(s*0.55,1.35,0); body.add(leg);
     const sh = mesh(new THREE.SphereGeometry(0.42,16,12), shoe); sh.scale.set(1,0.6,1.45); sh.position.set(s*0.55,0.25,0.15); body.add(sh);
   }
-  // 洋裝
-  const skirt = mesh(new THREE.CylinderGeometry(0.95,1.85,2.6,28), dress); skirt.position.y=3.5; body.add(skirt);
-  const hem = mesh(new THREE.TorusGeometry(1.83,0.12,8,40), trim, 0); hem.rotation.x=Math.PI/2; hem.position.y=2.25; body.add(hem);
-  const star = new THREE.Mesh(new THREE.CircleGeometry(0.32,5), new THREE.MeshBasicMaterial({color:0xffc24a})); star.position.set(0,4.25,1.13); star.rotation.z=Math.PI/2; body.add(star);
-  const hood = mesh(new THREE.TorusGeometry(0.85,0.28,10,24,Math.PI*1.2), dress); hood.position.set(0,4.85,-0.35); hood.rotation.set(-0.5,0,-Math.PI*0.1); body.add(hood);
-  // 手臂
+  if(C.outfit==='dress'){
+    const skirt = mesh(new THREE.CylinderGeometry(0.95,1.85,2.6,28), top); skirt.position.y=3.5; body.add(skirt);
+    const hem = mesh(new THREE.TorusGeometry(1.83,0.12,8,40), trim, 0); hem.rotation.x=Math.PI/2; hem.position.y=2.25; body.add(hem);
+    const st = new THREE.Mesh(starGeo(0.34,0.15,0.08), new THREE.MeshBasicMaterial({color:C.trim})); st.position.set(0,4.2,1.12); st.rotation.x=-0.3; body.add(st);
+    const hood = mesh(new THREE.TorusGeometry(0.85,0.28,10,24,Math.PI*1.2), top); hood.position.set(0,4.85,-0.35); hood.rotation.set(-0.5,0,-Math.PI*0.1); body.add(hood);
+  } else if(C.outfit==='sailor'){
+    const skirt = mesh(new THREE.CylinderGeometry(1.0,1.75,1.5,28), bottom); skirt.position.y=2.95; body.add(skirt);
+    const shirt = mesh(new THREE.CylinderGeometry(0.92,1.08,1.7,24), top); shirt.position.y=4.4; body.add(shirt);
+    const collar = mesh(new THREE.CylinderGeometry(1.0,1.12,0.35,24,1,true,Math.PI*0.65,Math.PI*1.7), bottom, .03); collar.position.y=5.05; body.add(collar);
+    for(const s of [-1,1]){ const rb=mesh(new THREE.ConeGeometry(0.28,0.55,4),trim,.05); rb.rotation.z=s*Math.PI/2; rb.position.set(s*0.26,4.85,1.0); body.add(rb); }
+    const knot = mesh(new THREE.SphereGeometry(0.14,10,8), trim, .05); knot.position.set(0,4.85,1.02); body.add(knot);
+  } else {
+    const shorts = mesh(new THREE.CylinderGeometry(1.0,1.1,1.0,24), bottom); shorts.position.y=2.75; body.add(shorts);
+    const hoodie = mesh(new THREE.CylinderGeometry(0.95,1.12,2.2,24), top); hoodie.position.y=4.25; body.add(hoodie);
+    const pocket = mesh(new THREE.BoxGeometry(1.1,0.45,0.12), toon(0xe9852a), .04); pocket.position.set(0,3.7,1.04); body.add(pocket);
+    const hood = mesh(new THREE.TorusGeometry(0.8,0.3,10,24,Math.PI), top); hood.position.set(0,5.05,-0.45); hood.rotation.set(-0.9,0,0); body.add(hood);
+    for(const s of [-1,1]){ const cord=new THREE.Mesh(new THREE.CylinderGeometry(0.04,0.04,0.6,6), white); cord.position.set(s*0.25,4.85,1.02); body.add(cord); }
+  }
   const arms = {};
   for(const s of [-1,1]){
-    const sh = new THREE.Group(); sh.position.set(s*1.05,4.55,0); body.add(sh);
-    const up = mesh(new THREE.CapsuleGeometry(0.24,1.1,6,10), dress); up.position.y=-0.65; sh.add(up);
+    const sh = new THREE.Group(); sh.position.set(s*1.05,4.6,0); body.add(sh);
+    const up = mesh(new THREE.CapsuleGeometry(0.24,1.1,6,10), top); up.position.y=-0.65; sh.add(up);
     const el = new THREE.Group(); el.position.y=-1.3; sh.add(el);
-    const lo = mesh(new THREE.CapsuleGeometry(0.2,0.9,6,10), skin); lo.position.y=-0.55; el.add(lo);
+    const lo = mesh(new THREE.CapsuleGeometry(0.2,0.9,6,10), C.outfit==='pants'?top:skin); lo.position.y=-0.55; el.add(lo);
+    if(C.outfit==='pants'){ const hand=mesh(new THREE.SphereGeometry(0.24,10,8), skin); hand.position.y=-1.15; el.add(hand); }
     arms[s<0?'L':'R'] = {sh, el};
   }
-  // 麥克風
-  const mic = new THREE.Group();
-  const micH = mesh(new THREE.CylinderGeometry(0.1,0.07,0.9,10), toon(0x3a3550)); mic.add(micH);
-  const micB = mesh(new THREE.SphereGeometry(0.24,14,10), toon(0xd8d4e8)); micB.position.y=0.55; mic.add(micB);
-  mic.position.y=-1.05; mic.rotation.x=-0.3; arms.R.el.add(mic);
-  // 頭
-  const head = new THREE.Group(); head.position.y=6.55; body.add(head);
+  if(C.prop==='mic'){
+    const mic = new THREE.Group();
+    mic.add(mesh(new THREE.CylinderGeometry(0.1,0.07,0.9,10), toon(0x3a3550)));
+    const b = mesh(new THREE.SphereGeometry(0.24,14,10), toon(0xd8d4e8)); b.position.y=0.55; mic.add(b);
+    mic.position.y=-1.05; mic.rotation.x=-0.3; arms.R.el.add(mic);
+  } else if(C.prop==='wand'){
+    const w = new THREE.Group();
+    w.add(mesh(new THREE.CylinderGeometry(0.06,0.06,1.6,8), toon(0xffffff), .08));
+    const st = mesh(starGeo(0.45,0.2,0.16), toon(0xffd34a), .06); st.position.y=0.95; w.add(st);
+    w.position.y=-1.1; w.rotation.x=-0.6; arms.R.el.add(w);
+  }
+  const head = new THREE.Group(); head.position.y=6.6; body.add(head);
   const face = mesh(new THREE.SphereGeometry(1.55,32,24), skin); face.scale.set(1,0.95,0.95); head.add(face);
   const back = mesh(new THREE.SphereGeometry(1.72,32,24,0,Math.PI*2,0,Math.PI*0.62), hair); back.position.set(0,0.05,-0.15); back.rotation.x=-0.62; head.add(back);
-  for(const s of [-1,1]){ // 鮑伯側髮
-    const lock = mesh(new THREE.CapsuleGeometry(0.5,1.3,6,12), hair); lock.position.set(s*1.38,-0.55,0.05); lock.rotation.z=s*0.12; head.add(lock);
-    const tip = mesh(new THREE.SphereGeometry(0.5,12,10), hairD,0); tip.position.set(s*1.42,-1.3,0.1); tip.scale.set(1,0.6,1); head.add(tip);
+  if(C.style==='bob'||C.style==='buns'){
+    for(const s of [-1,1]){
+      const lock = mesh(new THREE.CapsuleGeometry(0.45,C.style==='bob'?1.3:0.9,6,12), hair); lock.position.set(s*1.38,C.style==='bob'?-0.55:-0.35,0.05); lock.rotation.z=s*0.12; head.add(lock);
+      if(C.style==='bob'){ const tip = mesh(new THREE.SphereGeometry(0.5,12,10), hairD,0); tip.position.set(s*1.42,-1.3,0.1); tip.scale.set(1,0.6,1); head.add(tip); }
+    }
+    for(let i=-2;i<=2;i++){
+      const b = mesh(new THREE.CapsuleGeometry(0.32,0.7,4,10), i%2?hairD:hair, .04); b.position.set(i*0.48,0.78-Math.abs(i)*0.08,1.18-Math.abs(i)*0.12); b.rotation.set(0.5,0,-i*0.18); head.add(b);
+    }
   }
-  for(let i=-2;i<=2;i++){ // 瀏海
-    const b = mesh(new THREE.CapsuleGeometry(0.32,0.7,4,10), i%2?hairD:hair, .04); b.position.set(i*0.48,0.78-Math.abs(i)*0.08,1.18-Math.abs(i)*0.12); b.rotation.set(0.5,0,-i*0.18); head.add(b);
+  if(C.style==='bob'){
+    const bow = new THREE.Group(); bow.position.set(1.0,1.25,0.6); head.add(bow);
+    for(const s of [-1,1]){ const w=mesh(new THREE.ConeGeometry(0.32,0.6,4),trim,.05); w.rotation.z=s*Math.PI/2; w.position.x=s*0.3; bow.add(w); }
   }
-  const bow = new THREE.Group(); bow.position.set(1.0,1.25,0.6); head.add(bow);
-  for(const s of [-1,1]){ const w=mesh(new THREE.ConeGeometry(0.32,0.6,4),trim,.05); w.rotation.z=s*Math.PI/2; w.position.x=s*0.3; bow.add(w); }
+  if(C.style==='buns'){
+    for(const s of [-1,1]){
+      const bun = mesh(new THREE.SphereGeometry(0.62,18,14), hair); bun.position.set(s*1.05,1.35,-0.25); head.add(bun);
+      const tie = mesh(new THREE.TorusGeometry(0.42,0.1,8,20), trim, .04); tie.position.set(s*0.85,1.05,-0.2); tie.rotation.set(Math.PI/2.4,0,s*0.7); head.add(tie);
+    }
+    const clip = mesh(starGeo(0.28,0.12,0.1), toon(0xffd34a), .06); clip.position.set(-0.95,0.75,1.0); clip.rotation.y=-0.5; head.add(clip);
+  }
+  if(C.style==='spiky'){
+    for(let i=0;i<11;i++){
+      const a = -Math.PI*0.95 + i*(Math.PI*0.95*2/10);
+      const sp = mesh(new THREE.ConeGeometry(0.5,1.3,7), i%2?hairD:hair, .05);
+      sp.position.set(Math.sin(a)*1.5, 1.0+Math.cos(a)*0.2, Math.cos(a)*1.25-0.25);
+      sp.lookAt(sp.position.clone().multiplyScalar(2).add(V(0,1.2,0))); sp.rotateX(Math.PI/2); head.add(sp);
+    }
+    for(let i=-1;i<=1;i++){ const f=mesh(new THREE.ConeGeometry(0.34,0.8,6), hair, .05); f.position.set(i*0.55,1.05,1.2); f.rotation.set(2.0,0,-i*0.3); head.add(f); }
+    const band = mesh(new THREE.TorusGeometry(1.6,0.16,10,40), trim, .04); band.position.y=0.45; band.rotation.x=Math.PI/2-0.25; head.add(band);
+  }
   const eyes=[];
   for(const s of [-1,1]){
-    const e = new THREE.Mesh(new THREE.SphereGeometry(0.26,16,12), dark); e.scale.set(0.8,1.25,0.35); e.position.set(s*0.55,-0.05,1.43); head.add(e);
+    const e = new THREE.Mesh(new THREE.SphereGeometry(0.26,16,12), dark); e.scale.set(0.8,C.style==='spiky'?1.05:1.25,0.35); e.position.set(s*0.55,-0.05,1.43); head.add(e);
     const hl = new THREE.Mesh(new THREE.SphereGeometry(0.08,8,6), white); hl.position.set(s*0.55+0.08,0.1,1.52); head.add(hl);
     const bl = new THREE.Mesh(new THREE.CircleGeometry(0.22,16), blushM); bl.position.set(s*0.95,-0.45,1.28); bl.rotation.y=s*0.5; head.add(bl);
-    eyes.push(e, hl);
+    e.userData.sy = e.scale.y; eyes.push(e, hl);
   }
   const mouth = new THREE.Mesh(new THREE.TorusGeometry(0.16,0.04,6,16,Math.PI), dark); mouth.position.set(0,-0.55,1.45); mouth.rotation.z=Math.PI; head.add(mouth);
-  g.userData = {body, head, arms, eyes, mouth, baseH: 8.35};
+  g.userData = {key, dance:C.dance, body, head, arms, eyes, mouth, baseH: 8.4, blinkAt: 1+Math.random()*3, phase: Math.random()};
   return g;
 }
 
@@ -237,30 +306,48 @@ function noteTex(ch, color){
 const noteMats = [['♪','#ff9db0'],['♫','#ffd36b'],['♪','#b7a6ff'],['★','#fff4e0']].map(([c,col])=>new THREE.SpriteMaterial({map:noteTex(c,col), transparent:true, depthWrite:false}));
 const notes=[];
 function spawnNote(burst=false){
+  if(notes.length>60) return;
   const sp = new THREE.Sprite(noteMats[Math.random()*noteMats.length|0]);
-  const a = Math.random()*Math.PI*2;
-  const sc=S.ht/9; sp.position.set(Math.cos(a)*1.5*sc, (5+Math.random()*3)*sc, Math.sin(a)*sc);
+  const a = Math.random()*Math.PI*2, sc=S.ht/9, spread = S.cast==='all'?2.4:1;
+  sp.position.set(Math.cos(a)*1.5*sc*spread, (5+Math.random()*3)*sc, Math.sin(a)*sc);
   sp.userData = {v:V((Math.random()-.5)*(burst?5:1.6), 1.2+Math.random()*(burst?3:1.2), 1.5+Math.random()*(burst?5:2.5)), life:0, max:3+Math.random()*1.5};
   sp.scale.setScalar(0.01); stage.add(sp); notes.push(sp);
 }
 
-/* ---------- 角色管理（原創 / 載入的模型） ---------- */
-let actor = null, actorKind='rei', vrm=null, mixer=null, jumpT=-9;
+/* ---------- 角色管理（原創三人 / 載入的模型） ---------- */
+let actors = [], vrm=null, mixer=null, modelObj=null, jumpT=-9;
 const lookTarget = new THREE.Object3D(); scene.add(lookTarget);
-function setActor(obj, kind){
-  if(actor){ stage.remove(actor); }
+function clearActors(){
+  for(const a of actors) stage.remove(a);
+  actors=[];
   if(vrm){ VRMUtils.deepDispose(vrm.scene); vrm=null; }
-  mixer=null; actor=obj; actorKind=kind; stage.add(obj); fitActor();
+  modelObj=null; mixer=null;
 }
-function fitActor(){
-  podium.scale.setScalar(S.ht/9);
-  if(!actor) return;
-  if(actorKind==='rei'){ actor.scale.setScalar(S.ht/actor.userData.baseH); return; }
-  actor.scale.setScalar(1); actor.updateMatrixWorld(true);
-  const box = new THREE.Box3().setFromObject(actor); const h = box.max.y-box.min.y || 1;
-  const k = S.ht/h; actor.scale.setScalar(k); actor.position.y = -box.min.y*k + 0.35;
+function setCast(key){
+  clearActors();
+  const keys = key==='all' ? ['hoshi','rei','kai'] : [key];
+  for(const k of keys){ const a=buildChar(k); actors.push(a); stage.add(a); }
+  fitActors();
+  music.onCastChange();
 }
-setActor(buildRei(),'rei');
+function setModel(obj){
+  clearActors(); modelObj=obj; actors=[obj]; stage.add(obj); fitActors();
+}
+function fitActors(){
+  const group = actors.length>1;
+  podium.scale.setScalar(S.ht/9*(group?1.3:1));
+  if(modelObj){
+    modelObj.scale.setScalar(1); modelObj.position.set(0,0,0); modelObj.updateMatrixWorld(true);
+    const box = new THREE.Box3().setFromObject(modelObj); const h = box.max.y-box.min.y || 1;
+    const k = S.ht/h; modelObj.scale.setScalar(k); modelObj.position.y = -box.min.y*k + 0.35; return;
+  }
+  const sc = S.ht/8.4*(group?0.62:1), gap = S.ht*0.4;
+  actors.forEach((a,i)=>{
+    a.scale.setScalar(sc);
+    a.position.set(group?(i-1)*gap:0, 0.35, group?(i===1?0.4:-0.9):0);
+    a.rotation.y = group?(1-i)*0.18:0;
+  });
+}
 
 const loader = new GLTFLoader(); loader.register(p=>new VRMLoaderPlugin(p));
 $('file').onchange = e => {
@@ -273,19 +360,111 @@ $('file').onchange = e => {
     if(v){
       VRMUtils.removeUnnecessaryVertices(gltf.scene);
       VRMUtils.rotateVRM0(v);
-      setActor(v.scene,'vrm'); vrm=v;
+      setModel(v.scene); vrm=v;
       if(v.lookAt) v.lookAt.target = lookTarget;
       const hb=n=>v.humanoid?.getNormalizedBoneNode(n);
       if(hb('leftUpperArm')) hb('leftUpperArm').rotation.z = 1.15;
       if(hb('rightUpperArm')) hb('rightUpperArm').rotation.z = -1.15;
     } else {
-      setActor(gltf.scene,'glb');
+      setModel(gltf.scene);
       if(gltf.animations?.length){ mixer=new THREE.AnimationMixer(gltf.scene); mixer.clipAction(gltf.animations[0]).play(); }
     }
     $('modelNote').textContent='已載入：'+f.name;
   }, undefined, err => { $('modelNote').textContent='讀不進這個檔案：'+(err?.message||err); });
 };
-$('useDefault').onclick = () => { setActor(buildRei(),'rei'); $('modelNote').textContent='已換回原創角色「小蕾」。'; };
+
+/* ---------- 音樂：三首原創小曲（WebAudio 即時合成）＋ 自己的音樂檔 ---------- */
+const MAJ=[0,2,4,5,7,9,11], MIN=[0,2,3,5,7,8,10];
+const SONGS = {
+  rei: {title:'小蕾〈星光麥克風〉', bpm:126, root:60, scale:MAJ, lead:'square', leadCut:3200, leadG:.11, arp:false, pad:'sus',
+    chords:[0,4,5,3,0,4,3,4],
+    mel:[[4,4,5,4,2,0,2,-1],[1,1,2,1,4,-1,4,-1],[5,5,7,5,4,2,4,-1],[3,2,1,2,3,-1,-1,-1],[4,4,5,4,7,7,9,7],[8,7,6,7,4,-1,4,-1],[5,7,8,7,5,3,5,-1],[6,5,4,1,4,-1,-1,-1]],
+    k:'x...x...x...x...', s:'....x.......x...', h:'..x...x...x...x.', b:'r.r.o.r.r.r.o.5.'},
+  hoshi:{title:'小星〈夜空許願〉', bpm:96, root:65, scale:MAJ, lead:'triangle', leadCut:5000, leadG:.2, arp:true, pad:'sus',
+    chords:[3,4,2,5,1,4,0,0],
+    mel:[[7,-1,6,-1,5,-1,4,5],[6,-1,5,-1,4,-1,1,2],[4,-1,2,-1,4,5,6,-1],[5,-1,-1,-1,4,2,0,2],[3,-1,4,-1,5,-1,3,1],[4,-1,5,-1,6,-1,8,7],[7,-1,-1,-1,6,5,4,2],[4,-1,-1,-1,-1,-1,-1,-1]],
+    k:'x.......x.x.....', s:'....x.......x...', h:'x.x.x.x.x.x.x.x.', b:'r.......r...5...'},
+  kai: {title:'阿凱〈街角節拍〉', bpm:138, root:57, scale:MIN, lead:'sawtooth', leadCut:2200, leadG:.1, arp:false, pad:'stab',
+    chords:[0,5,6,0,0,5,3,4],
+    mel:[[0,-1,0,2,-1,3,2,0],[4,-1,4,-1,3,2,0,-1],[0,-1,0,2,-1,3,2,0],[6,-1,5,-1,4,-1,-1,-1],[7,-1,7,6,-1,4,6,7],[9,-1,7,-1,6,4,2,-1],[3,-1,3,4,-1,6,4,3],[4,-1,6,-1,4,-1,-1,-1]],
+    k:'x..x..x...x..x..', s:'....x..x....x...', h:'xxxxxxxxxxxxxxxx', b:'r.ro..r.r.ro.r5o', st:'..x...x...x..x..'},
+};
+const music = (()=>{
+  let ctx=null, master, an, buf, delay, noise, playing=false, t0=0, step=0, nextT=0, timer=null, song=null, el=null, elSrc=null, fileURL=null, fileName='';
+  const mtof = m => 440*Math.pow(2,(m-69)/12);
+  function init(){
+    if(ctx) return;
+    ctx = new (window.AudioContext||window.webkitAudioContext)();
+    try{ if(navigator.audioSession) navigator.audioSession.type='playback'; }catch(e){}
+    master=ctx.createGain(); const comp=ctx.createDynamicsCompressor(); an=ctx.createAnalyser(); an.fftSize=1024; buf=new Float32Array(an.fftSize);
+    master.connect(comp); comp.connect(an); an.connect(ctx.destination);
+    delay=ctx.createDelay(1); const fb=ctx.createGain(); fb.gain.value=.3; const wet=ctx.createGain(); wet.gain.value=.3;
+    delay.connect(fb); fb.connect(delay); delay.connect(wet); wet.connect(master);
+    noise=ctx.createBuffer(1,ctx.sampleRate*.5,ctx.sampleRate); const d=noise.getChannelData(0); for(let i=0;i<d.length;i++) d[i]=Math.random()*2-1;
+    setVol(S.vol);
+  }
+  function setVol(v){ if(master) master.gain.value = v*v; }
+  function env(t,g,a,dcy){ const n=ctx.createGain(); n.gain.setValueAtTime(0.0001,t); n.gain.exponentialRampToValueAtTime(g,t+a); n.gain.exponentialRampToValueAtTime(0.0001,t+a+dcy); return n; }
+  function kick(t){ const o=ctx.createOscillator(), e=env(t,.9,.003,.32); o.frequency.setValueAtTime(150,t); o.frequency.exponentialRampToValueAtTime(42,t+.12); o.connect(e); e.connect(master); o.start(t); o.stop(t+.4); }
+  function nz(t,g,dcy,type,f){ const s=ctx.createBufferSource(); s.buffer=noise; const fl=ctx.createBiquadFilter(); fl.type=type; fl.frequency.value=f; const e=env(t,g,.002,dcy); s.connect(fl); fl.connect(e); e.connect(master); s.start(t); s.stop(t+dcy+.05); }
+  function tone(t,m,dur,type,g,cut,send){
+    const o=ctx.createOscillator(); o.type=type; o.frequency.setValueAtTime(mtof(m),t);
+    const fl=ctx.createBiquadFilter(); fl.type='lowpass'; fl.frequency.value=cut;
+    const e=ctx.createGain(); e.gain.setValueAtTime(0.0001,t); e.gain.exponentialRampToValueAtTime(g,t+.012); e.gain.setValueAtTime(g,t+Math.max(.02,dur*.6)); e.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+    o.connect(fl); fl.connect(e); e.connect(master); if(send) e.connect(delay);
+    o.start(t); o.stop(t+dur+.05);
+  }
+  const note = (S_,i) => S_.root + 12*Math.floor(i/7) + S_.scale[((i%7)+7)%7];
+  function sched(s,t){
+    const so=song, sp=60/so.bpm/4, i=s%16, bar=Math.floor(s/16)%8, ch=so.chords[bar];
+    if(so.k[i]==='x') kick(t);
+    if(so.s[i]==='x'){ nz(t,so===SONGS.hoshi?.12:.32,.16,'bandpass',1800); }
+    if(so.h[i]==='x') nz(t,(i%2?.05:.08)*(so===SONGS.kai?.9:1),.045,'highpass',7000);
+    const bc=so.b[i], broot=note(so,ch)-24;
+    if(bc==='r') tone(t,broot,sp*1.6,'triangle',.32,900);
+    if(bc==='o') tone(t,broot+12,sp*1.4,'triangle',.26,900);
+    if(bc==='5') tone(t,note(so,ch+4)-24,sp*1.4,'triangle',.26,900);
+    const triad=[ch,ch+2,ch+4].map(x=>note(so,x)-12);
+    if(so.pad==='sus' && i===0) triad.forEach(m=>tone(t,m,sp*16*.98,'triangle',.05,1800));
+    if(so.pad==='stab' && so.st[i]==='x') triad.forEach(m=>tone(t,m+12,sp*1.2,'square',.035,1600));
+    if(so.arp) tone(t,triad[i%3]+24+(i%6>2?12:0),sp*1.5,'sine',.045,6000,true);
+    if(i%2===0){
+      const row=so.mel[bar], j=i/2, idx=row[j];
+      if(idx>=0){ let n=1; while(j+n<8 && row[j+n]<0 && n<3) n++; tone(t,note(so,idx)+12,sp*2*n*.9,so.lead,so.leadG,so.leadCut,true); }
+    }
+  }
+  function tick(){ while(nextT < ctx.currentTime+.15){ sched(step,nextT); nextT += 60/song.bpm/4; step++; } }
+  function songKey(){ return S.track==='auto' ? (actors[0]?.userData?.key && S.cast!=='all' ? CHARS[actors[0].userData.key].song : (S.cast==='all'?'rei':'rei')) : S.track; }
+  async function play(){
+    init(); if(ctx.state!=='running') await ctx.resume();
+    stopInner();
+    const k = songKey();
+    if(k==='file'){
+      if(!fileURL){ $('musicNote').textContent='先在下面選一個音樂檔。'; return false; }
+      if(!el){ el=new Audio(); el.loop=true; el.playsInline=true; elSrc=ctx.createMediaElementSource(el); elSrc.connect(master); }
+      if(el.src!==fileURL) el.src=fileURL;
+      await el.play(); song=null;
+      $('musicNote').textContent='播放中：'+fileName;
+    } else {
+      song=SONGS[k]; step=0; t0=ctx.currentTime+.06; nextT=t0; timer=setInterval(tick,25); tick();
+      $('musicNote').textContent='播放中：'+song.title+'（原創曲）';
+    }
+    playing=true; updateBtn(); return true;
+  }
+  function stopInner(){ if(timer){ clearInterval(timer); timer=null; } if(el) el.pause(); playing=false; }
+  function stop(){ stopInner(); updateBtn(); $('musicNote').textContent='已暫停'; }
+  function updateBtn(){ $('playBtn').textContent = playing ? '❚❚ 暫停' : '▶ 音樂'; $('playBtn').setAttribute('aria-pressed', playing); }
+  return {
+    play, stop, toggle(){ return playing?stop():play(); },
+    get playing(){ return playing; },
+    setVol, setFile(f){ if(fileURL) URL.revokeObjectURL(fileURL); fileURL=URL.createObjectURL(f); fileName=f.name; S.track='file'; $('track').value='file'; play(); },
+    onCastChange(){ if(playing && S.track==='auto') play(); },
+    restart(){ if(playing) play(); },
+    beat(){ if(!playing) return performance.now()/1000*1.6; if(song) return (ctx.currentTime-t0)/(60/song.bpm); return el.currentTime*2; },
+    level(){ if(!playing||!an) return 0; an.getFloatTimeDomainData(buf); let s=0; for(let i=0;i<buf.length;i+=2) s+=buf[i]*buf[i]; return Math.min(1,Math.sqrt(s/(buf.length/2))*4); },
+    get isFile(){ return playing && !song; }
+  };
+})();
 
 /* ---------- 面板幾何：每片螢幕在真實空間的位置（公分） ---------- */
 // 每片面板：螢幕上的像素區域 + 實體左下 pa、右下 pb、左上 pc
@@ -323,7 +502,7 @@ function layout(){
   stage.position.z = stageZ;
 }
 function applySettings(){
-  layout(); fitActor();
+  layout(); fitActors();
   roomGrp.visible = S.room;
   $('prev').style.display = S.showprev && video.srcObject ? 'block' : 'none';
   $('hud').style.display = S.hudon ? 'block' : 'none';
@@ -397,7 +576,7 @@ function track(){
 /* ---------- 主迴圈 ---------- */
 const clock = new THREE.Clock();
 const tmp=V(), q=new THREE.Quaternion();
-let blinkAt=2;
+let lastBeat=-1, lastBurst=0;
 function animate(){
   const dt=Math.min(clock.getDelta(),0.05), t=clock.elapsedTime;
   track();
@@ -407,38 +586,65 @@ function animate(){
   eye.lerp(eyeRaw, Math.min(1,Math.max(0.05,k)));
   lookTarget.position.copy(eye);
 
-  // 角色動作
-  const beat = t*2*Math.PI*(112/60), jump = Math.max(0, 1-(t-jumpT)/0.6);
-  if(actor){
-    actor.position.z = 0;
-    if(actorKind==='rei'){
-      const u=actor.userData;
-      u.body.position.y = Math.abs(Math.sin(beat/2))*0.18 + Math.sin(Math.min(1,(t-jumpT)/0.6)*Math.PI)*(jump>0?1.6:0);
-      u.body.rotation.z = Math.sin(beat/2)*0.05;
-      u.arms.R.sh.rotation.set(-1.25+Math.sin(beat)*0.05, 0, 0.35); u.arms.R.el.rotation.x = -1.5;
-      const wave = (Math.sin(t*0.5)>0.6)||jump>0;
-      u.arms.L.sh.rotation.z = wave ? 2.5+Math.sin(t*10)*0.25 : -0.25-Math.sin(beat/2)*0.1;
-      u.arms.L.el.rotation.z = wave ? 0.4 : 0;
-      // 頭轉向觀眾
-      u.head.getWorldPosition(tmp); const dir = eye.clone().sub(tmp);
-      const yaw = THREE.MathUtils.clamp(Math.atan2(dir.x, dir.z), -0.8, 0.8);
-      const pitch = THREE.MathUtils.clamp(Math.atan2(dir.y, Math.hypot(dir.x,dir.z)), -0.45, 0.45);
-      u.head.rotation.y += (yaw - u.head.rotation.y)*0.15;
-      u.head.rotation.x += (-pitch - u.head.rotation.x)*0.15;
-      u.head.rotation.z = Math.sin(beat/2)*0.08;
-      if(t>blinkAt){ const p=(t-blinkAt)/0.14; const s=p<1?Math.max(0.1,Math.abs(1-2*p)):1; u.eyes.forEach((e,i)=>e.scale.y=(i%2?1:1.25)*s); if(p>=1) blinkAt=t+2+Math.random()*3; }
-      u.mouth.scale.setScalar(0.8+Math.abs(Math.sin(beat))*0.6);
-    } else if(vrm){
-      const hb=n=>vrm.humanoid?.getNormalizedBoneNode(n);
-      const sp=hb('spine'); if(sp) sp.rotation.z=Math.sin(beat/2)*0.06;
-      const nk=hb('neck'); if(nk){ nk.getWorldPosition(tmp); const d=eye.clone().sub(tmp); nk.rotation.y=THREE.MathUtils.clamp(Math.atan2(d.x,d.z),-0.6,0.6)*0.7; nk.rotation.x=-THREE.MathUtils.clamp(Math.atan2(d.y,Math.hypot(d.x,d.z)),-0.4,0.4)*0.6; }
-      vrm.update(dt);
+  // 角色動作（跟著音樂節拍）
+  const b = music.beat(), lvl = music.level(), on = music.playing;
+  const E = on ? 1 : 0.35, PI=Math.PI;
+  const jumpP = (t-jumpT)/0.6, jumpY = jumpP>=0 && jumpP<1 ? Math.sin(jumpP*PI)*1.6 : 0;
+  if(on && Math.floor(b)!==lastBeat){ lastBeat=Math.floor(b); if(lastBeat%4===0) { spawnNote(true); spawnNote(); } }
+  if(music.isFile && lvl>0.55 && t-lastBurst>0.35){ lastBurst=t; spawnNote(true); }
+  for(const a of actors){
+    const u=a.userData; if(!u.body) continue;
+    const bb = b + (actors.length>1 ? u.phase*0.15 : 0);
+    const R=u.arms.R, L=u.arms.L;
+    R.el.rotation.set(0,0,0); L.el.rotation.set(0,0,0);
+    u.body.rotation.set(0,0,0);
+    if(u.dance==='sway'){
+      u.body.position.y = Math.abs(Math.sin(PI*bb))*0.22*E + jumpY;
+      u.body.rotation.z = Math.sin(PI*bb)*0.06*E;
+      R.sh.rotation.set(-1.25+Math.sin(2*PI*bb)*0.05, 0, 0.35); R.el.rotation.x = -1.5;
+      const wave = (on ? (Math.floor(bb/8)%2===1) : Math.sin(t*0.5)>0.6) || jumpY>0;
+      L.sh.rotation.set(0,0, wave ? -2.5-Math.sin(t*10)*0.25 : -0.25-Math.sin(PI*bb)*0.12*E);
+      L.el.rotation.z = wave ? -0.4 : 0;
+    } else if(u.dance==='wand'){
+      u.body.position.y = Math.abs(Math.sin(PI*bb))*0.16*E + jumpY;
+      const ph = bb%8, spin = on && ph>=7 ? (ph-7)*2*PI : 0;
+      u.body.rotation.y = spin;
+      u.body.rotation.z = Math.sin(PI*bb/2)*0.08*E;
+      R.sh.rotation.set(0, 0, 1.9 + Math.sin(PI*bb/2)*0.6*E); R.el.rotation.z = 0.5+Math.sin(PI*bb/2)*0.3*E;
+      L.sh.rotation.set(0, 0, -0.7); L.el.rotation.z = 1.6;
+    } else {
+      u.body.position.y = (0.28 - Math.abs(Math.cos(PI*bb))*0.28)*E + jumpY - 0.05*E;
+      u.body.rotation.y = Math.sin(PI*bb/2)*0.35*E;
+      u.body.rotation.z = Math.sin(PI*bb)*0.04*E;
+      const up = Math.floor(bb)%2===0;
+      const pump = on ? (1-((bb%1)))*0.6 : 0;
+      R.sh.rotation.set(up&&on ? -2.6-pump : -0.4-Math.sin(PI*bb)*0.3*E, 0, 0.25); R.el.rotation.x = up&&on ? -0.3 : -1.2;
+      L.sh.rotation.set(!up&&on ? -2.6-pump : -0.4+Math.sin(PI*bb)*0.3*E, 0, -0.25); L.el.rotation.x = !up&&on ? -0.3 : -1.2;
     }
-    if(mixer) mixer.update(dt);
+    // 頭轉向觀眾（扣掉身體本身的轉向）
+    u.head.getWorldPosition(tmp); const dir = eye.clone().sub(tmp);
+    const bodyYaw = a.rotation.y + u.body.rotation.y;
+    let yaw = Math.atan2(dir.x, dir.z) - bodyYaw; yaw = Math.atan2(Math.sin(yaw), Math.cos(yaw));
+    yaw = THREE.MathUtils.clamp(yaw, -0.85, 0.85);
+    const pitch = THREE.MathUtils.clamp(Math.atan2(dir.y, Math.hypot(dir.x,dir.z)), -0.45, 0.45);
+    u.head.rotation.y += (yaw - u.head.rotation.y)*0.18;
+    u.head.rotation.x += (-pitch - u.head.rotation.x)*0.15;
+    u.head.rotation.z = Math.sin(PI*bb)*0.08*E;
+    if(t>u.blinkAt){ const p=(t-u.blinkAt)/0.14; const s=p<1?Math.max(0.1,Math.abs(1-2*p)):1; u.eyes.forEach((e,i)=>{ if(!(i%2)) e.scale.y=e.userData.sy*s; }); if(p>=1) u.blinkAt=t+2+Math.random()*3; }
+    u.mouth.scale.setScalar(on ? 0.7+lvl*1.4 : 0.8+Math.abs(Math.sin(t*2))*0.2);
   }
-  ring.material.color.setHSL((0.97+Math.sin(t*0.3)*0.04)%1, 1, 0.68);
-  glow.material.opacity = 0.1+Math.abs(Math.sin(beat/2))*0.08;
-  if(Math.random()<dt*1.6) spawnNote();
+  if(vrm){
+    const hb=n=>vrm.humanoid?.getNormalizedBoneNode(n);
+    const sp=hb('spine'); if(sp) sp.rotation.z=Math.sin(PI*b)*0.06*E;
+    const hips=hb('hips'); if(hips) hips.position.y = Math.abs(Math.sin(PI*b))*0.02*E;
+    const nk=hb('neck'); if(nk){ nk.getWorldPosition(tmp); const d=eye.clone().sub(tmp); nk.rotation.y=THREE.MathUtils.clamp(Math.atan2(d.x,d.z),-0.6,0.6)*0.7; nk.rotation.x=-THREE.MathUtils.clamp(Math.atan2(d.y,Math.hypot(d.x,d.z)),-0.4,0.4)*0.6; }
+    if(vrm.expressionManager){ try{ vrm.expressionManager.setValue('aa', on?Math.min(1,lvl*1.6):0); }catch(e){} }
+    vrm.update(dt);
+  }
+  if(mixer) mixer.update(dt);
+  ring.material.color.setHSL((0.97+Math.sin(t*0.3)*0.04)%1, 1, 0.6+lvl*0.25);
+  glow.material.opacity = 0.1+Math.abs(Math.sin(PI*b))*0.08*E + lvl*0.15;
+  if(Math.random()<dt*(on?2.4:1.2)) spawnNote();
   for(let i=notes.length-1;i>=0;i--){
     const n=notes[i], u=n.userData; u.life+=dt;
     n.position.addScaledVector(u.v, dt); u.v.multiplyScalar(1-dt*0.4);
@@ -458,14 +664,18 @@ function animate(){
 $('gear').onclick = () => $('sheet').classList.add('open');
 $('close').onclick = () => $('sheet').classList.remove('open');
 $('reset').onclick = () => { S={...DEF}; save(); bindUI(); applySettings(); dragOff.set(0,0,0); };
-function begin(){ $('start').style.display='none'; }
+function begin(){ $('start').style.display='none'; music.play().catch(()=>{}); }
 $('goCam').onclick = async () => {
   try{ await startCamera(); begin(); applySettings(); }
   catch(e){ $('msg').textContent = '鏡頭沒開成功：'+(e.message||e)+'。可以先用手指拖曳試玩。'; }
 };
 $('goTouch').onclick = () => begin();
-bindUI(); resize(); applySettings(); animate();
-window.__duo = {S, eye, panels:()=>panels};
+$('playBtn').onclick = () => { music.toggle(); };
+$('castBtn').onclick = () => { const order=['rei','hoshi','kai','all']; S.cast=order[(order.indexOf(S.cast)+1)%order.length]; $('cast').value=S.cast; save(); setCast(S.cast); showToast(S.cast==='all'?'三人同台':CHARS[S.cast].name); };
+$('mfile').onchange = e => { const f=e.target.files[0]; if(f) music.setFile(f); };
+let toastT=0; function showToast(txt){ const el=$('toast'); el.textContent=txt; el.classList.add('show'); clearTimeout(toastT); toastT=setTimeout(()=>el.classList.remove('show'),1200); }
+bindUI(); resize(); setCast(S.cast); applySettings(); animate();
+window.__duo = {S, eye, panels:()=>panels, music, setCast};
 </script>
 </body>
 </html>
