@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>臺南大學擴增實境導覽</title>
+<meta name="claude:search" content="手機網頁擴增實境校園導覽，開啟鏡頭後畫面上會浮現建築標籤、方向箭頭與地面金色導引線。走到建築前可展開古籍卷軸風格的介紹卡與小問答。整體為紅磚與金色線條的古蹟典雅風格，類似博物館語音導覽。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@400;600;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--brick:#7a2418;--brick2:#4a140d;--gold:#d4ae5c;--gold2:#f1d996;--paper:#f4ead4;--ink:#2b1a12;--shade:rgba(20,8,4,.72)}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:#140805;color:var(--paper);font:16px/1.6 "Noto Serif TC","Songti TC",serif}
+[hidden]{display:none!important}
+button{font:inherit;cursor:pointer}
+button:focus-visible{outline:2px solid var(--gold2);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+#stage{position:fixed;inset:0}
+#cam,#bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#bg{background:radial-gradient(120% 70% at 50% 100%,#5b2a1a 0%,#2a120b 45%,#120604 100%)}
+#bg svg{position:absolute;left:0;right:0;bottom:30%;width:100%;height:40%;opacity:.55}
+#fx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#pins{position:absolute;inset:0;pointer-events:none}
+.pin{position:absolute;top:38%;transform:translate(-50%,-50%);pointer-events:auto;background:none;border:0;color:var(--paper);text-align:center;transition:opacity .3s}
+.pin b{display:block;padding:8px 18px;border:1.5px solid var(--gold);background:var(--shade);font-size:20px;font-weight:900;letter-spacing:.15em;position:relative;box-shadow:0 0 18px rgba(212,174,92,.35)}
+.pin b::before,.pin b::after{content:"";position:absolute;width:10px;height:10px;border:2px solid var(--gold2)}
+.pin b::before{left:-5px;top:-5px;border-right:0;border-bottom:0}
+.pin b::after{right:-5px;bottom:-5px;border-left:0;border-top:0}
+.pin small{display:block;margin-top:4px;font-size:13px;color:var(--gold2)}
+.pin i{display:block;width:1.5px;height:70px;margin:6px auto 0;background:linear-gradient(var(--gold),transparent)}
+.pin.on b{background:rgba(122,36,24,.85);border-color:var(--gold2)}
+.edge{position:absolute;top:38%;width:44px;height:44px;margin-top:-22px;display:grid;place-items:center;color:var(--gold2);font-size:13px;pointer-events:none}
+.edge svg{width:28px;height:28px}
+</style>
+<div id="stage">
+  <div id="bg" hidden>
+    <svg viewBox="0 0 400 120" preserveAspectRatio="xMidYMax slice"><g fill="#a0402a"><rect x="120" y="40" width="160" height="80"/><polygon points="110,42 200,8 290,42"/><rect x="185" y="20" width="30" height="100" fill="#b24a31"/></g><g fill="#2a120b">
+      <rect x="135" y="60" width="12" height="20"/><rect x="160" y="60" width="12" height="20"/><rect x="228" y="60" width="12" height="20"/><rect x="253" y="60" width="12" height="20"/><rect x="193" y="85" width="14" height="35"/></g></svg>
+  </div>
+  <video id="cam" playsinline muted autoplay hidden></video>
+  <canvas id="fx"></canvas>
+  <div id="pins"></div>
+</div>
+
+<style>
+#top{position:fixed;left:0;right:0;top:0;padding:calc(env(safe-area-inset-top) + 10px) 16px 10px;display:flex;align-items:center;gap:12px;background:linear-gradient(rgba(20,8,4,.85),transparent)}
+#top h1{margin:0;font-size:17px;font-weight:900;letter-spacing:.12em;flex:1}
+#top h1 span{display:block;font-size:12px;font-weight:400;color:var(--gold2);letter-spacing:.05em}
+.ib{width:44px;height:44px;border-radius:50%;border:1.5px solid var(--gold);background:var(--shade);color:var(--gold2);display:grid;place-items:center;font-size:15px}
+#compass{width:56px;height:56px;flex:none}
+#mode{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 74px);transform:translateX(-50%);font-size:12px;padding:3px 12px;border:1px solid var(--gold);background:var(--shade);color:var(--gold2);max-width:calc(100% - 24px);text-align:center;transition:opacity .8s}
+#mode.fade{opacity:0}
+</style>
+<header id="top">
+  <svg id="compass" viewBox="-30 -30 60 60"><circle r="27" fill="rgba(20,8,4,.7)" stroke="#d4ae5c" stroke-width="1.5"/><g id="rose"><text y="-16" text-anchor="middle" font-size="10" fill="#f1d996" font-weight="900">北</text><polygon points="0,-12 4,0 0,3 -4,0" fill="#c0392b"/><polygon points="0,12 4,0 0,-3 -4,0" fill="#f4ead4"/></g></svg>
+  <h1>南大府城校區<span id="sub">擴增實境導覽</span></h1>
+  <button class="ib" id="setBtn" aria-label="校正站點位置">設</button>
+</header>
+<div id="mode" hidden></div>
+
+<style>
+#dock{position:fixed;left:0;right:0;bottom:0;padding:12px 14px calc(env(safe-area-inset-bottom) + 14px);background:linear-gradient(transparent,rgba(20,8,4,.92) 35%)}
+#hint{text-align:center;font-size:14px;color:var(--gold2);margin:0 0 10px;min-height:22px}
+#tabs{display:flex;gap:8px}
+#tabs button{flex:1;min-height:48px;border:1.5px solid var(--gold);background:var(--shade);color:var(--paper);font-weight:600;letter-spacing:.1em}
+#tabs button[aria-pressed=true]{background:var(--brick);border-color:var(--gold2);color:#fff}
+#open{display:block;width:100%;margin-top:10px;min-height:50px;border:0;background:linear-gradient(var(--gold2),var(--gold));color:var(--brick2);font-weight:900;font-size:17px;letter-spacing:.2em}
+#open:disabled{opacity:.45}
+</style>
+<footer id="dock">
+  <p id="hint">請選擇要前往的站點</p>
+  <div id="tabs"></div>
+  <button id="open" disabled>展開介紹卷軸</button>
+</footer>
+
+<style>
+.sheet{position:fixed;inset:0;background:rgba(10,4,2,.6);display:flex;align-items:flex-end;justify-content:center;z-index:10}
+.sheet[hidden]{display:none}
+.scroll-card{width:min(560px,100%);max-height:86vh;overflow:auto;background:var(--paper);color:var(--ink);margin:0 10px calc(env(safe-area-inset-bottom) + 10px);padding:26px 22px 22px;border:3px double var(--brick);box-shadow:0 0 0 6px var(--paper),0 0 0 8px var(--gold),0 20px 60px rgba(0,0,0,.6);animation:unroll .55s cubic-bezier(.2,.8,.2,1)}
+@keyframes unroll{from{clip-path:inset(0 0 100% 0);transform:translateY(30px)}to{clip-path:inset(0 0 0 0);transform:none}}
+.scroll-card h2{margin:0;font-size:34px;line-height:1.1;font-weight:900;color:var(--brick);letter-spacing:.12em}
+.scroll-card .era{margin:6px 0 14px;color:#8a6a2e;font-size:14px;border-bottom:1px solid var(--gold);padding-bottom:10px}
+.scroll-card p{margin:0 0 12px}
+.scroll-card ul{margin:0 0 14px;padding-left:1.2em}
+.scroll-card li{margin-bottom:6px}
+.seal{float:right;width:54px;height:54px;border:2px solid var(--brick);color:var(--brick);display:grid;place-items:center;font-weight:900;font-size:13px;line-height:1.15;text-align:center;transform:rotate(-8deg);margin:-4px 0 8px 10px}
+.quiz{background:#ead9b5;padding:14px;margin-top:6px}
+.quiz h3{margin:0 0 8px;font-size:16px;color:var(--brick)}
+.quiz button{display:block;width:100%;min-height:44px;margin-top:6px;text-align:left;padding:8px 12px;border:1px solid #b7955a;background:var(--paper);color:var(--ink)}
+.quiz button.ok{background:#3f6b3a;color:#fff;border-color:#3f6b3a}
+.quiz button.no{background:var(--brick);color:#fff;border-color:var(--brick)}
+.quiz .fb{margin:8px 0 0;font-size:14px;min-height:1.4em}
+.close{display:block;width:100%;min-height:48px;margin-top:16px;border:1.5px solid var(--brick);background:none;color:var(--brick);font-weight:600;letter-spacing:.2em}
+.row{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid #d8c59c}
+.row div{flex:1}
+.row small{display:block;color:#7a6440;font-size:13px}
+.row button{min-height:44px;padding:0 12px;border:1px solid var(--brick);background:var(--brick);color:#fff}
+.note{font-size:13px;color:#7a6440}
+</style>
+<div class="sheet" id="info" hidden><article class="scroll-card" id="infoBody"></article></div>
+<div class="sheet" id="cal" hidden><article class="scroll-card">
+  <h2>校正站點</h2>
+  <p class="era">站在建築正門前，按下「設為此處」，就會記住這個位置</p>
+  <div id="calRows"></div>
+  <p class="note" id="gpsNote">尚未取得定位</p>
+  <button class="close" id="copyCfg">複製座標設定</button>
+  <button class="close" data-close>關閉</button>
+</article></div>
+
+<style>
+#start{position:fixed;inset:0;z-index:20;display:grid;place-items:center;padding:24px;background:radial-gradient(100% 70% at 50% 100%,#7a2418 0%,#2a0f08 60%,#140805 100%)}
+#start .box{max-width:420px;text-align:center}
+#start .mark{width:92px;height:92px;margin:0 auto 18px;border:2px solid var(--gold);display:grid;place-items:center;transform:rotate(45deg)}
+#start .mark span{transform:rotate(-45deg);font-size:30px;font-weight:900;color:var(--gold2)}
+#start h2{margin:0;font-size:40px;line-height:1.1;font-weight:900;letter-spacing:.14em}
+#start p{color:#e6d3a8;margin:14px 0 26px}
+#go{min-height:56px;width:100%;border:0;background:linear-gradient(var(--gold2),var(--gold));color:var(--brick2);font-weight:900;font-size:19px;letter-spacing:.25em}
+#demo{margin-top:12px;min-height:48px;width:100%;border:1.5px solid var(--gold);background:none;color:var(--gold2);letter-spacing:.15em}
+#start small{display:block;margin-top:18px;color:#bfa77a;font-size:13px}
+</style>
+<div id="start"><div class="box">
+  <div class="mark"><span>南</span></div>
+  <h2>百年師範<br>府城漫步</h2>
+  <p>舉起手機對著校園，金色導引線會帶你走訪紅樓、思誠樓、啓明苑。</p>
+  <button id="go">開始導覽</button>
+  <button id="demo">不開鏡頭，先看預覽</button>
+  <small>需要允許相機、定位與方向感測器</small>
+</div></div>
+
+<script>
+{
+/* ===== 站點資料：可直接修改文字與座標 ===== */
+const STOPS=[
+  {id:'red',name:'紅樓',era:'1922 年落成・直轄市定古蹟',seal:'市定\n古蹟',lat:22.98420,lng:120.20700,
+   text:['紅樓原為「臺灣總督府臺南師範學校」的本館，以紅磚砌成，因此被大家稱為紅樓。學校在 1922 年遷入樹林街現址，這棟本館也在同年落成。',
+         '1945 年二戰末期，屋頂幾乎被砲火摧毀，1947 年才重建完成。現在已列為直轄市定古蹟。'],
+   facts:['學校 1899 年創立時，最早借用三山國王廟當校舍','樓前有一棵琉球松，據說是 1923 年裕仁皇太子來臺時種下的','從師範學校、師專、師院一路到 2004 年改制為臺南大學'],
+   q:{t:'紅樓是在哪一年落成的？',o:['1899 年','1922 年','1947 年'],a:1,why:'1899 是創校年，1947 是戰後重建屋頂的年份。'}},
+  {id:'sicheng',name:'思誠樓',era:'數位學習科技學系系館',seal:'數位\n學習',lat:22.98370,lng:120.20760,
+   text:['思誠樓是數位學習科技學系的系館，一樓有系辦公室與電腦教室，二樓是實驗室，三樓是專業教室。','這裡是南大研究數位學習、遊戲式學習與教育科技的基地。'],
+   facts:['教室編號以 F 開頭，例如 F102','二樓集中了數位系的實驗室','走一趟就能看到從百年紅樓到數位科技的對照'],
+   q:{t:'思誠樓是哪個學系的系館？',o:['特殊教育學系','數位學習科技學系','音樂學系'],a:1,why:'思誠樓的教室編號以 F 開頭，是數位系上課與做研究的地方。'}},
+  {id:'qiming',name:'啓明苑',era:'特教系・幼教系所在地',seal:'啓明\n育才',lat:22.98345,lng:120.20690,
+   text:['啓明苑是特殊教育學系與幼兒教育學系所在的大樓，也有特教中心、輔導中心與演講廳。','南大長期培育國小、特教與幼教師資，這棟樓延續了「學校之師」的傳統。'],
+   facts:['教室編號以 E 開頭','特教中心與輔導中心都在這棟樓','南大在 1987 年師院時期就已設立特殊教育學系'],
+   q:{t:'下列哪兩個學系在啓明苑？',o:['特教系與幼教系','數位系與音樂系','美術系與體育系'],a:0,why:'啓明苑是特教系與幼教系的大本營。'}}
+];
+const KEY='nutn-ar-coords';
+try{const s=JSON.parse(localStorage.getItem(KEY)||'{}');STOPS.forEach(p=>{if(s[p.id]){p.lat=s[p.id].lat;p.lng=s[p.id].lng;p.cal=true}})}catch(e){}
+
+const $=i=>document.getElementById(i);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let heading=0,headingOK=false,pos=null,sel=null,demo=false,dragX=null;
+const FOV=60;
+
+/* 站點按鈕與標籤 */
+$('tabs').innerHTML=STOPS.map(p=>`<button data-id="${p.id}" aria-pressed="false">${p.name}</button>`).join('');
+$('pins').innerHTML=STOPS.map(p=>`<button class="pin" id="pin-${p.id}" data-id="${p.id}"><b>${p.name}</b><small></small><i></i></button>`).join('')+
+  STOPS.map(p=>`<div class="edge" id="edge-${p.id}"><svg viewBox="0 0 24 24"><path d="M8 4l8 8-8 8" fill="none" stroke="#f1d996" stroke-width="2.5"/></svg></div>`).join('');
+const choose=id=>{sel=STOPS.find(p=>p.id===id);document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.id===id));$('open').disabled=false};
+$('tabs').onclick=e=>{const b=e.target.closest('button');if(b)choose(b.dataset.id)};
+$('pins').onclick=e=>{const b=e.target.closest('.pin');if(b){choose(b.dataset.id);openInfo()}};
+
+/* 幾何 */
+const rad=d=>d*Math.PI/180;
+function geo(p){
+  if(demo||!pos)return null;
+  const R=6371000,dLat=rad(p.lat-pos.lat),dLng=rad(p.lng-pos.lng);
+  const a=Math.sin(dLat/2)**2+Math.cos(rad(pos.lat))*Math.cos(rad(p.lat))*Math.sin(dLng/2)**2;
+  const dist=2*R*Math.asin(Math.sqrt(a));
+  const y=Math.sin(dLng)*Math.cos(rad(p.lat)),x=Math.cos(rad(pos.lat))*Math.sin(rad(p.lat))-Math.sin(rad(pos.lat))*Math.cos(rad(p.lat))*Math.cos(dLng);
+  return{dist,bear:(Math.atan2(y,x)*180/Math.PI+360)%360};
+}
+const DEMO={red:0,sicheng:115,qiming:235};
+const rel=b=>((b-heading+540)%360)-180;
+
+/* 金色地面導引 */
+const cv=$('fx'),cx=cv.getContext('2d');let W=0,H=0,t0=performance.now();
+const fit=()=>{const r=devicePixelRatio||1;W=innerWidth;H=innerHeight;cv.width=W*r;cv.height=H*r;cx.setTransform(r,0,0,r,0,0)};
+addEventListener('resize',fit);fit();
+
+function drawGuide(r,t){
+  cx.clearRect(0,0,W,H);
+  if(r==null)return;
+  const hy=H*.42,by=H*.80,cxm=W/2;
+  const bend=Math.max(-1,Math.min(1,r/45));
+  const vx=cxm+bend*W*.55;
+  const path=s=>{const x=cxm+(vx-cxm)*s*s,y=by-(by-hy)*s;return[x,y]};
+  cx.lineCap='round';
+  for(const side of[-1,1]){
+    cx.beginPath();
+    for(let s=0;s<=1.001;s+=.05){const[x,y]=path(s),w=(1-s)*W*.16+4;s?cx.lineTo(x+side*w,y):cx.moveTo(x+side*w,y)}
+    cx.strokeStyle='rgba(241,217,150,.55)';cx.lineWidth=2;cx.stroke();
+  }
+  const ph=(t/1600)%1;
+  for(let k=0;k<6;k++){
+    const s=((k/6)+ph)%1,[x,y]=path(s),[x2,y2]=path(Math.min(1,s+.02)),w=(1-s)*W*.10+3,a=Math.atan2(y2-y,x2-x);
+    cx.save();cx.translate(x,y);cx.rotate(a+Math.PI/2);
+    cx.beginPath();cx.moveTo(-w,w*.45);cx.lineTo(0,-w*.25);cx.lineTo(w,w*.45);
+    cx.strokeStyle=`rgba(212,174,92,${.95-s*.8})`;cx.lineWidth=Math.max(2,(1-s)*9);cx.shadowColor='#f1d996';cx.shadowBlur=12;cx.stroke();cx.restore();
+  }
+}
+
+/* 主迴圈 */
+function frame(t){
+  $('rose').setAttribute('transform',`rotate(${-heading})`);
+  let selRel=null;
+  STOPS.forEach(p=>{
+    const g=geo(p),b=g?g.bear:DEMO[p.id],r=rel(b),pin=$('pin-'+p.id),ed=$('edge-'+p.id);
+    const known=demo||(g&&headingOK);
+    const inView=known&&Math.abs(r)<FOV/2;
+    pin.style.opacity=inView?1:0;pin.style.pointerEvents=inView?'auto':'none';
+    pin.style.left=(W/2+r/(FOV/2)*W/2)+'px';
+    pin.classList.toggle('on',sel===p);
+    pin.querySelector('small').textContent=g?`約 ${Math.round(g.dist)} 公尺${p.cal?'':'（未校正）'}`:'預覽位置';
+    const showEdge=known&&!inView&&sel===p;
+    ed.style.display=showEdge?'grid':'none';
+    if(showEdge){ed.style.left=r>0?(W-52)+'px':'8px';ed.firstChild.style.transform=r>0?'':'scaleX(-1)'}
+    if(sel===p&&known)selRel={r,g};
+  });
+  drawGuide(selRel?selRel.r:null,t);
+  let h='請選擇要前往的站點';
+  if(sel){
+    if(!selRel)h=demo?'':(!pos?'正在取得定位⋯':'請轉動手機，讓指南針開始運作');
+    else if(selRel.g&&selRel.g.dist<25)h=`你已抵達 ${sel.name}，展開卷軸看看吧`;
+    else if(Math.abs(selRel.r)<12)h=`正前方就是 ${sel.name}，沿金線前進`;
+    else h=`${sel.name} 在你的${selRel.r>0?'右':'左'}${Math.abs(selRel.r)>100?'後':''}方，請轉身 ${Math.round(Math.abs(selRel.r))} 度`;
+  }
+  $('hint').textContent=h;
+  requestAnimationFrame(frame);
+}
+
+/* 介紹卷軸 */
+function openInfo(){
+  if(!sel)return;const p=sel;
+  $('infoBody').innerHTML=`<div class="seal">${esc(p.seal).replace('\n','<br>')}</div><h2>${esc(p.name)}</h2><p class="era">${esc(p.era)}</p>
+   ${p.text.map(x=>`<p>${esc(x)}</p>`).join('')}<ul>${p.facts.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>
+   <div class="quiz"><h3>小問答：${esc(p.q.t)}</h3>${p.q.o.map((o,i)=>`<button data-i="${i}">${esc(o)}</button>`).join('')}<p class="fb"></p></div>
+   <button class="close" data-close>收起卷軸</button>`;
+  $('info').hidden=false;
+}
+$('open').onclick=openInfo;
+$('infoBody').onclick=e=>{const b=e.target.closest('.quiz button');if(!b)return;const p=sel,ok=+b.dataset.i===p.q.a;
+  b.classList.add(ok?'ok':'no');if(!ok)$('infoBody').querySelectorAll('.quiz button')[p.q.a].classList.add('ok');
+  $('infoBody').querySelector('.fb').textContent=(ok?'答對了！':'差一點。')+p.q.why};
+document.addEventListener('click',e=>{if(e.target.matches('[data-close]')||e.target.classList.contains('sheet'))e.target.closest('.sheet').hidden=true});
+
+/* 校正 */
+function renderCal(){
+  $('calRows').innerHTML=STOPS.map(p=>`<div class="row"><div><b>${p.name}</b><small>${p.lat.toFixed(5)}, ${p.lng.toFixed(5)}${p.cal?'・已校正':'・預設估計'}</small></div><button data-id="${p.id}">設為此處</button></div>`).join('');
+  $('gpsNote').textContent=pos?`目前位置精度約 ${Math.round(pos.acc)} 公尺（建議 15 公尺以內再校正）`:'尚未取得定位，請先開始導覽並允許定位';
+}
+$('setBtn').onclick=()=>{renderCal();$('cal').hidden=false};
+$('calRows').onclick=e=>{const b=e.target.closest('button');if(!b||!pos)return;const p=STOPS.find(x=>x.id===b.dataset.id);
+  p.lat=pos.lat;p.lng=pos.lng;p.cal=true;
+  try{const s={};STOPS.forEach(x=>{if(x.cal)s[x.id]={lat:x.lat,lng:x.lng}});localStorage.setItem(KEY,JSON.stringify(s))}catch(err){}
+  renderCal()};
+$('copyCfg').onclick=async e=>{const txt=STOPS.map(p=>`${p.name} lat:${p.lat.toFixed(6)}, lng:${p.lng.toFixed(6)}`).join('\n');
+  try{await navigator.clipboard.writeText(txt);e.target.textContent='已複製'}catch(err){e.target.textContent='無法複製，請截圖保存'}};
+
+/* 感測器 */
+function onOri(e){
+  let h=null;
+  if(typeof e.webkitCompassHeading==='number')h=e.webkitCompassHeading;
+  else if(e.absolute&&e.alpha!=null)h=360-e.alpha;
+  if(h==null)return;
+  const so=(screen.orientation&&screen.orientation.angle)||0;
+  h=(h+so+360)%360;
+  let d=((h-heading+540)%360)-180;heading=(heading+d*.25+360)%360;headingOK=true;
+}
+async function startReal(){
+  $('start').hidden=true;
+  try{
+    if(window.DeviceOrientationEvent&&typeof DeviceOrientationEvent.requestPermission==='function')await Promise.race([DeviceOrientationEvent.requestPermission(),new Promise(r=>setTimeout(r,5000))]);
+  }catch(e){}
+  addEventListener('deviceorientationabsolute',onOri,true);addEventListener('deviceorientation',onOri,true);
+  if(navigator.geolocation)navigator.geolocation.watchPosition(p=>{pos={lat:p.coords.latitude,lng:p.coords.longitude,acc:p.coords.accuracy}},()=>{},{enableHighAccuracy:true,maximumAge:2000});
+  try{
+    if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)throw 0;
+    const s=await Promise.race([navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'}},audio:false}),new Promise((_,j)=>setTimeout(()=>j(0),8000))]);
+    $('cam').srcObject=s;$('cam').hidden=false;
+    $('cam').play().catch(()=>{});
+  }catch(e){startDemo('這裡無法開啟鏡頭，已改用預覽模式（左右滑動可轉向）')}
+}
+function startDemo(msg){
+  demo=true;$('start').hidden=true;$('bg').hidden=false;$('cam').hidden=true;
+  $('mode').hidden=false;$('mode').textContent=msg||'預覽模式：左右滑動畫面來轉向';
+  setTimeout(()=>$('mode').classList.add('fade'),5000);
+}
+$('go').onclick=startReal;
+$('demo').onclick=()=>startDemo();
+const st=$('stage');
+st.addEventListener('pointerdown',e=>{if(demo)dragX=e.clientX});
+addEventListener('pointermove',e=>{if(demo&&dragX!=null){heading=(heading-(e.clientX-dragX)*.25+360)%360;dragX=e.clientX}});
+addEventListener('pointerup',()=>dragX=null);
+choose('red');
+requestAnimationFrame(frame);
+}
+</script>
+</body>
+</html>
