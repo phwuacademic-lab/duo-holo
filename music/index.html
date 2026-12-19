@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>老師的 Vibe Coding 音樂課</title>
+<meta name="claude:search" content="給音樂老師的 vibe coding 手把手實作課程網站，用說話的方式請 AI 做出音樂教學軟體。包含鋼琴花園、琴鍵和弦課、管樂器樂譜視覺化、管樂伴奏練習四個案例，每個案例有逐步提示詞與可以發聲的體驗區。珊瑚橘主色、四個案例各自色帶的研習講義風格。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff8f3,#15131c);--ink:light-dark(#1f1a2b,#f3eee8);--soft:light-dark(#5e5868,#b9b2aa);--card:light-dark(#fff,#211e2b);--line:light-dark(#eadccf,#363244);--sun:#ff8a5c;--hot:#d6336c;--gd:#2f9e5b;--ch:#e4572e;--sc:#2a6fdb;--ac:#9b3dc8}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.7 "Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;overflow-x:clip}
+h1,h2,h3{line-height:1.15;margin:0 0 .4em;font-weight:900}h2{font-size:clamp(28px,5vw,42px)}h3{font-size:20px;font-weight:700}
+.w{max-width:1180px;margin:0 auto;padding:0 18px}section{padding:56px 0}
+pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere}html{scroll-padding-top:64px;scroll-behavior:smooth}
+button,.btn{font:inherit;font-weight:700;border:0;border-radius:12px;padding:10px 18px;min-height:44px;cursor:pointer;background:var(--ink);color:var(--bg);text-decoration:none;display:inline-flex;align-items:center;gap:6px}
+button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+button.ghost,.btn.ghost{background:transparent;color:var(--ink);border:2px solid var(--line)}
+select{font:inherit;font-size:16px;border:2px solid var(--line);border-radius:12px;padding:8px 10px;min-height:44px;background:var(--card);color:var(--ink)}
+.muted{color:var(--soft)}.tag{font-size:13px;color:var(--soft)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+
+<style>
+nav.top{position:sticky;top:0;z-index:5;background:var(--sun);color:#1f1a2b;border-bottom:2px solid #1f1a2b}
+nav.top .w{display:flex;gap:4px;overflow-x:auto;white-space:nowrap;padding-block:6px}
+nav.top a{color:#1f1a2b;text-decoration:none;font-weight:700;padding:8px 12px;border-radius:10px;flex:none}
+nav.top a:hover{background:#1f1a2b;color:var(--sun)}
+.hero{background:var(--sun);color:#1f1a2b;padding:40px 0 56px}
+.hero .w{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:36px;align-items:center}
+.hero h1{font-size:clamp(34px,6vw,54px);line-height:1.08}
+.hero p{font-size:18px;max-width:34em}
+.hero .meta{display:flex;flex-wrap:wrap;gap:8px 18px;font-weight:700;margin:18px 0 22px}
+.hero .btn{background:#1f1a2b;color:var(--sun)}
+.tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.tile{display:block;background:#fff;color:#1f1a2b;text-decoration:none;border:2px solid #1f1a2b;border-radius:20px;padding:14px;box-shadow:6px 6px 0 #1f1a2b;transition:transform .15s}
+.tile:hover{transform:translate(-2px,-2px)}
+.tile svg{width:100%;height:auto;display:block;border-radius:12px}
+.tile b{display:block;font-size:18px;margin-top:8px}.tile span{font-size:14px;color:#55556a}
+@media(max-width:820px){.hero .w{grid-template-columns:minmax(0,1fr)}}
+</style>
+<nav class="top" aria-label="章節"><div class="w">
+<a href="#plan">課程規劃</a><a href="#method">四步心法</a><a href="#case-gd">鋼琴花園</a><a href="#case-ch">琴鍵和弦課</a><a href="#case-sc">樂譜視覺化</a><a href="#case-ac">管樂伴奏</a><a href="#more">延伸功能</a><a href="#tips">注意事項</a>
+</div></nav>
+
+<header class="hero"><div class="w">
+<div>
+<h1>老師不用會寫程式，<br>也能做出會發聲的音樂教材</h1>
+<p>這是一套給音樂老師的 vibe coding 實作課：用平常說話的方式告訴 AI 你要什麼，一步步改到合用。四個案例都是在 Claude 上實際做出來的音樂作品，每個都附上可以照抄的提示詞，以及能直接按出聲音的體驗區。</p>
+<div class="meta"><span>對象：國中小音樂老師、管樂團指導老師</span><span>時數：3 小時（可拆兩次）</span><span>工具：Claude</span><span>先備：會打字、看得懂簡單五線譜</span></div>
+<a class="btn" href="#plan">看課程規劃</a>
+</div>
+<div class="tiles">
+<a class="tile" href="#case-gd"><svg viewBox="0 0 160 90" aria-hidden="true"><rect width="160" height="90" fill="#e3f5e9"/><rect y="58" width="160" height="32" fill="#e8d6b0"/><path d="M40 58V30M80 58V18M120 58V36" stroke="#2f9e5b" stroke-width="3"/><circle cx="40" cy="27" r="7" fill="#ff7aa2"/><circle cx="80" cy="15" r="10" fill="#2f9e5b"/><circle cx="120" cy="33" r="6" fill="#ffd23f"/><g fill="#fff" stroke="#1f1a2b" stroke-width="1.5"><rect x="14" y="66" width="22" height="22"/><rect x="36" y="66" width="22" height="22"/><rect x="58" y="66" width="22" height="22"/><rect x="80" y="66" width="22" height="22"/><rect x="102" y="66" width="22" height="22"/><rect x="124" y="66" width="22" height="22"/></g><g fill="#1f1a2b"><rect x="30" y="66" width="12" height="13"/><rect x="52" y="66" width="12" height="13"/><rect x="96" y="66" width="12" height="13"/><rect x="118" y="66" width="12" height="13"/></g></svg><b>鋼琴花園</b><span>彈一個音，種出一朵花</span></a>
+<a class="tile" href="#case-ch"><svg viewBox="0 0 160 90" aria-hidden="true"><rect width="160" height="90" fill="#fde7df"/><g fill="#fff" stroke="#1f1a2b" stroke-width="1.5"><rect x="10" y="20" width="20" height="56"/><rect x="30" y="20" width="20" height="56"/><rect x="50" y="20" width="20" height="56"/><rect x="70" y="20" width="20" height="56"/><rect x="90" y="20" width="20" height="56"/><rect x="110" y="20" width="20" height="56"/><rect x="130" y="20" width="20" height="56"/></g><rect x="10" y="20" width="20" height="56" fill="#e4572e"/><rect x="50" y="20" width="20" height="56" fill="#f2b134"/><rect x="90" y="20" width="20" height="56" fill="#2a9d8f"/><g fill="#1f1a2b"><rect x="24" y="20" width="12" height="32"/><rect x="44" y="20" width="12" height="32"/><rect x="84" y="20" width="12" height="32"/><rect x="104" y="20" width="12" height="32"/><rect x="124" y="20" width="12" height="32"/></g></svg><b>琴鍵和弦課</b><span>看公式、按琴鍵、即時批改</span></a>
+<a class="tile" href="#case-sc"><svg viewBox="0 0 160 90" aria-hidden="true"><rect width="160" height="90" fill="#e4edfc"/><g stroke="#55607a" stroke-width="1.2"><path d="M10 25h140M10 35h140M10 45h140M10 55h140M10 65h140"/></g><g fill="#1f1a2b"><ellipse cx="40" cy="60" rx="6" ry="4.5"/><ellipse cx="62" cy="60" rx="6" ry="4.5"/><ellipse cx="84" cy="40" rx="6" ry="4.5"/></g><ellipse cx="106" cy="40" rx="6" ry="4.5" fill="#2a6fdb"/><rect x="100" y="14" width="12" height="62" rx="4" fill="#2a6fdb" opacity=".18"/><text x="132" y="84" font-size="11" text-anchor="middle" fill="#2a6fdb" font-weight="700">移調</text></svg><b>管樂器樂譜視覺化</b><span>游標走譜，自動換成樂器記譜</span></a>
+<a class="tile" href="#case-ac"><svg viewBox="0 0 160 90" aria-hidden="true"><rect width="160" height="90" fill="#f3e6fa"/><circle cx="36" cy="44" r="20" fill="#9b3dc8"/><circle cx="36" cy="44" r="9" fill="#fff" opacity=".6"/><g fill="#9b3dc8"><rect x="70" y="50" width="10" height="20" rx="3"/><rect x="86" y="34" width="10" height="36" rx="3"/><rect x="102" y="42" width="10" height="28" rx="3"/><rect x="118" y="26" width="10" height="44" rx="3"/><rect x="134" y="46" width="10" height="24" rx="3"/></g><text x="108" y="20" font-size="11" text-anchor="middle" fill="#1f1a2b" font-weight="700">低音・和弦・節拍</text></svg><b>管樂伴奏練習</b><span>分譜變成有伴奏的練習機</span></a>
+</div>
+</div></header>
+
+<style>
+.plan{display:grid;gap:10px;margin-top:22px}
+.row{display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:14px;align-items:center}
+.row .t{font-weight:700;font-variant-numeric:tabular-nums}
+.bar{border-radius:12px;padding:10px 14px;color:#fff;font-weight:700}
+.bar small{display:block;font-weight:400;opacity:.92;font-size:14px}
+.order{margin-top:26px;background:var(--card);border:2px solid var(--line);border-radius:16px;padding:16px 20px}
+@media(max-width:560px){.row{grid-template-columns:minmax(0,1fr);gap:4px}.bar{width:100%!important}}
+</style>
+<section id="plan"><div class="w">
+<h2>3 小時，由簡入繁做出四個音樂工具</h2>
+<p class="muted">順序刻意從「按了就有聲音」開始，再加上樂理規則與批改，接著處理五線譜與移調，最後把一張分譜變成有伴奏的練習機。每一段都是：先玩成品 5 分鐘 → 跟著提示詞做 → 改成自己班上或樂團用的版本。</p>
+<div class="plan">
+<div class="row"><span class="t">0:00–0:20</span><div class="bar" style="background:#1f1a2b;width:30%">暖身<small>什麼是 vibe coding、四步心法</small></div></div>
+<div class="row"><span class="t">0:20–0:55</span><div class="bar" style="background:var(--gd);width:58%">案例一：鋼琴花園<small>學會：網頁發聲、琴鍵、按住與放開、畫面動畫</small></div></div>
+<div class="row"><span class="t">0:55–1:30</span><div class="bar" style="background:var(--ch);width:58%">案例二：琴鍵和弦課<small>學會：把樂理規則寫成公式、出題與即時批改</small></div></div>
+<div class="row"><span class="t">1:30–1:40</span><div class="bar" style="background:#8a8a99;width:18%">休息</div></div>
+<div class="row"><span class="t">1:40–2:15</span><div class="bar" style="background:var(--sc);width:58%">案例三：管樂器樂譜視覺化<small>學會：畫五線譜、播放游標、依樂器自動移調</small></div></div>
+<div class="row"><span class="t">2:15–2:50</span><div class="bar" style="background:var(--ac);width:58%">案例四：管樂伴奏練習<small>學會：拍照轉譜、配低音與和弦、分段循環</small></div></div>
+<div class="row"><span class="t">2:50–3:00</span><div class="bar" style="background:#1f1a2b;width:20%">成果分享<small>互相掃連結試奏</small></div></div>
+</div>
+<div class="order"><b>拆成兩次上課的建議：</b>第一次做鋼琴花園與和弦課（一般音樂課就用得到，最好上手）；第二次做樂譜視覺化與伴奏練習（適合有管樂團、直笛隊的學校，需要談樂譜授權與 AI 轉譜的核對）。</div>
+</div></section>
+
+<style>
+#method{background:var(--card);border-block:2px solid var(--line)}
+.four{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin:24px 0}
+.four div{border-top:6px solid var(--sun);padding-top:12px}
+.four b{font-size:40px;line-height:1;display:block;color:var(--hot);font-weight:900}
+.formula{background:var(--sun);color:#1f1a2b;border-radius:16px;padding:18px 22px;font-size:17px}
+.formula code{background:#fff;border-radius:6px;padding:1px 6px}
+@media(max-width:760px){.four{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+<section id="method"><div class="w">
+<h2>四步心法：說、聽、改、分享</h2>
+<div class="four">
+<div><b>說</b><h3>把情境講清楚</h3>誰要用、用什麼裝置、要練什麼。說「五年級學生用平板練大小三和弦」比說「做一個鋼琴網頁」有用十倍。</div>
+<div><b>聽</b><h3>先彈第一版</h3>戴上耳機當學生玩一次：音準不準、延遲大不大、按鍵好不好按，記下來。</div>
+<div><b>改</b><h3>一次改一件事</h3>「黑鍵再細一點」「播放前先數四拍」，小步修改最不容易壞掉。</div>
+<div><b>分享</b><h3>發布成連結</h3>做好的網頁就是一個網址，貼到班級群組、樂團群組或做成 QR Code 貼在譜架上。</div>
+</div>
+<div class="formula"><b>音樂教材萬用提示詞公式：</b> <code>我是＿年級音樂／樂團老師</code> ＋ <code>要讓學生練＿＿</code> ＋ <code>畫面上有琴鍵／五線譜／＿＿</code> ＋ <code>按下去要聽到＿＿</code> ＋ <code>練完要看到＿＿</code> ＋ <code>使用裝置是＿＿</code></div>
+</div></section>
+
+<style>
+.case{border-top:2px solid var(--line)}
+.band{color:#fff;border-radius:22px;padding:24px 26px;margin-bottom:26px}
+.band h2{margin-bottom:.2em}.band p{margin:0;max-width:52em;opacity:.95}
+.band .k{display:inline-block;background:rgba(0,0,0,.2);border-radius:999px;padding:2px 12px;font-size:14px;font-weight:700;margin-bottom:10px}
+.band a{color:#fff;font-weight:700;display:inline-block;margin-top:10px}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:30px;align-items:start}
+@media(max-width:900px){.cols{grid-template-columns:minmax(0,1fr)}}
+ol.steps{list-style:none;padding:0;margin:0;counter-reset:s}
+ol.steps li{counter-increment:s;position:relative;padding:0 0 22px 52px}
+ol.steps li::before{content:counter(s);position:absolute;left:0;top:0;width:38px;height:38px;border-radius:50%;background:var(--c);color:#fff;font-weight:900;display:grid;place-items:center}
+ol.steps li::after{content:"";position:absolute;left:18px;top:42px;bottom:4px;width:2px;background:var(--line)}
+ol.steps li:last-child::after{display:none}
+ol.steps b{font-size:17px}
+.p{position:relative;background:var(--card);border:2px dashed var(--c);border-radius:12px;padding:12px 14px;margin:8px 0 0;white-space:pre-wrap;font:15px/1.65 "Noto Sans TC",sans-serif}
+.p .cp{position:absolute;top:6px;right:6px;min-height:34px;padding:4px 10px;font-size:13px;background:var(--c);color:#fff;border-radius:8px}
+.p::before{content:"提示詞";display:block;font-size:13px;font-weight:700;color:var(--c);margin-bottom:2px}
+.demo{background:var(--card);border:3px solid var(--c);border-radius:20px;padding:18px}
+.demo>h3{color:var(--c)}
+@media(min-width:901px){.demo{position:sticky;top:70px}}
+details.trap{margin-top:8px;background:var(--card);border-radius:12px;border:2px solid var(--line);padding:10px 14px}
+details.trap summary{font-weight:700;cursor:pointer}
+.msg{font-size:14px;margin:8px 0;padding:8px 12px;border-radius:10px;background:light-dark(#fff1e6,#3a2a20)}
+.actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;align-items:center}
+.cbtn{background:var(--c);color:#fff}
+.kbw{overflow-x:auto;background:#141118;border-radius:12px;padding:8px;margin-top:10px}
+.kb{position:relative;height:130px;min-width:420px;user-select:none;-webkit-user-select:none;touch-action:none}
+.key{position:absolute;top:0;bottom:0;padding:0;min-height:0;border-radius:0 0 7px 7px;border:1px solid #2b2520;background:#fffdf9;color:#1f1a2b;font-size:12px;font-weight:700;display:flex;align-items:flex-end;justify-content:center;padding-bottom:6px}
+.key.b{bottom:auto;height:60%;background:#1d1915;color:#fff;z-index:2;border-color:#000}
+.key.on{background:var(--c);color:#fff}.key.b.on{background:var(--c)}
+.key.sel{background:#55626f;color:#fff}.key.ok{background:#2f9e5b;color:#fff}.key.bad{background:#c0392b;color:#fff}
+</style>
+
+<style>
+#case-gd{--c:var(--gd)}
+#garden{width:100%;height:220px;display:block;border-radius:14px;background:linear-gradient(#bfe6f5,#eaf6ea 70%)}
+</style>
+<section class="case" id="case-gd"><div class="w">
+<div class="band" style="background:var(--gd)"><span class="k">案例一｜最容易上手</span><h2>鋼琴花園：彈琴就會長出花</h2><p>網頁上的琴鍵一按就出聲，同時在花園裡種下一株植物：音越高、植物越往右；按得越久、長得越高。原作還加了蜘蛛打音遊戲、答題種花、節拍器、錄音與 MIDI 鍵盤。不需要 AI 判斷，純網頁就能做到。</p><a href="https://claude.ai/artifact/6GupeVMQNUPyMt7BeuoBo8">開啟完整作品 →</a></div>
+<div class="cols">
+<div>
+<ol class="steps">
+<li><b>說清楚情境，做出第一版</b><pre class="p">我是國小三年級音樂老師。請幫我做一個網頁鋼琴：下方是兩個八度的琴鍵（中央 C 開始），用滑鼠、手指或電腦鍵盤都能彈，聲音要像鋼琴。學生用平板操作，琴鍵要夠大。</pre></li>
+<li><b>加上會長大的花園</b><pre class="p">在琴鍵上方加一片花園。每彈一個音就在對應的位置種一株植物：音越高越靠右；按住越久長得越高，短按是小草、中等是花、很久是一棵樹。花的顏色依音名不同。</pre></li>
+<li><b>加上遊戲模式</b><pre class="p">加一個「遊戲」分頁：畫面上方會掉下標著音名的小蜘蛛，學生在蜘蛛落地前按對琴鍵就能打掉它，分四個難度，第 4 級以上會出和弦。結束後顯示命中率。</pre></li>
+<li><b>答題種花（進階）</b><pre class="p">加一個「答題種花」模式：網頁先播一個音，學生在琴鍵上找出那個音，答對就在花園長出一朵花。老師可以自己輸入題目，例如只考 Do 到 Sol。</pre></li>
+<li><b>發布給學生</b><pre class="p">請發布這個網頁，並在右上角加一個「?」按鈕，第一次打開時跳出三行玩法說明。</pre></li>
+</ol>
+<details class="trap"><summary>常見卡關</summary><p>按了沒聲音：瀏覽器規定要先點一下畫面才能出聲，手機請關閉靜音開關。<br>聲音延遲：請 AI「用 Web Audio 直接合成聲音，不要載入音檔」，反應會快很多。<br>平板多指同時按會亂：請 AI「支援多點觸控，每根手指各自發聲」。</p></details>
+</div>
+<div class="demo">
+<h3>體驗區：彈一彈，種一片花</h3>
+<p class="tag">按住琴鍵久一點，植物會長得更高；音越高，種得越右邊。</p>
+<canvas id="garden" aria-label="花園畫面，彈琴時會長出植物"></canvas>
+<div class="kbw"><div class="kb" id="kbGd"></div></div>
+<div class="actions"><button class="ghost" id="gdClear">清空花園</button><span class="tag" id="gdCount">已種 0 株</span></div>
+</div>
+</div>
+</div></section>
+
+<style>
+#case-ch{--c:var(--ch)}
+.pills{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.pills button{min-height:40px;padding:4px 12px;border-radius:999px;background:transparent;color:var(--ink);border:2px solid var(--line)}
+.pills button[aria-pressed=true]{background:var(--c);border-color:var(--c);color:#fff}
+.read{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:baseline;margin-top:12px}
+.read .sym{font-size:44px;font-weight:900;line-height:1;color:var(--ch)}
+.read .fx{color:var(--soft)}
+.qz{margin-top:16px;border-top:2px solid var(--line);padding-top:12px}
+.qz .q{font-size:22px;font-weight:900}
+</style>
+<section class="case" id="case-ch"><div class="w">
+<div class="band" style="background:var(--ch)"><span class="k">案例二｜把樂理變成規則</span><h2>琴鍵和弦課：看公式、按出和弦、立刻批改</h2><p>樂理其實是一組規則：大三和弦是「大三度＋小三度」。把規則交給 AI 寫成程式，網頁就能自動畫出任何根音的和弦、播放聲音、出題並批改。原作有九個單元，從認識十二個音走到大調順階和弦，連對五題就標記精熟。</p><a href="https://claude.ai/artifact/LmU8D6WY9c3NDtuWpTuYP8">開啟完整作品 →</a></div>
+<div class="cols">
+<div>
+<ol class="steps">
+<li><b>做出和弦探索器</b><pre class="p">我是國中音樂老師。請做一個和弦探索網頁：上方一排 12 個根音按鈕（C、D♭、D……B），下方選和弦種類（大三、小三、減、增、屬七、大七）。選好後，琴鍵上用不同顏色標出根音、三音、五音、七音，顯示和弦代號與組成公式，並可以按「播放」聽到聲音。</pre></li>
+<li><b>音名要拼對</b><pre class="p">和弦的音名請依「三度疊三度」拼字，例如 F 小三和弦要寫 F、A♭、C，不要寫成 G♯；E 增三和弦要寫 E、G♯、B♯。</pre></li>
+<li><b>加上出題與批改</b><pre class="p">加一個練習區：隨機出「請按出 ＿＿ 和弦」，學生在琴鍵上點選組成音（再點一次取消），按「對答案」後，對的鍵變綠、錯的變紅、漏掉的用灰色提示。連續答對 5 題就顯示「精熟」。</pre></li>
+<li><b>拆成單元課程</b><pre class="p">把內容拆成九個單元：認識十二個音、半音與全音、三度、大小三和弦、減與增三和弦、七和弦、大調音階、順階和弦、一首歌的調性。每個單元左邊是圖解說明，右邊是練習琴鍵，頁首顯示精熟進度。</pre></li>
+<li><b>記住學習進度</b><pre class="p">請讓網頁記住每位學生在自己裝置上的精熟進度，下次打開還在，並加一個「重新開始」按鈕。</pre></li>
+</ol>
+<details class="trap"><summary>常見卡關</summary><p>音名拼錯（例如把 A♭ 寫成 G♯）：要明確告訴 AI 拼字規則，如步驟二。<br>和弦聽起來太悶：請 AI「把和弦音排在中央 C 附近，播放時先琶音再齊奏」。</p></details>
+</div>
+<div class="demo">
+<h3>體驗區：和弦探索器＋小測驗</h3>
+<div class="pills" id="chRoot" aria-label="根音"></div>
+<div class="pills" id="chType" aria-label="和弦種類"></div>
+<div class="kbw"><div class="kb" id="kbCh"></div></div>
+<div class="read"><span class="sym" id="chSym">C</span><span><b id="chNotes"></b><br><span class="fx" id="chFx"></span></span></div>
+<div class="actions"><button class="cbtn" id="chPlay">▶ 播放</button></div>
+<div class="qz">
+<div class="q" id="qzQ">按「出題」開始</div>
+<p class="tag">在上方琴鍵點出組成音（再點一次取消），再按對答案。</p>
+<div class="actions"><button class="ghost" id="qzNew">出題</button><button class="cbtn" id="qzCheck">對答案</button><span class="tag" id="qzStreak">連續答對 0 題</span></div>
+<div class="msg" id="qzMsg" hidden></div>
+</div>
+</div>
+</div>
+</div></section>
+
+<style>
+#case-sc{--c:var(--sc)}
+#staff{width:100%;height:auto;display:block;background:light-dark(#fffdf6,#1b1a22);border-radius:12px;border:2px solid var(--line)}
+.now{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:12px;text-align:center}
+.now div{background:light-dark(#eef4fd,#1b2538);border-radius:12px;padding:8px}
+.now b{display:block;font-size:28px;color:var(--sc);line-height:1.2}
+.now span{font-size:13px;color:var(--soft)}
+input[type=range]{accent-color:var(--c);width:140px}
+</style>
+<section class="case" id="case-sc"><div class="w">
+<div class="band" style="background:var(--sc)"><span class="k">案例三｜五線譜與移調</span><h2>管樂器樂譜視覺化：譜上的音會亮</h2><p>豎笛、薩克斯風、小號、法國號都是移調樂器，學生拿到的分譜和鋼琴的實際音高不同。網頁把旋律畫成五線譜，播放時游標一個音一個音前進，並依樂器自動換成記譜音。原作還有豎笛管身與指法圖跟著發光、分段循環和排練記號。</p><a href="https://claude.ai/artifact/H4TNYrkEcqGs1czYubyS9Q">開啟完整作品 →</a></div>
+<div class="cols">
+<div>
+<ol class="steps">
+<li><b>畫出五線譜並播放</b><pre class="p">我是國小管樂團指導老師。請做一個網頁，把我輸入的旋律畫成高音譜號的五線譜，按「播放」時用豎笛的音色演奏，譜上有一條游標跟著目前的音前進，目前的音放大顯示音名和唱名。</pre></li>
+<li><b>依樂器自動移調</b><pre class="p">加一排樂器按鈕：長笛（C 調）、豎笛（降 B 調）、中音薩克斯風（降 E 調）、法國號（F 調）。換樂器時，譜面改成該樂器的記譜音（例如豎笛比實際音高一個大二度），播放的聲音仍是實際音高，畫面同時顯示「記譜音」與「實際音」。</pre></li>
+<li><b>加上指法圖</b><pre class="p">在譜的下方畫豎笛的指法圖，播到哪個音，該音要按的孔和鍵就發光，旁邊寫出指法說明。請依照標準豎笛指法表，不確定的音標示「請老師確認」。</pre></li>
+<li><b>讓我輸入自己的曲子</b><pre class="p">加一個編輯區：可以改曲名、速度、拍號和調號，旋律用「C4/q D4/e」這種格式輸入（q 是四分音符、e 是八分音符），輸入錯誤時用紅字告訴我是第幾個音有問題。</pre></li>
+<li><b>分段練習</b><pre class="p">加「分段練習」：可以選第幾小節到第幾小節，勾選後只重複練這段，也能用「上一段／下一段」每 2 小節跳一段。</pre></li>
+</ol>
+<details class="trap"><summary>常見卡關</summary><p>移調方向弄反：記住「降 B 調樂器的記譜音比實際音高大二度」，降 E 調高大六度，F 調高完全五度，直接寫進提示詞最保險。<br>指法圖不一定對：AI 畫的指法要由老師拿樂器對照一次再給學生用。</p></details>
+</div>
+<div class="demo">
+<h3>體驗區：〈小星星〉的記譜音</h3>
+<p class="tag">選一種樂器，看譜面怎麼變；播放的聲音都是同一個實際音高。</p>
+<div class="pills" id="scInst" aria-label="樂器"></div>
+<svg id="staff" viewBox="0 0 720 140" role="img" aria-label="小星星前兩句的五線譜"></svg>
+<div class="now"><div><b id="scW">—</b><span>記譜音</span></div><div><b id="scC">—</b><span>實際音</span></div><div><b id="scS">—</b><span>唱名（首調）</span></div></div>
+<div class="actions"><button class="cbtn" id="scPlay">▶ 播放</button><label class="tag" for="scTempo">速度</label><input type="range" id="scTempo" min="50" max="140" value="90"><b id="scBpm">90</b></div>
+<p class="tag">〈小星星〉為傳統曲調，示範時以 C 大調為實際音高。</p>
+</div>
+</div>
+</div></section>
+
+<style>
+#case-ac{--c:var(--ac)}
+.stage{display:grid;grid-template-columns:120px minmax(0,1fr);gap:14px;align-items:center}
+#orb{width:100px;height:100px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff8,transparent 45%),var(--ac);opacity:.25;transition:opacity .08s}
+.dots{display:flex;gap:8px;justify-content:center;margin-top:8px}
+.dots i{width:14px;height:14px;border-radius:50%;background:var(--line)}
+.dots i.on{background:var(--ac);box-shadow:0 0 10px var(--ac)}
+.info4{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.info4 span{font-size:13px;color:var(--soft);display:block}
+.info4 b{font-size:26px;line-height:1.2}
+.mix{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.mix label{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 12px;border:2px solid var(--line);border-radius:12px;font-size:15px;cursor:pointer}
+.mix input{width:20px;height:20px;accent-color:var(--ac)}
+.bars{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:3px;margin-top:12px}
+.bars button{justify-content:center;min-height:40px;padding:0;border-radius:8px;background:light-dark(#f3e6fa,#2a1f33);color:var(--ink);font-size:13px}
+.bars button.in{background:light-dark(#dcc0ee,#4a3060)}
+.bars button.cur{background:var(--ac);color:#fff}
+@media(max-width:520px){.stage{grid-template-columns:minmax(0,1fr)}#orb{margin:0 auto}.bars{grid-template-columns:repeat(6,minmax(0,1fr))}}
+</style>
+<section class="case" id="case-ac"><div class="w">
+<div class="band" style="background:var(--ac)"><span class="k">案例四｜AI 看分譜照片</span><h2>管樂伴奏練習：一張分譜變成練習機</h2><p>學生在家練團練曲目，常常只有自己的分譜、沒有伴奏。把分譜拍照給 Claude，它把旋律轉成網頁可以播放的資料，再配上低音、和弦與節拍器；學生可以調速度、選小節循環，還能依自己的樂器切換移調後的譜面。原作是一首流行曲的豎笛分譜，配了七件伴奏樂器。</p><a href="https://claude.ai/artifact/16Kd5766SwEV8qTZJscwVj">開啟完整作品 →</a></div>
+<div class="cols">
+<div>
+<ol class="steps">
+<li><b>拍照轉成旋律</b><pre class="p">我上傳一張降 B 調豎笛的分譜照片（第 1 到 16 小節）。請把旋律逐小節轉成文字記錄，包含音高、節奏、休止符、力度與重音記號，先列給我核對，不要直接做網頁。</pre></li>
+<li><b>做出會播放的練習頁</b><pre class="p">核對無誤後，請做成練習網頁：大顆的節拍燈每拍閃一次，顯示目前小節、目前的音、力度記號，以及一條往前捲動的燈軌預告下一個音。下方畫出五線譜，點一下小節就從那裡開始。</pre></li>
+<li><b>配上伴奏</b><pre class="p">依照旋律配一份練習用伴奏：低音聲部在每小節第 1、3 拍彈根音，和弦聲部在第 2、4 拍，再加節拍器。每個聲部都可以單獨開關、調音量，播放前預備 4 拍。</pre></li>
+<li><b>速度與循環</b><pre class="p">加速度滑桿（60 到 180），以及「第幾小節到第幾小節循環」，讓學生先慢速練難的段落，熟了再加速。</pre></li>
+<li><b>給不同樂器的同學用</b><pre class="p">加一個選單：降 E 調樂器、降 B 調樂器、F 調樂器、C 調樂器。切換時譜面換成該樂器的記譜音，並可改用固定唱名顯示音名。</pre></li>
+</ol>
+<details class="trap"><summary>常見卡關</summary><p>轉譜錯音：手機拍照要光線充足、紙張拍正，一次只拍 8 到 16 小節；一定要先請 AI 列出文字讓老師核對（步驟一），再做網頁。<br>伴奏不等於總譜：AI 配的是練習用伴奏，頁面上要註明，不是原曲編制。</p></details>
+</div>
+<div class="demo">
+<h3>體驗區：〈小星星〉伴奏練習</h3>
+<div class="stage">
+<div><div id="orb"></div><div class="dots" id="acDots"><i></i><i></i><i></i><i></i></div></div>
+<div class="info4"><div><span>小節</span><b id="acBar">1</b></div><div><span>現在的音</span><b id="acNote">–</b></div><div><span>和弦</span><b id="acChord">–</b></div></div>
+</div>
+<div class="bars" id="acBars" aria-label="小節，點一下從那裡開始"></div>
+<div class="mix">
+<label><input type="checkbox" id="acMel" checked>旋律導奏</label>
+<label><input type="checkbox" id="acBass" checked>低音</label>
+<label><input type="checkbox" id="acChd" checked>和弦</label>
+<label><input type="checkbox" id="acClick" checked>節拍器</label>
+<label><input type="checkbox" id="acCount" checked>預備拍</label>
+</div>
+<div class="actions">
+<button class="cbtn" id="acPlay">▶ 播放</button><button class="ghost" id="acStop">■ 停止</button>
+<label class="tag" for="acTempo">速度</label><input type="range" id="acTempo" min="60" max="160" value="100"><b id="acBpm">100</b>
+</div>
+<div class="actions mix"><label><input type="checkbox" id="acLoop">循環第</label>
+<select id="acFrom" aria-label="循環起點"></select><span>到</span><select id="acTo" aria-label="循環終點"></select><span>小節</span></div>
+<p class="tag">伴奏是依旋律配的練習伴奏，音色為網頁合成。</p>
+</div>
+</div>
+</div></section>
+
+<style>
+#more{background:var(--card);border-block:2px solid var(--line)}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:18px;--c:light-dark(#1f1a2b,#f3eee8)}
+.grid3>div{border:2px solid var(--line);border-radius:16px;padding:16px;background:var(--bg)}
+@media(max-width:860px){.grid3{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section id="more"><div class="w">
+<h2>延伸功能：同樣方法還能做的音樂工具</h2>
+<p class="muted">節奏、直笛、合唱也都能用同樣的方式做出來，以下是可以直接開始的提示詞。</p>
+<div class="grid3">
+<div><h3>節奏聽寫</h3>聽一段節奏，點出拍子。<pre class="p">做一個節奏聽寫網頁：網頁播放一小節四四拍的節奏（四分、八分、十六分音符和休止符），學生用按鈕組出剛剛聽到的節奏，按「對答案」後並排顯示正確節奏與自己的答案。分三個難度。</pre></div>
+<div><h3>直笛指法練習</h3>看音符，按出指法。<pre class="p">做一個高音直笛（德式指法）練習網頁：畫面中間畫一支直笛的八個孔，上方出一個五線譜上的音，學生點直笛上的孔按出指法，按「吹吹看」會發出對應的音，答對才換下一題。</pre></div>
+<div><h3>合唱分部練習</h3>只聽自己那一部。<pre class="p">我有一首二部合唱的譜（附上照片），請做一個練習網頁：可以選高音部或低音部，自己那一部聲音大、另一部聲音小，歌詞依拍子逐字變色，可調速度和循環段落。</pre></div>
+</div>
+</div></section>
+
+<style>
+.tips{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 30px;margin-top:16px}
+.tips div{border-left:5px solid var(--hot);padding-left:14px}
+@media(max-width:700px){.tips{grid-template-columns:minmax(0,1fr)}}
+footer{background:var(--sun);color:#1f1a2b;padding:28px 0;font-weight:700}
+</style>
+<section id="tips"><div class="w">
+<h2>上課前後，老師要記得的五件事</h2>
+<div class="tips">
+<div><b>注意樂譜授權</b><br>拍照轉譜只用學校有授權的分譜或公版曲目，做好的練習頁分享給自己的學生，不公開散布整首受版權保護的旋律。</div>
+<div><b>AI 轉譜一定要核對</b><br>先請 AI 列出文字版旋律，老師對照原譜確認音高與節奏，再做成網頁。</div>
+<div><b>先點一下才有聲音</b><br>瀏覽器規定要先點畫面才能出聲；手機請關閉靜音開關，上課前用學生的平板試一次。</div>
+<div><b>合成音色只是練習用</b><br>網頁合成的豎笛、鋼琴聲適合抓音準與節奏，音色與表情仍要回到真實樂器練。</div>
+<div><b>把好用的提示詞存起來</b><br>同一個工具，換一首曲子只要改一句話，累積下來就是自己的音樂教學工具箱。</div>
+</div>
+</div></section>
+<footer><div class="w">老師的 Vibe Coding 音樂課｜四個案例的體驗區都在本頁，直接分享這個網址即可。</div></footer>
+
+<script>
+{
+const $=i=>document.getElementById(i);
+const say=(el,t)=>{el.hidden=!t;el.textContent=t||''};
+
+/* 複製提示詞 */
+document.querySelectorAll('pre.p').forEach(p=>{const b=document.createElement('button');b.className='cp';b.type='button';b.textContent='複製';const txt=p.textContent;p.appendChild(b);b.addEventListener('click',async()=>{try{await navigator.clipboard.writeText(txt);b.textContent='已複製'}catch(e){const r=document.createRange();r.selectNodeContents(p);const s=getSelection();s.removeAllRanges();s.addRange(r);b.textContent='請長按複製'}setTimeout(()=>b.textContent='複製',1800)})});
+
+/* 聲音 */
+let ctx=null,master=null;
+function ac(){if(!ctx){const C=window.AudioContext||window.webkitAudioContext;if(!C)return null;ctx=new C();master=ctx.createGain();master.gain.value=.5;master.connect(ctx.destination)}if(ctx.state==='suspended')ctx.resume().catch(()=>{});return ctx}
+const hz=m=>440*2**((m-69)/12);
+function voice(m,t,kind,vol=.5){const c=ac();if(!c)return null;t=t??c.currentTime;const g=c.createGain(),f=c.createBiquadFilter(),o=c.createOscillator();
+if(kind==='reed'){o.type='square';f.type='lowpass';f.frequency.value=1600;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol*.35,t+.04)}
+else if(kind==='bass'){o.type='triangle';f.type='lowpass';f.frequency.value=700;g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+.6)}
+else{o.type='triangle';f.type='lowpass';f.frequency.value=2600;g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(vol*.25,t+.5);g.gain.exponentialRampToValueAtTime(.001,t+2.4)}
+o.frequency.value=hz(m);o.connect(f);f.connect(g);g.connect(master);o.start(t);
+const stop=(at)=>{at=Math.max(at??c.currentTime,t+.02);try{g.gain.cancelScheduledValues(at);g.gain.setValueAtTime(Math.max(g.gain.value,.0001),at);g.gain.exponentialRampToValueAtTime(.0005,at+.12);o.stop(at+.15)}catch(e){}};
+if(kind==='bass')o.stop(t+.65);if(!kind||kind==='piano')o.stop(t+2.5);return{stop}}
+function click(t,acc){const c=ac();if(!c)return;const o=c.createOscillator(),g=c.createGain();o.frequency.value=acc?1600:1000;g.gain.setValueAtTime(.25,t);g.gain.exponentialRampToValueAtTime(.001,t+.05);o.connect(g);g.connect(master);o.start(t);o.stop(t+.06)}
+
+/* 琴鍵 */
+const SH=['C','C♯','D','D♯','E','F','F♯','G','G♯','A','A♯','B'];
+const isB=m=>[1,3,6,8,10].includes(((m%12)+12)%12);
+function makeKb(el,lo,hi,down,up){const whites=[];for(let m=lo;m<=hi;m++)if(!isB(m))whites.push(m);const ww=100/whites.length;let h='';let wi=0;
+for(let m=lo;m<=hi;m++){if(isB(m)){h+=`<button type="button" class="key b" data-m="${m}" aria-label="${SH[m%12]}${Math.floor(m/12)-1}" style="left:${wi*ww-ww*.3}%;width:${ww*.6}%"></button>`}else{h+=`<button type="button" class="key" data-m="${m}" aria-label="${SH[m%12]}${Math.floor(m/12)-1}" style="left:${wi*ww}%;width:${ww}%">${m%12===0?'C'+(Math.floor(m/12)-1):''}</button>`;wi++}}
+el.innerHTML=h;const held={};
+el.addEventListener('pointerdown',e=>{const k=e.target.closest('.key');if(!k)return;e.preventDefault();try{k.releasePointerCapture(e.pointerId)}catch(_){}held[e.pointerId]=+k.dataset.m;down(+k.dataset.m,k)});
+const end=e=>{const m=held[e.pointerId];if(m==null)return;delete held[e.pointerId];up&&up(m)};
+['pointerup','pointercancel'].forEach(x=>el.addEventListener(x,end));el.addEventListener('pointerleave',end);
+el.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.closest('.key')){e.preventDefault();const k=e.target.closest('.key');down(+k.dataset.m,k);setTimeout(()=>up&&up(+k.dataset.m),300)}});
+return m=>el.querySelector(`[data-m="${m}"]`)}
+
+/* 案例一：鋼琴花園 */
+const cv=$('garden'),g2=cv.getContext('2d');let W=0,H=0;
+function fit(){const r=cv.getBoundingClientRect(),d=devicePixelRatio||1;W=r.width;H=r.height;cv.width=W*d;cv.height=H*d;g2.setTransform(d,0,0,d,0,0)}
+fit();
+const HUE=[350,20,40,55,90,140,170,200,225,260,290,320];
+const plants=[],holding={};
+const gdKey=makeKb($('kbGd'),60,83,(m,k)=>{k.classList.add('on');const v=voice(m,null,'piano',.45);const p={m,x:(m-60+.5)/24,h:0,t0:performance.now(),hold:true,hue:HUE[m%12],sway:Math.random()*6};plants.push(p);holding[m]={p,v};$('gdCount').textContent=`已種 ${plants.length} 株`;loop()},m=>{const o=holding[m];if(o){o.p.hold=false;o.v&&o.v.stop();delete holding[m]}const k=gdKey(m);k&&k.classList.remove('on')});
+function drawPlant(p,now){const x=p.x*W,base=H-34;if(p.hold)p.h=Math.min(1,(now-p.t0)/1600);const tall=18+p.h*(H-80),top=base-tall,c=`hsl(${p.hue} 70% 58%)`;
+g2.strokeStyle=p.h>.66?'#7a5532':'#2f9e5b';g2.lineWidth=p.h>.66?6:3;g2.beginPath();g2.moveTo(x,base);g2.quadraticCurveTo(x+p.sway,base-tall/2,x,top);g2.stroke();
+if(p.h<.2){g2.strokeStyle='#3fb36b';g2.lineWidth=2;for(const d of[-6,6]){g2.beginPath();g2.moveTo(x,base);g2.lineTo(x+d,base-14);g2.stroke()}return}
+if(p.h<.66){g2.fillStyle='#3fb36b';g2.beginPath();g2.ellipse(x-8,base-tall*.45,9,4,-.5,0,7);g2.fill();g2.fillStyle=c;for(let i=0;i<5;i++){const a=i/5*6.283;g2.beginPath();g2.arc(x+Math.cos(a)*8,top+Math.sin(a)*8,7,0,7);g2.fill()}g2.fillStyle='#ffd23f';g2.beginPath();g2.arc(x,top,5,0,7);g2.fill();return}
+g2.fillStyle='hsl(140 45% 38%)';g2.beginPath();g2.arc(x,top+8,22+p.h*10,0,7);g2.fill();g2.fillStyle=c;for(let i=0;i<4;i++){g2.beginPath();g2.arc(x+Math.cos(i*1.7)*14,top+8+Math.sin(i*1.7)*12,4,0,7);g2.fill()}}
+let raf=0;function loop(){if(raf)return;const f=now=>{g2.clearRect(0,0,W,H);g2.fillStyle='#e8d6b0';g2.fillRect(0,H-34,W,34);g2.fillStyle='#d2bb8e';g2.fillRect(0,H-34,W,4);
+plants.forEach(p=>drawPlant(p,now));raf=Object.keys(holding).length?requestAnimationFrame(f):0};raf=requestAnimationFrame(f)}
+const ro=new ResizeObserver(()=>{fit();cancelAnimationFrame(raf);raf=0;loop()});ro.observe(cv);loop();
+$('gdClear').addEventListener('click',()=>{plants.length=0;$('gdCount').textContent='已種 0 株';raf=0;loop()});
+
+/* 案例二：和弦 */
+const ROOTS=['C','D♭','D','E♭','E','F','F♯','G','A♭','A','B♭','B'];
+const LET='CDEFGAB',NAT={C:0,D:2,E:4,F:5,G:7,A:9,B:11};
+const TYPES=[{n:'大三和弦',s:'',iv:[0,4,7]},{n:'小三和弦',s:'m',iv:[0,3,7]},{n:'減三和弦',s:'dim',iv:[0,3,6]},{n:'增三和弦',s:'aug',iv:[0,4,8]},{n:'屬七和弦',s:'7',iv:[0,4,7,10]},{n:'大七和弦',s:'maj7',iv:[0,4,7,11]}];
+const IVN={3:'小三度',4:'大三度'};
+const pcOf=r=>(NAT[r[0]]+(r.includes('♯')?1:r.includes('♭')?11:0))%12;
+function spell(root,iv){const li=LET.indexOf(root[0]),rp=pcOf(root);return iv.map((s,i)=>{const L=LET[(li+i*2)%7],t=(rp+s)%12;let d=((t-NAT[L])%12+12)%12;if(d>6)d-=12;return L+({'-2':'𝄫','-1':'♭','0':'','1':'♯','2':'𝄪'})[d]})}
+let cr=0,ct=0;
+$('chRoot').innerHTML=ROOTS.map((r,i)=>`<button type="button" data-i="${i}" aria-pressed="${i===0}">${r}</button>`).join('');
+$('chType').innerHTML=TYPES.map((t,i)=>`<button type="button" data-i="${i}" aria-pressed="${i===0}">${t.n}</button>`).join('');
+const chKey=makeKb($('kbCh'),60,83,(m,k)=>{if(qz){k.classList.toggle('sel');k.classList.remove('ok','bad');voice(m,null,'piano',.4);return}voice(m,null,'piano',.4)});
+const chordMidi=()=>{const b=60+pcOf(ROOTS[cr]);return TYPES[ct].iv.map(s=>b+s)};
+function showChord(){qz=null;clearKeys();const t=TYPES[ct],n=spell(ROOTS[cr],t.iv);chordMidi().forEach(m=>chKey(m).classList.add('on'));
+$('chSym').textContent=ROOTS[cr]+t.s;$('chNotes').textContent=`${t.n}：${n.join('、')}`;
+const parts=[];for(let i=1;i<3;i++)parts.push(IVN[t.iv[i]-t.iv[i-1]]||'');let fx=parts.join('＋');if(t.iv[3])fx+=`，再加${t.iv[3]===10?'小':'大'}七度`;$('chFx').textContent='公式：根音上疊 '+fx}
+function clearKeys(){$('kbCh').querySelectorAll('.key').forEach(k=>k.classList.remove('on','sel','ok','bad'))}
+function pick(el,cb){el.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;el.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));cb(+b.dataset.i);showChord()})}
+pick($('chRoot'),i=>cr=i);pick($('chType'),i=>ct=i);
+$('chPlay').addEventListener('click',()=>{const c=ac();if(!c)return;const t=c.currentTime;chordMidi().forEach((m,i)=>{voice(m,t+i*.12,'piano',.35)});chordMidi().forEach(m=>voice(m,t+.7,'piano',.3))});
+let qz=null,streak=0;
+$('qzNew').addEventListener('click',()=>{const r=Math.floor(Math.random()*12),t=Math.floor(Math.random()*4);clearKeys();qz={r,t};$('qzQ').textContent=`請按出 ${ROOTS[r]}${TYPES[t].s}（${ROOTS[r]} ${TYPES[t].n}）`;say($('qzMsg'),'')});
+$('qzCheck').addEventListener('click',()=>{if(!qz){say($('qzMsg'),'請先按「出題」。');return}const want=TYPES[qz.t].iv.map(s=>(pcOf(ROOTS[qz.r])+s)%12);let right=0,wrong=0;
+$('kbCh').querySelectorAll('.key.sel').forEach(k=>{const ok=want.includes(+k.dataset.m%12);k.classList.remove('sel');k.classList.add(ok?'ok':'bad');ok?right++:wrong++});
+const got=new Set([...$('kbCh').querySelectorAll('.key.ok')].map(k=>+k.dataset.m%12));const all=want.every(p=>got.has(p))&&!wrong;
+if(all){streak++;say($('qzMsg'),streak>=5?`答對！連續 ${streak} 題，這個單元精熟了。`:'答對！再出一題試試。')}else{streak=0;say($('qzMsg'),`還差一點：組成音是 ${spell(ROOTS[qz.r],TYPES[qz.t].iv).join('、')}。紅色的鍵不屬於這個和弦。`)}
+$('qzStreak').textContent=`連續答對 ${streak} 題`;if(all){const c=ac();if(c){const b=60+pcOf(ROOTS[qz.r]);TYPES[qz.t].iv.forEach(s=>voice(b+s,null,'piano',.3))}}});
+showChord();
+
+/* 案例三：樂譜視覺化 */
+const TW=[[60,1],[60,1],[67,1],[67,1],[69,1],[69,1],[67,2],[65,1],[65,1],[64,1],[64,1],[62,1],[62,1],[60,2]];
+const INST=[{n:'長笛（C 調）',sh:0,key:'C'},{n:'豎笛（降 B 調）',sh:2,key:'D'},{n:'中音薩克斯風（降 E 調）',sh:9,key:'A'},{n:'法國號（F 調）',sh:7,key:'G'}];
+const SOL=['Do','','Re','','Mi','Fa','','Sol','','La','','Si'];
+let si=0,curI=-1;
+$('scInst').innerHTML=INST.map((t,i)=>`<button type="button" data-i="${i}" aria-pressed="${i===0}">${t.n}</button>`).join('');
+const nameOf=m=>{const n=SH[m%12];return n+(Math.floor(m/12)-1)};
+function wPos(m){const L='C D EF G A B'[m%12];const letter=L.trim()?L:'C D EF G A B'[(m-1)%12];const acc=L.trim()?'':'♯';const step=LET.indexOf(letter)+7*(Math.floor((m-(acc?1:0))/12)-1);return{step,acc,letter}}
+function drawStaff(){const ins=INST[si],eStep=LET.indexOf('E')+7*4;let s='';
+const lineY=i=>100-i*20;for(let i=0;i<5;i++)s+=`<line x1="10" x2="710" y1="${lineY(i)}" y2="${lineY(i)}" stroke="#7a8094" stroke-width="1.2"/>`;
+s+=`<text x="16" y="108" font-size="70" font-family="serif" fill="currentColor">𝄞</text>`;
+const ks={C:[],G:['F'],D:['F','C'],A:['F','C','G']}[ins.key];const ksY={F:'F5',C:'C5',G:'G5'};
+ks.forEach((L,i)=>{const st=LET.indexOf(L)+7*+ksY[L][1];s+=`<text x="${70+i*11}" y="${100-(st-eStep)*10+6}" font-size="22" fill="currentColor">♯</text>`});
+let x=112,beat=0;TW.forEach(([m,d],i)=>{const w=m+ins.sh,p=wPos(w),y=100-(p.step-eStep)*10,on=i===curI;
+if(on)s+=`<rect x="${x-16}" y="8" width="32" height="124" rx="8" fill="#2a6fdb" opacity=".16"/>`;
+if(p.step<=eStep-2)for(let st=eStep-2;st>=p.step;st-=2)s+=`<line x1="${x-12}" x2="${x+12}" y1="${100-(st-eStep)*10}" y2="${100-(st-eStep)*10}" stroke="#7a8094" stroke-width="1.2"/>`;
+if(p.step>=eStep+10)for(let st=eStep+10;st<=p.step;st+=2)s+=`<line x1="${x-12}" x2="${x+12}" y1="${100-(st-eStep)*10}" y2="${100-(st-eStep)*10}" stroke="#7a8094" stroke-width="1.2"/>`;
+const col=on?'#2a6fdb':'currentColor';
+s+=d===2?`<ellipse cx="${x}" cy="${y}" rx="8" ry="6" fill="none" stroke="${col}" stroke-width="2.5" transform="rotate(-20 ${x} ${y})"/>`:`<ellipse cx="${x}" cy="${y}" rx="8" ry="6" fill="${col}" transform="rotate(-20 ${x} ${y})"/>`;
+const up=p.step<eStep+4;s+=`<line x1="${up?x+7:x-7}" x2="${up?x+7:x-7}" y1="${y}" y2="${up?y-34:y+34}" stroke="${col}" stroke-width="1.6"/>`;
+beat+=d;x+=d===2?54:36;if(beat%4===0){s+=`<line x1="${x-14}" x2="${x-14}" y1="20" y2="100" stroke="#7a8094" stroke-width="${i===TW.length-1?3:1.2}"/>`;x+=8}});
+$('staff').innerHTML=s;$('staff').style.color='var(--ink)'}
+function showNow(){if(curI<0){$('scW').textContent=$('scC').textContent=$('scS').textContent='—';return}const m=TW[curI][0];$('scW').textContent=nameOf(m+INST[si].sh);$('scC').textContent=nameOf(m);$('scS').textContent=SOL[m%12]}
+$('scInst').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;si=+b.dataset.i;$('scInst').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));drawStaff();showNow()});
+$('scTempo').addEventListener('input',()=>$('scBpm').textContent=$('scTempo').value);
+let scT=[],scOn=false;
+function scStop(){scT.forEach(clearTimeout);scT=[];scOn=false;$('scPlay').textContent='▶ 播放';curI=-1;drawStaff();showNow()}
+$('scPlay').addEventListener('click',()=>{if(scOn){scStop();return}const c=ac();if(!c)return;scOn=true;$('scPlay').textContent='■ 停止';const spb=60/+$('scTempo').value;let t=c.currentTime+.15,acc=0;
+TW.forEach(([m,d],i)=>{const v=voice(m,t,'reed',.6);v&&v.stop(t+d*spb*.92);scT.push(setTimeout(()=>{curI=i;drawStaff();showNow()},(t-c.currentTime)*1000));t+=d*spb;acc+=d});
+scT.push(setTimeout(scStop,(t-c.currentTime)*1000+200))});
+drawStaff();
+
+/* 案例四：伴奏 */
+const MEL=[[60,60,67,67],[69,69,67,0],[65,65,64,64],[62,62,60,0],[67,67,65,65],[64,64,62,0],[67,67,65,65],[64,64,62,0],[60,60,67,67],[69,69,67,0],[65,65,64,64],[62,62,60,0]];
+const CH=[['C','C'],['F','C'],['F','C'],['G','C'],['C','F'],['C','G'],['C','F'],['C','G'],['C','C'],['F','C'],['F','C'],['G','C']];
+const CT={C:{b:48,n:[60,64,67]},F:{b:41,n:[60,65,69]},G:{b:43,n:[59,62,67]}};
+const NB=MEL.length;
+$('acBars').innerHTML=MEL.map((_,i)=>`<button type="button" data-b="${i}">${i+1}</button>`).join('');
+const opts=MEL.map((_,i)=>`<option value="${i}">${i+1}</option>`).join('');$('acFrom').innerHTML=opts;$('acTo').innerHTML=opts;$('acFrom').value=0;$('acTo').value=3;
+$('acTempo').addEventListener('input',()=>$('acBpm').textContent=$('acTempo').value);
+function paintBars(cur){const lp=$('acLoop').checked,a=+$('acFrom').value,b=+$('acTo').value;$('acBars').querySelectorAll('button').forEach((x,i)=>{x.classList.toggle('cur',i===cur);x.classList.toggle('in',lp&&i>=Math.min(a,b)&&i<=Math.max(a,b))})}
+['acLoop','acFrom','acTo'].forEach(i=>$(i).addEventListener('change',()=>paintBars(-1)));
+let timer=null,nextT=0,pos=0,count=0,uiT=[];
+function ui(t,f){const c=ctx;uiT.push(setTimeout(f,Math.max(0,(t-c.currentTime)*1000)))}
+function lamp(beat){$('acDots').querySelectorAll('i').forEach((d,i)=>d.classList.toggle('on',i===beat));const o=$('orb');o.style.opacity=beat===0?1:.7;setTimeout(()=>o.style.opacity=.25,110)}
+function range(){const lp=$('acLoop').checked,a=+$('acFrom').value,b=+$('acTo').value;return lp?[Math.min(a,b),Math.max(a,b)]:[0,NB-1]}
+function sched(){const c=ctx,spb=60/+$('acTempo').value;
+while(nextT<c.currentTime+.12){const t=nextT;
+if(count>0){const bt=4-count;click(t,bt===0);ui(t,()=>{lamp(bt);$('acNote').textContent=String(4-bt);$('acChord').textContent='預備'});count--;nextT+=spb;continue}
+const [lo,hi]=range();const bar=Math.floor(pos/4),bt=pos%4;
+if(bar>hi){if($('acLoop').checked){pos=lo*4;continue}ui(t,acStop);clearInterval(timer);timer=null;return}
+const m=MEL[bar][bt],ch=CT[CH[bar][bt<2?0:1]];
+if(m&&$('acMel').checked){const len=MEL[bar][bt+1]===0?2:1;const v=voice(m+12,t,'reed',.5);v&&v.stop(t+len*spb*.9)}
+if($('acBass').checked&&bt%2===0)voice(ch.b,t,'bass',.6);
+if($('acChd').checked&&bt%2===1)ch.n.forEach(n=>{const v=voice(n,t,'reed',.16);v&&v.stop(t+spb*.5)});
+if($('acClick').checked)click(t,bt===0);
+const nm=m?nameOf(m+12):'';const chn=CH[bar][bt<2?0:1];
+ui(t,()=>{lamp(bt);$('acBar').textContent=bar+1;if(nm)$('acNote').textContent=nm;$('acChord').textContent=chn;paintBars(bar)});
+pos++;nextT+=spb}}
+function acStop(){clearInterval(timer);timer=null;uiT.forEach(clearTimeout);uiT=[];$('acPlay').textContent='▶ 播放';$('acDots').querySelectorAll('i').forEach(d=>d.classList.remove('on'));paintBars(-1)}
+function acStart(bar){const c=ac();if(!c)return;if(timer)acStop();pos=bar*4;count=$('acCount').checked?4:0;nextT=c.currentTime+.12;timer=setInterval(sched,25);sched();$('acPlay').textContent='❚❚ 暫停'}
+$('acPlay').addEventListener('click',()=>{if(timer){acStop();return}acStart(range()[0])});
+$('acStop').addEventListener('click',()=>{acStop();$('acBar').textContent='1';$('acNote').textContent='–';$('acChord').textContent='–'});
+$('acBars').addEventListener('click',e=>{const b=e.target.closest('button');if(b)acStart(+b.dataset.b)});
+paintBars(-1);
+}
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>
