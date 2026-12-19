@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>琴鍵和弦課</title>
+<meta name="claude:search" content="一份從零開始的鋼琴樂理互動教材，分成九個單元：認識十二個音、半音與全音、三度、大小三和弦、減與增三和弦、七和弦、大調音階與順階和弦。每個單元都有圖解小琴鍵與可發聲的練習題，在琴鍵上按出答案即時批改，連續答對五題就標記為精熟。頁首有和弦探索器，可選根音與和弦種類，看公式並聽聲音。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;700;900&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#141210);--ink:light-dark(#1c1916,#efe9e1);--mute:light-dark(#6b645c,#a89f94);--pan:light-dark(#f4f0ea,#211d19);--line:light-dark(#e2dbd1,#3a342e);--eb:#17130f;--r:#e4572e;--t:#f2b134;--f:#2a9d8f;--s:#4c6ef5;--sel:#55626f;--bad:#c0392b}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 "Noto Sans TC",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{line-height:1.1;margin:0}
+.band{padding-block:clamp(28px,4vw,64px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+button{font:inherit;cursor:pointer}
+button:focus-visible,a:focus-visible{outline:3px solid var(--t);outline-offset:2px}
+.scroll,.kbw{overflow-x:auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+/* keyboard */
+.kb{position:relative;height:var(--kh,150px);min-width:var(--kw,0);user-select:none;-webkit-user-select:none}
+.k{position:absolute;top:0;bottom:0;padding:0;border:1px solid #2b2520;border-radius:0 0 7px 7px;background:#fffdf9;color:#1c1916;transition:background .12s}
+.k.b{bottom:auto;height:60%;background:#1d1915;color:#fff;z-index:2;border-color:#000}
+.k span{position:absolute;left:0;right:0;bottom:8px;text-align:center;font-size:13px;font-weight:900;line-height:1.15;white-space:pre-line}
+.k[data-m]{color:#fff}
+.k[data-m=r]{background:var(--r)}.k[data-m=t]{background:var(--t);color:#1c1916}.k[data-m=f]{background:var(--f)}.k[data-m=s]{background:var(--s)}
+.k[data-m=x]{background:#cfc6b8;color:#1c1916}.k.b[data-m=x]{background:#6d655c;color:#fff}
+.k[data-m=g]{background:#8a96a3}.k[data-m=sel]{background:var(--sel)}.k[data-m=bad]{background:var(--bad)}
+.k:active{filter:brightness(.92)}
+</style>
+</head>
+<body>
+
+<style>
+.hero{background:var(--eb);color:#f4efe7}
+.hero h1{font-size:clamp(34px,5vw,52px);font-weight:900}
+.hero .sub{color:#c9bfb2;max-width:62ch;margin:12px 0 0}
+.hero .kbw{margin:28px 0 18px;background:#0d0b09;border-radius:12px;padding:12px 12px 14px}
+.hero .kb{--kh:clamp(150px,22vw,230px);--kw:560px}
+.ctl{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+.ctl button{min-height:44px;min-width:48px;padding:0 14px;border-radius:999px;border:1px solid #4a423a;background:transparent;color:#f4efe7;font-weight:700}
+.ctl button[aria-pressed=true]{background:#f4efe7;color:var(--eb);border-color:#f4efe7}
+.read{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:18px;align-items:center;margin-top:18px;padding-top:18px;border-top:1px solid #352e28}
+.read .sym{font-size:clamp(40px,6vw,64px);font-weight:900;line-height:1}
+.read .nm{font-size:18px;font-weight:700}
+.read .fx{color:#c9bfb2;margin-top:4px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:999px;font-weight:700;font-size:14px;background:#2a241f}
+.chip i{width:10px;height:10px;border-radius:50%;display:inline-block}
+.big{min-height:52px;padding:0 22px;border-radius:999px;border:0;background:var(--r);color:#fff;font-weight:900;font-size:17px}
+.prog{display:flex;align-items:center;gap:12px;margin-top:22px;color:#c9bfb2}
+.bar{flex:1;max-width:320px;height:10px;border-radius:9px;background:#2a241f;overflow:hidden}
+.bar b{display:block;height:100%;width:0;background:var(--f)}
+@media(max-width:640px){.read{grid-template-columns:minmax(0,1fr)}}
+</style>
+<header class="hero band">
+ <div class="wrap">
+  <h1>琴鍵和弦課</h1>
+  <p class="sub">樂理其實只有 12 個音，加上幾條規則。九個單元從「找到 C」一路走到「一首歌的調性與和弦」，每個單元都有圖解和一架可以發聲的練習琴鍵。下面是和弦探索器：選根音和和弦種類，看公式、聽聲音。</p>
+  <div class="kbw"><div id="hk"></div></div>
+  <div class="ctl" id="hr" aria-label="根音"></div>
+  <div class="ctl" id="ht" aria-label="和弦種類"></div>
+  <div class="read">
+   <div class="sym" id="hs">C</div>
+   <div><div class="nm" id="hn"></div><div class="fx" id="hf"></div><div class="chips" id="hc"></div></div>
+   <button class="big" id="hp" type="button">▶ 播放</button>
+  </div>
+  <div class="prog"><span id="pt">精熟 0 / 9 單元</span><span class="bar"><b id="pb"></b></span></div>
+ </div>
+</header>
+
+<style>
+nav.units{position:static;background:var(--bg);border-bottom:1px solid var(--line);padding:10px max(5vw,16px)}
+nav.units .scroll{display:flex;gap:6px;max-width:1240px;margin:0 auto}
+nav.units a{flex:none;display:inline-flex;align-items:center;min-height:40px;padding:0 12px;border-radius:999px;color:var(--ink);text-decoration:none;font-weight:700;font-size:14px;background:var(--pan)}
+nav.units a.ok{background:var(--f);color:#fff}
+@media(min-width:900px){nav.units{position:sticky;top:0;z-index:5}}
+</style>
+<nav class="units"><div class="scroll" id="nav"></div></nav>
+
+<style>
+.unit:nth-child(even of .unit){background:var(--pan)}
+.unit:nth-child(even of .unit) .pr{background:var(--bg)}
+.ut .num{color:var(--r);font-weight:900;font-size:15px}
+.ut h2{font-size:clamp(28px,3.6vw,40px);font-weight:900;margin-top:4px}
+.ut .lead{font-size:18px;color:var(--mute);margin:10px 0 0;max-width:60ch}
+.cols{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:clamp(20px,3vw,44px);margin-top:26px;align-items:start}
+@media(max-width:900px){.cols{grid-template-columns:minmax(0,1fr)}}
+.txt p,.txt ul{margin:0 0 12px;max-width:66ch}.txt ul{padding-left:1.2em}.txt li{margin-bottom:4px}
+.txt b{color:var(--r)}
+.rule{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 16px}
+.rule span{padding:6px 12px;border-radius:10px;background:var(--eb);color:#f4efe7;font-weight:700}
+.rule em{font-style:normal;color:var(--t)}
+.steps{display:grid;gap:6px;margin:6px 0 16px}
+.steps div{display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:10px;align-items:center;font-size:15px}
+.steps i{display:block;height:26px;border-radius:6px;background:var(--line);position:relative}
+.steps i b{position:absolute;inset:0 auto 0 0;border-radius:6px;color:#fff !important;font-size:13px;padding-left:8px;line-height:26px;white-space:nowrap}
+figure{margin:0 0 16px}
+figure .kbw{border-radius:10px;border:1px solid var(--line);background:#0d0b09;padding:8px}
+figure .kb{--kh:120px;--kw:420px}
+figcaption{display:flex;gap:10px;align-items:center;justify-content:space-between;font-size:15px;color:var(--mute);margin-top:6px}
+figcaption button{flex:none;min-height:40px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-weight:700}
+.pr{background:var(--pan);border-radius:16px;padding:18px;border:1px solid var(--line)}
+@media(min-width:900px){.pr{position:sticky;top:76px}}
+.ph{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.ph b{font-size:15px;color:var(--mute)}
+.dots{display:flex;gap:5px;align-items:center;font-size:14px;font-weight:700;color:var(--f)}
+.dots i{width:12px;height:12px;border-radius:50%;background:var(--line)}
+.dots i.on{background:var(--f)}
+.q{font-size:clamp(22px,2.6vw,28px);font-weight:900;margin:10px 0 14px;line-height:1.25}
+.pr .kbw{border-radius:10px;background:#0d0b09;padding:8px}
+.pr .kb{--kh:150px;--kw:520px}
+.fb{min-height:3.2em;margin:12px 0;font-size:16px}
+.fb.ok{color:var(--f);font-weight:700}.fb.no{color:var(--bad);font-weight:700}
+.btns{display:flex;flex-wrap:wrap;gap:8px}
+.btns button{min-height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-weight:700}
+.btns .ck{background:var(--r);border-color:var(--r);color:#fff}
+.btns .nx{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+</style>
+<main id="units"></main>
+
+<style>
+footer{background:var(--eb);color:#c9bfb2;font-size:15px}
+footer p{margin:0 0 8px;max-width:70ch}
+footer button{min-height:40px;padding:0 14px;border-radius:999px;border:1px solid #4a423a;background:transparent;color:#f4efe7;font-weight:700}
+</style>
+<footer class="band"><div class="wrap">
+ <p>練習方式：在練習琴鍵上點選音（再點一次取消），按「檢查」。和弦接受任何八度與轉位，只要音對就算對；第一次就答對才累積連續答對，連續 5 題標記為精熟。進度只存在這台裝置的瀏覽器。</p>
+ <p>點任何琴鍵都會發聲；若沒有聲音，請確認手機不是靜音模式。</p>
+ <button id="reset" type="button">重設所有進度</button>
+</div></footer>
+
+<script>
+{
+const BL=new Set([1,3,6,8,10]);
+const L='CDEFGAB',LP=[0,2,4,5,7,9,11];
+const ROOTS=['C','D♭','D','E♭','E','F','F#','G','A♭','A','B♭','B'];
+const PCN=['C','C#/D♭','D','D#/E♭','E','F','F#/G♭','G','G#/A♭','A','A#/B♭','B'];
+const SC=[0,2,4,5,7,9,11];
+const CLS=['r','t','f','s'];
+const ri=n=>Math.floor(Math.random()*n),pick=a=>a[ri(a.length)];
+const pcOf=n=>{const li=L.indexOf(n[0]);let a=0;for(const c of n.slice(1))a+=c==='#'?1:c==='♭'?-1:0;return(LP[li]+a+24)%12};
+const nm=(root,dl,s)=>{const li=(L.indexOf(root[0])+dl)%7,t=(pcOf(root)+s)%12;let d=((t-LP[li])%12+12)%12;if(d>6)d-=12;return L[li]+(d>0?'#'.repeat(d):'♭'.repeat(-d))};
+const CH={
+ maj:{n:'大三和弦',y:'',s:[0,4,7],d:['1','3','5']},
+ m:{n:'小三和弦',y:'m',s:[0,3,7],d:['1','♭3','5']},
+ dim:{n:'減三和弦',y:'dim',s:[0,3,6],d:['1','♭3','♭5']},
+ aug:{n:'增三和弦',y:'aug',s:[0,4,8],d:['1','3','#5']},
+ maj7:{n:'大七和弦',y:'maj7',s:[0,4,7,11],d:['1','3','5','7']},
+ dom7:{n:'屬七和弦',y:'7',s:[0,4,7,10],d:['1','3','5','♭7']},
+ m7:{n:'小七和弦',y:'m7',s:[0,3,7,10],d:['1','♭3','5','♭7']},
+ m7b5:{n:'半減七和弦',y:'m7♭5',s:[0,3,6,10],d:['1','♭3','♭5','♭7']},
+ dim7:{n:'減七和弦',y:'dim7',s:[0,3,6,9],d:['1','♭3','♭5','𝄫7']}
+};
+const spellC=(root,t)=>CH[t].s.map((s,k)=>nm(root,2*k,s));
+const spellS=root=>SC.map((s,k)=>nm(root,k,s));
+const steps=t=>CH[t].s.slice(1).map((x,k)=>'+'+(x-CH[t].s[k])).join(' ');
+
+/* sound */
+let ac;
+const tone=(i,t0=0,d=1.4)=>{try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume();const t=ac.currentTime+t0,f=261.63*2**(i/12),g=ac.createGain();g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(0.2,t+0.012);g.gain.exponentialRampToValueAtTime(0.0001,t+d);g.connect(ac.destination);[['triangle',1,1],['sine',2,0.28],['sine',3,0.08]].forEach(([ty,m,v])=>{const o=ac.createOscillator(),gg=ac.createGain();o.type=ty;o.frequency.value=f*m;gg.gain.value=v;o.connect(gg);gg.connect(g);o.start(t);o.stop(t+d+0.05)})}catch(e){}};
+const play=(idx,chord=true)=>{const a=[...new Set(idx)].sort((x,y)=>x-y);a.forEach((i,k)=>tone(i,k*0.2));if(chord&&a.length>1)a.forEach(i=>tone(i,a.length*0.2+0.15,1.9))};
+
+/* keyboard */
+function kb(host,n,onTap){
+ let w=0;const ks=[];for(let i=0;i<n;i++){const b=BL.has(i%12);ks.push({i,b,x:w});if(!b)w++}
+ const ww=100/w,bw=ww*0.62;
+ host.classList.add('kb');
+ host.innerHTML=ks.map(k=>`<button type="button" class="k${k.b?' b':''}" data-i="${k.i}" style="left:${k.b?k.x*ww-bw/2:k.x*ww}%;width:${k.b?bw:ww}%" aria-label="${PCN[k.i%12]}"><span></span></button>`).join('');
+ host.addEventListener('click',e=>{const b=e.target.closest('.k');if(!b)return;const i=+b.dataset.i;tone(i);onTap&&onTap(i)});
+ const btn=[...host.children];
+ return{set(marks){btn.forEach(b=>{b.removeAttribute('data-m');b.firstChild.textContent=''});marks.forEach(([i,m,l])=>{const b=btn[i];if(!b)return;if(m)b.dataset.m=m;b.firstChild.textContent=l||''})}};
+}
+const chordMarks=(root,t,lab='name',base=0)=>{const r=pcOf(root)+base,ns=spellC(root,t);return CH[t].s.map((s,k)=>[r+s,CLS[k],lab==='deg'?CH[t].d[k]:ns[k]])};
+
+/* progress */
+let ST={};try{ST=JSON.parse(localStorage.getItem('chordlab-v1')||'{}')||{}}catch(e){ST={}}
+const save=()=>{try{localStorage.setItem('chordlab-v1',JSON.stringify(ST))}catch(e){}};
+
+/* hero explorer */
+const H={root:'C',t:'maj'};
+const hk=kb(document.getElementById('hk'),25);
+const hr=document.getElementById('hr'),ht=document.getElementById('ht');
+hr.innerHTML=ROOTS.map(r=>`<button type="button" data-r="${r}">${r}</button>`).join('');
+ht.innerHTML=Object.entries(CH).map(([k,v])=>`<button type="button" data-t="${k}">${v.n}</button>`).join('');
+const COL={r:'var(--r)',t:'var(--t)',f:'var(--f)',s:'var(--s)'};
+function hdraw(){
+ const m=chordMarks(H.root,H.t,'deg'),ns=spellC(H.root,H.t),c=CH[H.t];
+ hk.set(m);
+ document.getElementById('hs').textContent=H.root+c.y;
+ document.getElementById('hn').textContent=`${H.root} ${c.n}：${ns.join(' – ')}`;
+ document.getElementById('hf').textContent=`公式：根音 ${steps(H.t)} 個半音`;
+ document.getElementById('hc').innerHTML=c.d.map((d,k)=>`<span class="chip"><i style="background:${COL[CLS[k]]}"></i>${d} = ${ns[k]}</span>`).join('');
+ hr.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.r===H.root));
+ ht.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===H.t));
+}
+hr.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;H.root=b.dataset.r;hdraw();play(chordMarks(H.root,H.t).map(m=>m[0]))});
+ht.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;H.t=b.dataset.t;hdraw();play(chordMarks(H.root,H.t).map(m=>m[0]))});
+document.getElementById('hp').addEventListener('click',()=>play(chordMarks(H.root,H.t).map(m=>m[0])));
+hdraw();
+
+/* question builders */
+const cq=(root,t)=>{const c=CH[t],r=pcOf(root),ns=spellC(root,t);return{q:`按出 ${root}${c.y}（${root} ${c.n}）`,given:[],ans:c.s.map(s=>(r+s)%12),show:c.s.map((s,k)=>[r+s,CLS[k],ns[k]]),why:`${root}${c.y} = ${ns.join(' – ')}，從根音 ${steps(t)} 個半音（${c.d.join('–')}）。`}};
+const POS={C:'兩個黑鍵那一組的左邊',D:'兩個黑鍵的中間',E:'兩個黑鍵那一組的右邊',F:'三個黑鍵那一組的左邊',G:'三個黑鍵裡第一、二個的中間',A:'三個黑鍵裡第二、三個的中間',B:'三個黑鍵那一組的右邊'};
+const RM=['I','ii','iii','IV','V','vi','vii°'],DT=['maj','m','m','maj','maj','m','dim'];
+const W=['C','D','E','F','G','A','B'];
+
+/* units */
+const U=[
+{id:'u1',t:'十二個音：先認得鍵盤地圖',lead:'鋼琴有 88 個鍵，但只是同一組 12 個音一直重複。認得這 12 個，整架琴就認得了。',
+html:`<div class="rule"><span>白鍵 7 個：<em>C D E F G A B</em></span><span>黑鍵 5 個</span><span>共 <em>12</em> 個音，然後重複</span></div>
+<ul><li>白鍵的音名就是 <b>C D E F G A B</b>，對應唱名 Do Re Mi Fa Sol La Si。</li>
+<li>黑鍵是兩個一組、三個一組交錯排列。<b>C 在兩個黑鍵那一組的左邊</b>，F 在三個黑鍵那一組的左邊，用這兩個當地標就不會迷路。</li>
+<li>黑鍵沒有自己的字母，用旁邊的白鍵命名：比左邊白鍵高一點叫「升」<b>#</b>，比右邊白鍵低一點叫「降」<b>♭</b>。所以 C# 和 D♭ 是<b>同一個鍵</b>。</li>
+<li>數完 12 個音，第 13 個又回到 C，只是高了一個<b>八度</b>。</li></ul>`,
+demos:[{cap:'一個八度的 12 個音（黑鍵有兩個名字）',n:13,marks:[[0,'r','C'],[1,'','C#\nD♭'],[2,'','D'],[3,'','D#\nE♭'],[4,'','E'],[5,'f','F'],[6,'','F#\nG♭'],[7,'','G'],[8,'','G#\nA♭'],[9,'','A'],[10,'','A#\nB♭'],[11,'','B'],[12,'r','C']]}],
+gen(){const pc=ri(12);let name,why;if(BL.has(pc)){const up=Math.random()<.5;const base=up?L[LP.indexOf(pc-1)]:L[LP.indexOf(pc+1)];name=base+(up?'#':'♭');why=`${name} 是 ${base} ${up?'右邊（高半音）':'左邊（低半音）'}的黑鍵，和 ${PCN[pc]} 是同一個鍵。`}else{name=L[LP.indexOf(pc)];why=`${name} 在${POS[name]}。`}
+ const o=ri(2)*12;return{q:`找出 ${name}`,given:[],ans:[pc],show:[[pc+o,'r',name]],why}}},
+
+{id:'u2',t:'半音與全音：量距離的尺',lead:'所有和弦公式都是用「半音」來量距離的。這是後面每一個單元的尺。',
+html:`<div class="rule"><span>半音 = 緊鄰的下一個鍵</span><span>全音 = <em>2</em> 個半音</span></div>
+<ul><li>從一個鍵到<b>緊鄰的下一個鍵</b>（不管黑白）就是一個半音。</li>
+<li>數半音時，<b>起點不算</b>，從下一個鍵開始數 1、2、3……</li>
+<li>大部分白鍵之間夾著黑鍵，所以相差一個全音；但 <b>E–F</b> 和 <b>B–C</b> 中間沒有黑鍵，只差半音。這兩個地方是新手最常數錯的。</li></ul>`,
+demos:[{cap:'C → D：中間隔一個黑鍵，2 個半音 = 全音',n:13,marks:[[0,'g','C'],[1,'x','1'],[2,'r','2']]},{cap:'E → F、B → C：中間沒有黑鍵，只差 1 個半音',n:13,marks:[[4,'g','E'],[5,'r','1'],[11,'g','B'],[12,'r','1']]}],
+gen(){const r=ri(12),n=1+ri(7),a=(r+n)%12;return{q:`從 ${PCN[r]} 往上數 ${n} 個半音`,given:[r],gl:PCN[r].split('/')[0],ans:[a],show:[[r,'g',PCN[r].split('/')[0]],...Array.from({length:n-1},(_,k)=>[r+k+1,'x',String(k+1)]),[r+n,'r',String(n)]],why:`${PCN[r]} → ${PCN[a]}：每個相鄰的鍵（黑鍵也算）是一個半音，共 ${n} 步${n===2?'，也就是一個全音':''}。`}}},
+
+{id:'u3',t:'三度：和弦的積木',lead:'和弦就是把「三度」一層一層疊起來。三度只有兩種尺寸，記住 4 和 3 就好。',
+html:`<div class="rule"><span>大三度 = <em>4</em> 個半音</span><span>小三度 = <em>3</em> 個半音</span></div>
+<ul><li>三度的音名一定<b>隔一個字母</b>：C→E、D→F、E→G、A→C。字母先對，再用半音數決定要不要加 # 或 ♭。</li>
+<li>C 往上 4 個半音到 E，是<b>大三度</b>；往上 3 個半音到 E♭，是<b>小三度</b>。</li>
+<li>例：D 往上的大三度，字母是 F，但 D→F 只有 3 個半音，所以要升成 <b>F#</b> 才夠 4 個。</li></ul>`,
+demos:[{cap:'C → E：4 個半音，大三度',n:13,marks:[[0,'r','C'],[1,'x','1'],[2,'x','2'],[3,'x','3'],[4,'t','E']]},{cap:'C → E♭：3 個半音，小三度',n:13,marks:[[0,'r','C'],[1,'x','1'],[2,'x','2'],[3,'t','E♭']]}],
+gen(){const root=pick(ROOTS),mj=Math.random()<.5,s=mj?4:3,r=pcOf(root),nn=nm(root,2,s);return{q:`從 ${root} 往上疊一個${mj?'大':'小'}三度`,given:[r],gl:root,ans:[(r+s)%12],show:[[r,'r',root],[r+s,'t',nn]],why:`${root} → ${nn}：${s} 個半音是${mj?'大':'小'}三度；字母從 ${root[0]} 跳過一個到 ${nn[0]}。`}}},
+
+{id:'u4',t:'大三和弦：根音 +4 +3',lead:'影片裡說「和弦不用背」，指的就是這條公式。12 個調的大三和弦，全部用同一條算出來。',
+html:`<div class="rule"><span>根音（1）</span><span>+4 → 三音（3）</span><span>+3 → 五音（5）</span></div>
+<ul><li>大三和弦 = 根音 + <b>大三度</b> + <b>小三度</b>，也就是「1–3–5」。聽起來明亮、穩定。</li>
+<li>C = C E G，G = G B D，D = D F# A。換了根音，公式完全不變。</li>
+<li>小技巧：<b>C、F、G</b> 的大三和弦全是白鍵；<b>D、E、A</b> 的中間音是黑鍵。</li>
+<li>只寫字母的和弦（例如「G」）就是指大三和弦。</li></ul>`,
+demos:[{cap:'C 大三和弦：C E G',n:20,marks:chordMarks('C','maj')},{cap:'D 大三和弦：D F# A（中間是黑鍵）',n:20,marks:chordMarks('D','maj')}],
+gen(){return cq(pick(ROOTS),'maj')}},
+
+{id:'u5',t:'小三和弦：中間降半音',lead:'大和小只差一個音。把大三和弦中間的 3 往下移一個半音，就變成小三和弦。',
+html:`<div class="rule"><span>根音（1）</span><span>+3 → ♭3</span><span>+4 → 五音（5）</span></div>
+<ul><li>小三和弦 = 根音 + <b>小三度</b> + <b>大三度</b>，記號是 <b>m</b>，例如 Am、Dm。聽起來比較暗、比較柔。</li>
+<li>大三和弦是 4+3，小三和弦是 3+4：兩個三度<b>對調順序</b>，外框的根音和五音不動。</li>
+<li><b>Dm、Em、Am</b> 三個小三和弦剛好全是白鍵。</li>
+<li>這個單元的練習大小和弦混著出，請先看清楚有沒有「m」。</li></ul>`,
+demos:[{cap:'C 大三和弦：C E G',n:20,marks:chordMarks('C','maj')},{cap:'C 小三和弦：只有中間的 E 降成 E♭',n:20,marks:chordMarks('C','m')},{cap:'A 小三和弦：A C E',n:20,marks:chordMarks('A','m')}],
+gen(){return cq(pick(ROOTS),Math.random()<.6?'m':'maj')}},
+
+{id:'u6',t:'減與增：兩個一樣大的三度',lead:'兩個三度的組合只有四種。前面學了兩種，這裡補完另外兩種，三和弦就全部學完了。',
+html:`<div class="steps">
+<div><span>大三和弦</span><i><b style="width:100%;background:var(--r)">+4 +3　1 3 5</b></i></div>
+<div><span>小三和弦</span><i><b style="width:100%;background:var(--f)">+3 +4　1 ♭3 5</b></i></div>
+<div><span>減三和弦</span><i><b style="width:86%;background:#6d655c">+3 +3　1 ♭3 ♭5</b></i></div>
+<div><span>增三和弦</span><i><b style="width:114%;max-width:100%;background:var(--s)">+4 +4　1 3 #5</b></i></div></div>
+<ul><li><b>減三和弦（dim、°）</b>：兩個小三度，五音比正常低半音，聲音緊張、想往別處走。B dim = B D F，白鍵上唯一的減和弦。</li>
+<li><b>增三和弦（aug、+）</b>：兩個大三度，五音比正常高半音，聲音懸疑、像在飄。C aug = C E G#。</li>
+<li>判斷方法：先找根音，往上數兩個三度各是 3 還是 4。</li></ul>`,
+demos:[{cap:'B 減三和弦：B D F（3+3）',n:20,marks:chordMarks('B','dim')},{cap:'C 增三和弦：C E G#（4+4）',n:20,marks:chordMarks('C','aug')}],
+gen(){return cq(pick(ROOTS),pick(['maj','m','dim','aug']))}},
+
+{id:'u7',t:'七和弦：再疊一個三度',lead:'在三和弦上面再疊一個三度，就是四個音的七和弦。爵士、流行常用，影片裡的 C7、D7 就是這一類。',
+html:`<div class="steps">
+<div><span>大七 maj7</span><i><b style="width:100%;background:var(--r)">+4 +3 +4　1 3 5 7</b></i></div>
+<div><span>屬七 7</span><i><b style="width:92%;background:var(--s)">+4 +3 +3　1 3 5 ♭7</b></i></div>
+<div><span>小七 m7</span><i><b style="width:92%;background:var(--f)">+3 +4 +3　1 ♭3 5 ♭7</b></i></div>
+<div><span>半減七 m7♭5</span><i><b style="width:92%;background:#8a6d3b">+3 +3 +4　1 ♭3 ♭5 ♭7</b></i></div>
+<div><span>減七 dim7</span><i><b style="width:84%;background:#6d655c">+3 +3 +3　1 ♭3 ♭5 𝄫7</b></i></div></div>
+<ul><li>先找三和弦，再決定第四個音。<b>7</b> 離高八度的根音差 1 個半音；<b>♭7</b> 差 2 個半音。</li>
+<li>只寫「7」（例如 G7）是<b>屬七和弦</b>：大三和弦 + ♭7。它很想解決到下一個和弦，是最常見的七和弦。</li>
+<li>maj7 溫柔夢幻；m7 柔和；m7♭5 和 dim7 比較緊張，常用來過門。</li></ul>`,
+demos:[{cap:'Cmaj7：C E G B',n:20,marks:chordMarks('C','maj7')},{cap:'C7：C E G B♭（只差最上面那個音）',n:20,marks:chordMarks('C','dom7')},{cap:'Cm7：C E♭ G B♭',n:20,marks:chordMarks('C','m7')}],
+gen(){return cq(pick(ROOTS),pick(['maj7','dom7','m7','m7b5','dim7']))}},
+
+{id:'u8',t:'大調音階：全全半全全全半',lead:'有人說「這首是 E 調」，意思是這首歌用 E 大調音階的 7 個音。調就是一組音，靠一條步伐規則就能從任何根音排出來。',
+html:`<div class="rule"><span>全</span><span>全</span><span><em>半</em></span><span>全</span><span>全</span><span>全</span><span><em>半</em></span></div>
+<ul><li>從根音出發，照 <b>全 全 半 全 全 全 半</b>（2 2 1 2 2 2 1 個半音）往上走，走到的 7 個音就是大調音階。</li>
+<li><b>C 大調</b>剛好全是白鍵，因為 E–F、B–C 天生就是半音，正好落在第 3–4 和第 7–8 音。</li>
+<li>換根音就會碰到黑鍵：<b>G 大調</b>有 F#，<b>F 大調</b>有 B♭，<b>E 大調</b>有 4 個升記號：E F# G# A B C# D#。</li>
+<li>每個字母剛好用一次，所以 F 大調寫 B♭，不寫 A#。</li></ul>`,
+demos:[{cap:'C 大調：C D E F G A B（全白鍵）',n:20,marks:spellS('C').map((n,k)=>[SC[k],k?'x':'r',n])},{cap:'E 大調：E F# G# A B C# D#，就是「這首是 E 調」',n:20,marks:spellS('E').map((n,k)=>[4+SC[k],k?'x':'r',n])}],
+gen(){const root=pick(ROOTS),r=pcOf(root),ns=spellS(root);return{q:`按出 ${root} 大調音階（7 個音）`,given:[],ans:SC.map(s=>(r+s)%12),show:SC.map((s,k)=>[r+s,k?'x':'r',ns[k]]),why:`${root} 大調 = ${ns.join(' ')}，照全全半全全全半走。`}}},
+
+{id:'u9',t:'順階和弦：一個調裡的 7 個和弦',lead:'把前面全部串起來：在大調音階的每個音上，只用調內的音疊三度，就得到這個調的 7 個和弦。大多數流行歌的和弦都從這 7 個裡挑。',
+html:`<div class="rule"><span>I <em>大</em></span><span>ii <em>小</em></span><span>iii <em>小</em></span><span>IV <em>大</em></span><span>V <em>大</em></span><span>vi <em>小</em></span><span>vii° <em>減</em></span></div>
+<ul><li>任何大調的和弦性質都是 <b>大 小 小 大 大 小 減</b>。大寫羅馬數字是大三和弦，小寫是小三和弦，° 是減三和弦。</li>
+<li>C 大調：C、Dm、Em、F、G、Am、B°。G 大調：G、Am、Bm、C、D、Em、F#°。</li>
+<li>流行歌最常見的進行是 <b>I – V – vi – IV</b>，在 C 調就是 C – G – Am – F。換到別的調，照級數套進去就好。</li>
+<li>疊到四個音時：Imaj7、ii m7、iii m7、IVmaj7、V7、vi m7、vii m7♭5。</li></ul>`,
+demos:[{cap:'C 調 I – V – vi – IV 的 I：C',n:20,marks:chordMarks('C','maj')},{cap:'V：G',n:20,marks:chordMarks('G','maj')},{cap:'vi：Am',n:20,marks:chordMarks('A','m')},{cap:'IV：F',n:20,marks:chordMarks('F','maj')}],
+gen(){const key=pick(ROOTS),k=ri(7),ns=spellS(key),t=DT[k],root=ns[k],c=CH[t],rp=(pcOf(key)+SC[k])%12,cs=spellC(root,t);return{q:`${key} 大調的 ${RM[k]} 級和弦是什麼？按出來`,given:[],ans:c.s.map(s=>(rp+s)%12),show:c.s.map((s,j)=>[rp+s,CLS[j],cs[j]]),why:`${key} 大調音階 ${ns.join(' ')}；第 ${k+1} 個音是 ${root}，${RM[k]} 級是${c.n}：${root}${c.y} = ${cs.join(' – ')}。`}}}
+];
+
+const main=document.getElementById('units');
+main.innerHTML=U.map((u,n)=>`<section class="unit band" id="${u.id}"><div class="wrap">
+<div class="ut"><div class="num">單元 ${n+1}</div><h2>${u.t}</h2><p class="lead">${u.lead}</p></div>
+<div class="cols"><div class="txt">${u.html}${u.demos.map((d,j)=>`<figure><div class="kbw"><div class="dk" data-d="${j}"></div></div><figcaption><span>${d.cap}</span><button type="button" data-p="${j}">▶ 聽</button></figcaption></figure>`).join('')}</div>
+<div class="pr"><div class="ph"><b>練習</b><span class="dots"></span></div><p class="q"></p><div class="kbw"><div class="pk"></div></div><p class="fb" aria-live="polite"></p>
+<div class="btns"><button type="button" class="ck">檢查</button><button type="button" class="cl">清除</button><button type="button" class="ls">聽我按的</button><button type="button" class="rv">看答案</button><button type="button" class="nx">下一題</button></div></div></div></div></section>`).join('');
+
+const nav=document.getElementById('nav');
+function navDraw(){
+ nav.innerHTML=U.map((u,n)=>`<a href="#${u.id}" class="${ST[u.id]?.done?'ok':''}">${ST[u.id]?.done?'✓ ':''}${n+1} ${u.t.split('：')[0]}</a>`).join('');
+ const d=U.filter(u=>ST[u.id]?.done).length;
+ document.getElementById('pt').textContent=`精熟 ${d} / ${U.length} 單元`;
+ document.getElementById('pb').style.width=(d/U.length*100)+'%';
+}
+
+U.forEach(u=>{
+ const sec=document.getElementById(u.id);
+ sec.querySelectorAll('.dk').forEach(el=>{const d=u.demos[+el.dataset.d];kb(el,d.n).set(d.marks)});
+ sec.querySelectorAll('[data-p]').forEach(b=>b.addEventListener('click',()=>{const d=u.demos[+b.dataset.p];play(d.marks.filter(m=>m[1]&&m[1]!=='g').map(m=>m[0]),u.id!=='u8')}));
+ const q=sec.querySelector('.q'),fb=sec.querySelector('.fb'),dots=sec.querySelector('.dots');
+ const st=ST[u.id]||(ST[u.id]={s:0,done:false});
+ let cur,sel=new Set(),fin=false,tried=false;
+ const k=kb(sec.querySelector('.pk'),25,i=>{if(fin||cur.given.includes(i))return;sel.has(i)?sel.delete(i):sel.add(i);draw()});
+ const gl=()=>cur.given.map(i=>[i,'g',cur.gl||''] );
+ function draw(){k.set([...gl(),...[...sel].map(i=>[i,'sel',''])])}
+ function dd(){dots.innerHTML=st.done?'✓ 精熟':Array.from({length:5},(_,j)=>`<i class="${j<st.s?'on':''}"></i>`).join('')}
+ function next(){cur=u.gen();sel=new Set();fin=false;tried=false;q.textContent=cur.q;fb.textContent=cur.given.length?'灰色是起點。在琴鍵上點出答案，再按「檢查」。':'在琴鍵上點出答案（可以點任何八度），再按「檢查」。';fb.className='fb';draw()}
+ sec.querySelector('.ck').addEventListener('click',()=>{
+  if(fin)return;
+  if(!sel.size){fb.textContent='先在琴鍵上點選音。';fb.className='fb no';return}
+  const pcs=new Set([...sel].map(i=>i%12)),A=new Set(cur.ans);
+  const ok=pcs.size===A.size&&[...A].every(p=>pcs.has(p));
+  if(ok){fin=true;if(!tried){st.s++;if(st.s>=5)st.done=true}k.set(cur.show);play(cur.show.map(m=>m[0]),u.id!=='u8');fb.textContent=(tried?'這次對了。':'答對！')+cur.why;fb.className='fb ok'}
+  else{tried=true;st.s=0;const wrong=[...sel].filter(i=>!A.has(i%12)).length,miss=[...A].filter(p=>!pcs.has(p)).length;
+   k.set([...gl(),...[...sel].map(i=>A.has(i%12)?[i,'sel','']:[i,'bad','✕'])]);
+   fb.textContent='還不對：'+(wrong?`紅色 ✕ 的 ${wrong} 個鍵不屬於答案。`:'')+(miss?`還少 ${miss} 個音。`:'')+'再試一次，或按「看答案」。';fb.className='fb no'}
+  save();dd();navDraw();
+ });
+ sec.querySelector('.cl').addEventListener('click',()=>{if(fin)return;sel.clear();draw()});
+ sec.querySelector('.ls').addEventListener('click',()=>play([...cur.given,...sel],u.id!=='u8'));
+ sec.querySelector('.rv').addEventListener('click',()=>{if(!fin){st.s=0;save();dd()}fin=true;k.set(cur.show);play(cur.show.map(m=>m[0]),u.id!=='u8');fb.textContent='答案：'+cur.why;fb.className='fb'});
+ sec.querySelector('.nx').addEventListener('click',next);
+ next();dd();
+});
+navDraw();
+document.getElementById('reset').addEventListener('click',()=>{ST={};U.forEach(u=>ST[u.id]={s:0,done:false});save();location.reload()});
+}
+</script>
+</body>
+</html>
