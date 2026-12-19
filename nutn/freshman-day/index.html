@@ -1,0 +1,1244 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>新生的一天｜臺南大學 3D 校園</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 清楚、可靠的校園指路，像學校門口的導覽指標
+   IDEA: 校園導覽牌 — 黃色路線把訪客從大門帶到教室門口
+   PICTURE: 依平面圖建出的 3D 府城校區，人物沿黃線前進，目的教室透視發亮
+   COLOUR and TYPE: 平面圖的米色地面、紅樓磚紅、路線黃；Noto Sans TC
+   LAYOUT: 小標題與目的地 → 3D 畫面（狀態卡疊在左上）→ 控制列 → 說明 */
+:root{color-scheme:light dark;--bg:light-dark(#f6f0e2,#17120f);--ink:light-dark(#241b16,#f3ebe0);--mute:light-dark(#6d5f55,#b9aa9c);--card:light-dark(#fffaf0,#241c17);--line:light-dark(#e2d6c2,#3d3129);--brick:light-dark(#a8432c,#e58a6e);--route:#f2c200}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;overflow-x:clip}
+.band{padding:clamp(14px,3vw,28px) max(4vw,14px)}
+header.band{padding-bottom:10px}
+h1{font-size:clamp(26px,4.5vw,40px);line-height:1.05;font-weight:900;margin:0;text-wrap:balance}
+h1 small{display:block;font-size:15px;font-weight:400;color:var(--mute);margin-top:6px;letter-spacing:0}
+.chips{display:flex;gap:8px;overflow-x:auto;margin-top:14px;padding-bottom:4px}
+.chips a{flex:none;display:inline-flex;align-items:center;min-height:40px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);text-decoration:none;font-size:15px;font-weight:700}
+.chips a[aria-current=true]{background:var(--brick);border-color:var(--brick);color:#fff}
+main.band{padding-top:0}
+.stage{position:relative;height:clamp(400px,64vh,760px);background:#cfe3ee;border-radius:16px;overflow:hidden;border:1px solid var(--line)}
+.stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+#msg{position:absolute;inset:0;display:grid;place-items:center;color:#3b4a52;font-weight:700;background:#cfe3ee;z-index:3}
+.card{position:absolute;left:12px;top:12px;z-index:2;width:min(300px,calc(100% - 24px));background:rgba(255,250,240,.95);color:#241b16;border-radius:14px;padding:12px 14px;box-shadow:0 6px 20px rgba(40,30,20,.18)}
+.card .k{font-size:13px;color:#6d5f55}
+.card .dest{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.card b{font-size:30px;line-height:1.1;font-weight:900;color:#a8432c}
+.card .dest span{font-size:15px;font-weight:700}
+.card .row{display:flex;justify-content:space-between;gap:8px;margin-top:4px;font-size:14px}
+#dLeft{white-space:nowrap;font-weight:700}
+#dStep{color:#6d5f55;text-align:right}
+.prog{height:6px;border-radius:3px;background:#eadfca;margin-top:8px;overflow:hidden}
+.prog i{display:block;height:100%;width:0;background:var(--route)}
+.bar{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.bar button{min-height:44px;padding:0 16px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:700 15px/1 inherit;font-family:inherit;cursor:pointer}
+.bar button.main{background:var(--brick);border-color:var(--brick);color:#fff}
+.bar button:focus-visible,.chips a:focus-visible{outline:3px solid var(--route);outline-offset:2px}
+#svnav{position:absolute;z-index:2;left:50%;bottom:16px;transform:translateX(-50%);display:none;gap:10px}
+#svnav button{min-width:56px;min-height:52px;border-radius:26px;border:0;background:rgba(20,20,20,.72);color:#fff;font:700 16px/1 inherit;font-family:inherit;padding:0 18px;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.3)}
+#svnav button:focus-visible{outline:3px solid var(--route)}
+#mini{position:absolute;z-index:2;right:12px;bottom:12px;width:min(34%,220px);aspect-ratio:1;border:3px solid #fff;border-radius:12px;box-shadow:0 4px 14px rgba(0,0,0,.3);display:none;pointer-events:none}
+#mini span{position:absolute;left:6px;top:4px;font-size:12px;font-weight:700;color:#fff;text-shadow:0 1px 3px #000}
+.stage.sv #svnav{display:flex}.stage.sv #mini{display:block}
+.gm{display:inline-block;margin-top:6px;font-size:13px;color:#1a73e8;text-decoration:none;font-weight:700}
+#ctitle{position:absolute;inset:0;z-index:5;display:grid;place-items:center;pointer-events:none;opacity:0;transition:opacity .5s}
+#ctitle.on{opacity:1}
+#ctitle div{display:grid;justify-items:center;gap:6px;text-align:center;padding:18px 24px;border-radius:18px;background:rgba(20,14,10,.55)}
+#ctitle b{font-size:clamp(34px,7vw,52px);line-height:1.05;color:#fff;font-weight:900}
+#ctitle i{font-style:normal;color:#ffe9c7;font-size:16px}
+.tag{display:inline-block;background:#e8507a;color:#fff;border-radius:999px;padding:2px 10px;font-size:13px;font-weight:700;vertical-align:1px}
+.tag.big{font-size:15px;padding:4px 14px}
+#gmodal{position:absolute;inset:0;z-index:6;display:none;place-items:center;background:rgba(20,14,10,.38)}
+#gmodal.on{display:grid}
+.mbox{background:#fffaf0;color:#241b16;border-radius:16px;padding:16px 18px;width:min(430px,calc(100% - 24px));max-height:calc(100% - 24px);overflow:auto;box-shadow:0 10px 30px rgba(0,0,0,.3)}
+.mbox h3{margin:0 0 6px;font-size:22px;line-height:1.2}.mbox p{margin:6px 0}
+.mbox .who{font-size:13px;color:#a8432c;font-weight:700;margin:0}
+.mbox .opt{display:flex;align-items:center;gap:8px;width:100%;min-height:44px;margin-top:8px;padding:8px 12px;border-radius:12px;border:1px solid #e2d6c2;background:#fff;color:#241b16;font:600 16px/1.3 inherit;font-family:inherit;text-align:left;cursor:pointer}
+.mbox .opt.main{background:#a8432c;border-color:#a8432c;color:#fff;justify-content:center}
+.mbox .opt.sel{outline:3px solid #f2c200}
+.mbox .opt:focus-visible{outline:3px solid #f2c200;outline-offset:2px}
+.mbox code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:14px;white-space:pre}
+.codeout{margin:8px 0;padding:8px 8px 8px 30px;background:#1f2430;color:#e8f0ff;border-radius:10px;min-height:40px}
+.hint{color:#a8432c;font-size:14px;min-height:1.2em}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.dot{width:14px;height:14px;border-radius:50%;flex:none}.dot.red{background:#d83b2b}.dot.blue{background:#2f6db5}.dot.yellow{background:#e8b923}
+.meter{position:relative;height:26px;border-radius:13px;background:#eadfca;margin:10px 0;overflow:hidden}
+.meter .zone{position:absolute;left:40%;width:20%;top:0;bottom:0;background:#7cc47a}
+.meter .needle{position:absolute;top:0;bottom:0;width:4px;margin-left:-2px;background:#241b16}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:8px 0}
+.grid span,.inv span{padding:6px 8px;border-radius:10px;border:1px dashed var(--line);font-size:14px;color:var(--mute);text-align:center}
+.grid span{border-color:#e2d6c2;color:#8a7a6c}
+.grid span.got,.inv span.got{border:1px solid #c9a227;background:#fff3c4;color:#5a4300;font-weight:700}
+.inv{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;align-items:center}
+.petst{font-size:14px;margin-left:4px}
+.chips span{flex:none;display:inline-flex;align-items:center;min-height:36px;padding:0 12px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--mute);font-size:14px;font-weight:700}
+.chips span.done{color:var(--ink);border-color:#c9a227;background:#fff3c4;color:#5a4300}
+.chips span[aria-current=true]{background:#e8507a;border-color:#e8507a;color:#fff}
+#toast{margin-left:auto;align-self:center;font-size:14px;color:var(--mute)}
+.note{font-size:14px;color:var(--mute);max-width:70ch;margin:14px 0 0}
+.note a{color:var(--brick)}
+@media(max-width:600px){#svnav{bottom:auto;top:auto;bottom:calc(min(34%,220px) + 24px);left:auto;right:12px;transform:none}.card b{font-size:26px}.bar button{flex:1 1 30%;padding:0 8px}#toast{flex-basis:100%;margin:0}}
+</style>
+</head>
+<body>
+<header class="band">
+  <h1>新生的一天<small>臺南大學府城校區・從 07:50 報到走到 17:40 夕陽，7 章闖關收集寶物</small></h1>
+  <nav class="chips" id="chips" aria-label="章節"></nav>
+</header>
+<main class="band">
+  <div class="stage" id="stage">
+    <canvas id="cv" aria-label="3D 校園導覽畫面"></canvas>
+    <div id="msg">載入 3D 校園…</div>
+    <div class="card" aria-live="polite">
+      <div class="k" id="ck">沿黃色路線前往</div>
+      <div class="dest"><b id="dName">F302</b><span id="dSub">思誠樓 3F</span></div>
+      <div class="row"><span id="dLeft">— 公尺</span><span id="dStep">從大門出發</span></div>
+      <div class="prog"><i id="pg"></i></div>
+      <a class="gm" id="gm" href="https://www.google.com/maps" target="_blank" rel="noopener">在 Google 地圖開啟此地點 ↗</a>
+    </div>
+    <div id="svnav"><button id="back" aria-label="後退一步">◀ 後退</button><button id="fwd" aria-label="前進一步">前進 ▲</button></div>
+    <div id="mini" aria-hidden="true"><span>平面圖</span></div>
+    <div id="ctitle" aria-live="polite"></div>
+    <div id="gmodal" role="dialog" aria-modal="true" aria-label="關卡"><div class="mbox"></div></div>
+  </div>
+  <div class="bar">
+    <button id="play" class="main">暫停</button>
+    <button id="spd">速度 1×</button>
+    <button id="view">視角：街景</button>
+    <button id="who">人物：男生</button>
+    <button id="again">重新出發</button>
+    <button id="share">分享連結</button>
+    <span id="toast" role="status"></span>
+  </div>
+  <div class="inv" id="inv" aria-label="寶物"></div>
+  <p class="note">玩法：沿黃色路線走到每章的地點就會開始關卡，過關拿寶物，數位寶寶會跟著長大。點路上的人可以聊天，聽說紅樓附近有隻小貓……所有角色都是虛構的。街景模式：拖曳環顧 360°，點地上的白色箭頭或「前進／後退」移動，滾輪或雙指縮放；「自動前進」會一路走到目的地。視角按鈕可切換跟隨、鳥瞰。建築位置依校園平面圖描繪。思誠樓、校門、圓環琉球松、百年鐘樓、紅樓、誠正大樓、啟明苑、雅音樓、格致樓、文薈樓、文萃樓、中山館、圖書館入口、廣場雕塑、操場與司令台、籃排球場、後門、宿舍區的外觀依網路照片重建；3 樓房間順序（F301、F302、樓梯、會議室、教師研究室）依學校教室配置圖，房間寬度與方位為推估。其他建築樓層數為示意。</p>
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+{
+const $ = s => document.querySelector(s);
+const msg = $('#msg');
+if (!window.THREE) { msg.textContent = '3D 函式庫載入失敗，請重新整理'; throw new Error('no three'); }
+
+const PX = 0.5, FH = 3.6;
+const W = (x, y) => ({ x: (x - 560) * PX, z: (y - 880) * PX });
+const stage = $('#stage'), cv = $('#cv');
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+const renderer = new THREE.WebGLRenderer({ canvas: cv, antialias: true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+const scene = new THREE.Scene();
+scene.background = new THREE.Color('#cfe3ee');
+scene.fog = new THREE.Fog('#cfe3ee', 280, 700);
+const cam = new THREE.PerspectiveCamera(50, 1, 0.5, 2000);
+scene.add(new THREE.HemisphereLight('#ffffff', '#b9a98a', 0.78));
+const sun = new THREE.DirectionalLight('#fff3df', 0.72);
+sun.position.set(-120, 220, 90); sun.castShadow = true;
+sun.shadow.mapSize.set(2048, 2048);
+Object.assign(sun.shadow.camera, { left: -260, right: 260, top: 260, bottom: -260, far: 700 });
+scene.add(sun);
+
+const mat = c => new THREE.MeshLambertMaterial({ color: c });
+function flat(x1, y1, x2, y2, c, y = 0.02) {
+  const a = W(x1, y1), b = W(x2, y2);
+  const m = new THREE.Mesh(new THREE.BoxGeometry(b.x - a.x, 0.1, b.z - a.z), mat(c));
+  m.position.set((a.x + b.x) / 2, y, (a.z + b.z) / 2); m.receiveShadow = true; scene.add(m); return m;
+}
+function road(x1, y1, x2, y2, w, c = '#bdb6aa') {
+  const a = W(x1, y1), b = W(x2, y2), L = Math.hypot(b.x - a.x, b.z - a.z);
+  const m = new THREE.Mesh(new THREE.BoxGeometry(L, 0.1, w * PX), mat(c));
+  m.position.set((a.x + b.x) / 2, -0.02, (a.z + b.z) / 2);
+  m.rotation.y = -Math.atan2(b.z - a.z, b.x - a.x); m.receiveShadow = true; scene.add(m);
+}
+function stadium(cx, cy, w, h, c, y) {
+  const r = w / 2 * PX, L = (h - w) * PX / 2, s = new THREE.Shape();
+  s.moveTo(-r, -L); s.lineTo(-r, L); s.absarc(0, L, r, Math.PI, 0, true);
+  s.lineTo(r, -L); s.absarc(0, -L, r, 0, Math.PI, true);
+  const m = new THREE.Mesh(new THREE.ShapeGeometry(s, 24), mat(c));
+  const p = W(cx, cy); m.rotation.x = -Math.PI / 2; m.position.set(p.x, y, p.z); m.receiveShadow = true; scene.add(m);
+}
+
+// 地面與道路
+const g = new THREE.Mesh(new THREE.PlaneGeometry(2400, 2400), mat('#d9d5cc'));
+g.rotation.x = -Math.PI / 2; g.position.y = -0.08; g.receiveShadow = true; scene.add(g);
+flat(268, 640, 872, 1318, '#f2e8cc', -0.04);
+flat(505, 400, 748, 585, '#ddd59a', -0.04);
+road(190, 1356, 940, 1356, 30); road(915, 560, 915, 1375, 38);
+road(190, 668, 800, 573, 24); road(878, 1030, 878, 1310, 16);
+// 平面場地
+[[666, 1066, 740, 1150, '#a8b8a4'],
+ [278, 785, 340, 860, '#e9c6d9'], [745, 1125, 840, 1225, '#e3d79a'], [810, 1060, 865, 1225, '#e3d79a']]
+  .forEach(z => flat(...z));
+
+// 建築：id, 名稱, x1, y1, x2, y2, 樓層, 顏色（樓層數為示意）
+const REBUILT = new Set(['chengzheng', 'red', 'redw', 'rede', 'qiming', 'yayin', 'gezhi', 'bell', 'wenhui', 'wencui', 'zhongshan', 'furen', 'youyi', 'intl', 'huaiyuan', 'jingjing', 'shushen']);
+const BLD = [
+  ['furen', '輔仁齋', 515, 430, 592, 470, 5, '#7fb6c9'], ['youyi', '益友齋', 550, 485, 590, 580, 5, '#7fb6c9'],
+  ['intl', '國際學舍', 470, 495, 496, 590, 4, '#7fb6c9'], ['huaiyuan', '懷遠齋', 630, 605, 745, 730, 6, '#efcabd'],
+  ['siyuan', '思源樓', 537, 787, 662, 838, 4, '#e2a9cf'], ['sac', '學生活動中心', 578, 858, 665, 948, 3, '#d8c08e'],
+  ['jingjing', '靜敬齋', 688, 790, 752, 935, 5, '#a9aa86'], ['shushen', '', 700, 938, 752, 958, 2, '#a9aa86'],
+  ['zhongshan', '中山館', 550, 970, 656, 1048, 3, '#9cc6e6'], ['chengzheng', '誠正大樓', 372, 1020, 520, 1130, 7, '#f3c99d'],
+  ['wencui', '文萃樓', 550, 1068, 656, 1102, 3, '#e08a45'],
+  ['red', '紅樓', 358, 1192, 535, 1240, 2, '#c9705c'], ['redw', '', 358, 1150, 420, 1192, 2, '#c9705c'],
+  ['rede', '', 472, 1150, 535, 1192, 2, '#c9705c'], ['qiming', '啟明苑', 557, 1215, 630, 1295, 4, '#a9d39f'],
+  ['wenhui', '文薈樓', 640, 1192, 745, 1295, 5, '#9fcf5a'], ['bell', '鐘樓', 480, 1272, 535, 1298, 2, '#7fb6c9'],
+  ['guard', '警衛室', 385, 1282, 418, 1302, 1, '#e6dac0'], ['yayin', '雅音樓', 272, 1265, 352, 1302, 3, '#c9c2e3'],
+  ['concert', '音樂廳', 285, 1188, 345, 1225, 2, '#c9c2e3'], ['gezhi', '格致樓', 285, 1030, 338, 1140, 4, '#c7dba0'],
+  ['art', '原美術館', 275, 868, 340, 1003, 3, '#b276b8'], ['boyang', '柏楊文物館', 795, 1230, 862, 1285, 2, '#c9a77a']
+];
+const meshes = {};
+BLD.filter(b => !REBUILT.has(b[0])).forEach(([id, , x1, y1, x2, y2, fl, c]) => {
+  const a = W(x1, y1), b = W(x2, y2), h = fl * FH;
+  const m = new THREE.Mesh(new THREE.BoxGeometry(b.x - a.x, h, b.z - a.z), new THREE.MeshLambertMaterial({ color: c, transparent: true }));
+  m.position.set((a.x + b.x) / 2, h / 2, (a.z + b.z) / 2); m.castShadow = m.receiveShadow = true;
+  const e = new THREE.LineSegments(new THREE.EdgesGeometry(m.geometry), new THREE.LineBasicMaterial({ color: '#6b5a4c', transparent: true, opacity: .35 }));
+  m.add(e); scene.add(m); meshes[id] = m;
+});
+
+// 標籤
+const labels = [];
+function label(text, x, y, z, { k = 1, bg = 'rgba(255,250,240,.93)', fg = '#241b16' } = {}) {
+  const font = `700 34px "Noto Sans TC","PingFang TC",sans-serif`;
+  const c = document.createElement('canvas'); let ctx = c.getContext('2d'); ctx.font = font;
+  const w = Math.ceil(ctx.measureText(text).width) + 28; c.width = w; c.height = 56;
+  ctx = c.getContext('2d'); ctx.font = font; ctx.fillStyle = bg;
+  ctx.beginPath(); ctx.moveTo(14, 2); ctx.arcTo(w - 2, 2, w - 2, 54, 12); ctx.arcTo(w - 2, 54, 2, 54, 12); ctx.arcTo(2, 54, 2, 2, 12); ctx.arcTo(2, 2, w - 2, 2, 12); ctx.fill();
+  ctx.fillStyle = fg; ctx.textBaseline = 'middle'; ctx.fillText(text, 14, 30);
+  const t = new THREE.CanvasTexture(c); t.minFilter = THREE.LinearFilter;
+  const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: t, depthTest: false, sizeAttenuation: false }));
+  const h = 0.042 * k; s.scale.set(h * w / 56, h, 1); s.position.set(x, y, z); s.renderOrder = 10; scene.add(s); labels.push(s); return s;
+}
+
+// 思誠樓：依校方網站照片 — 三層、南側外廊、灰白欄杆牆與深灰梁帶、兩端紅磚山牆、正門雨遮與階梯
+const F1 = 0.9, lv = f => F1 + f * FH;
+const sichG = new THREE.Group(); scene.add(sichG);
+const sichMats = [];
+const sm = c => { const m = new THREE.MeshLambertMaterial({ color: c, transparent: true }); sichMats.push(m); return m; };
+function sbox(x1, y1, x2, y2, b, t, m, grp = sichG) {
+  const a = W(x1, y1), c = W(x2, y2);
+  const me = new THREE.Mesh(new THREE.BoxGeometry(Math.abs(c.x - a.x), t - b, Math.abs(c.z - a.z)), m);
+  me.position.set((a.x + c.x) / 2, (b + t) / 2, (a.z + c.z) / 2); me.castShadow = me.receiveShadow = true; grp.add(me); return me;
+}
+{
+  const wall = sm('#ecebe5'), grey = sm('#d9d9d2'), beam = sm('#8d908b'), brick = sm('#b4442e'), band = sm('#e6e2d8'),
+    glass = sm('#4f6670'), col = sm('#e2e1da'), door = sm('#3a3532');
+  const top = lv(3);
+  sbox(558, 1142, 643, 1166, 0, top, wall);
+  sbox(555, 1142, 558, 1172, 0, top + 1.4, brick); sbox(643, 1142, 646, 1172, 0, top + 1.4, brick);
+  for (let f = 1; f <= 3; f++) { sbox(554.6, 1141.6, 558, 1172.4, lv(f) - .5, lv(f) - .1, band); sbox(643, 1141.6, 646.4, 1172.4, lv(f) - .5, lv(f) - .1, band); }
+  sbox(558, 1141.6, 643, 1172, top, top + .8, grey);
+  sbox(558, 1166, 643, 1172, 0, F1 - .35, grey);
+  for (let f = 0; f < 3; f++) {
+    sbox(558, 1166, 643, 1172, lv(f) - .35, lv(f), beam);
+    sbox(558, 1171.3, 643, 1172, lv(f), lv(f) + 1.1, grey);
+    for (let x = 561; x < 641; x += 6) {
+      if (f === 0 && x > 594 && x < 606) continue;
+      sbox(x, 1166, x + 3.4, 1166.3, lv(f) + .9, lv(f) + 2.7, glass); sbox(x, 1141.7, x + 3.4, 1142, lv(f) + .9, lv(f) + 2.7, glass);
+    }
+  }
+  sbox(558, 1166, 643, 1172, top - .35, top, beam);
+  for (let x = 558; x <= 644; x += 8.5) sbox(x - .6, 1170.8, x + .6, 1172, 0, top, col);
+  sbox(597, 1166, 603, 1166.4, F1, F1 + 2.4, door);
+  sbox(592, 1172, 608, 1180, lv(1) - .2, lv(1) + .5, grey);
+  sbox(593, 1178.6, 594.4, 1180, 0, lv(1) - .2, col); sbox(605.6, 1178.6, 607, 1180, 0, lv(1) - .2, col);
+  for (let i = 0; i < 6; i++) sbox(594.5, 1172 + i * 1.4, 605.5, 1173.4 + i * 1.4, 0, F1 - i * .15, grey);
+  // 門楣「思誠樓」
+  const c = document.createElement('canvas'); c.width = 256; c.height = 80; const x = c.getContext('2d');
+  x.fillStyle = '#5a3a22'; x.fillRect(0, 0, 256, 80); x.fillStyle = '#e8c77a'; x.font = '700 48px "Noto Sans TC","PingFang TC",serif';
+  x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('思誠樓', 128, 42);
+  const pm = new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(c), transparent: true }); sichMats.push(pm);
+  const plq = new THREE.Mesh(new THREE.PlaneGeometry(3.2, 1), pm); const pw = W(600, 1166.5); plq.position.set(pw.x, F1 + 2.95, pw.z); sichG.add(plq);
+}
+// 樹：南洋杉與椰子樹
+function pine(px, py, h) {
+  const p = W(px, py), t = new THREE.Group();
+  const tr = new THREE.Mesh(new THREE.CylinderGeometry(.25, .35, h, 8), mat('#6b4e37')); tr.position.y = h / 2; t.add(tr);
+  for (let i = 0; i < 5; i++) { const r = 2.2 - i * .38, cn = new THREE.Mesh(new THREE.ConeGeometry(r, 3.2, 10), mat('#2f5d3a')); cn.position.y = h * .35 + i * 2.6; cn.castShadow = true; t.add(cn); }
+  t.position.set(p.x, 0, p.z); scene.add(t);
+}
+function palm(px, py, h) {
+  const p = W(px, py), t = new THREE.Group();
+  const tr = new THREE.Mesh(new THREE.CylinderGeometry(.22, .3, h, 8), mat('#9b8b76')); tr.position.y = h / 2; t.add(tr);
+  const cr = new THREE.Mesh(new THREE.SphereGeometry(2.6, 12, 8), mat('#4f8a3c')); cr.scale.y = .45; cr.position.y = h; cr.castShadow = true; t.add(cr);
+  t.position.set(p.x, 0, p.z); scene.add(t);
+}
+pine(652, 1178, 16); pine(658, 1150, 14); palm(551, 1138, 13); palm(552, 1128, 12);
+
+// ───── 依網路照片重建：校門、圓環琉球松、百年鐘樓、紅樓、誠正大樓、啟明苑、雅音樓、格致樓 ─────
+const MC = {}; const mc = c => MC[c] || (MC[c] = mat(c));
+const box = (x1, y1, x2, y2, b, t, c, grp = scene) => sbox(x1, y1, x2, y2, b, t, mc(c), grp);
+const XL = [];
+function bands(x1, y1, x2, y2, n, fh, base = 0, glass = '#4c5a64', ledge = '#ece7de', from = 0) {
+  for (let f = from; f < n; f++) {
+    const y = base + f * fh;
+    box(x1 - .4, y1 - .4, x2 + .4, y2 + .4, y + 1, y + 2.5, glass);
+    if (ledge) box(x1 - .9, y1 - .9, x2 + .9, y2 + .9, y + 2.55, y + 2.75, ledge);
+  }
+}
+function plaque(text, px, py, y, face, { w = 6, h = 1.3, bg = '#5a3a22', fg = '#e8c77a', grp = scene } = {}) {
+  const c = document.createElement('canvas'); c.width = 64 * text.length + 64; c.height = 96; const x = c.getContext('2d');
+  x.fillStyle = bg; x.fillRect(0, 0, c.width, 96); x.fillStyle = fg; x.font = '700 60px "Noto Sans TC","PingFang TC",serif';
+  x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(text, c.width / 2, 50);
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(c) }));
+  const p = W(px, py); m.position.set(p.x, y, p.z); m.rotation.y = { S: 0, N: Math.PI, E: Math.PI / 2, W: -Math.PI / 2 }[face]; grp.add(m); return m;
+}
+function gable(x1, y1, x2, y2, base, h, c, alongX = true) {
+  const a = W(x1, y1), b = W(x2, y2), wx = Math.abs(b.x - a.x), wz = Math.abs(b.z - a.z);
+  const across = alongX ? wz : wx, L = alongX ? wx : wz, sh = new THREE.Shape();
+  sh.moveTo(-across / 2, 0); sh.lineTo(across / 2, 0); sh.lineTo(0, h); sh.lineTo(-across / 2, 0);
+  const g = new THREE.ExtrudeGeometry(sh, { depth: L, bevelEnabled: false }); g.translate(0, 0, -L / 2);
+  const m = new THREE.Mesh(g, mc(c)); m.position.set((a.x + b.x) / 2, base, (a.z + b.z) / 2); if (alongX) m.rotation.y = Math.PI / 2;
+  m.castShadow = true; scene.add(m); return m;
+}
+
+// 校門：灰色石材門牆（刻「國立臺南大學」）、左牆 LED 跑馬燈、伸縮柵門、沿街圍牆
+{
+  box(396, 1316, 437, 1324, 0, 2.6, '#9b988f'); box(395, 1315, 438, 1325, 2.6, 2.9, '#7f7c75');
+  box(457, 1316, 500, 1324, 0, 2.6, '#9b988f'); box(456, 1315, 501, 1325, 2.6, 2.9, '#7f7c75');
+  plaque('國立臺南大學', 478.5, 1324.1, 1.5, 'S', { w: 13, h: 1.6, bg: '#8b887f', fg: '#2c2a27' });
+  plaque('歡迎蒞臨國立臺南大學', 416.5, 1324.1, 1.6, 'S', { w: 12, h: 1.1, bg: '#151515', fg: '#ff4a3a' });
+  box(437, 1318, 443, 1319, 0, 1.4, '#3c3c3c');
+  [[268, 396], [501, 872]].forEach(([a, b]) => { box(a, 1317, b, 1320, 0, .8, '#cfc6b4'); box(a, 1318, b, 1319, .8, 2, '#5d625f'); });
+  XL.push(['校門', 447, 1330, 4.5]);
+}
+// 圓環：草丘、傾斜樹幹的琉球松、刻字大石、石青蛙
+{
+  const p = W(447, 1258);
+  const mound = new THREE.Mesh(new THREE.CylinderGeometry(6.5, 7.2, .7, 40), mc('#7fae62')); mound.position.set(p.x, .35, p.z); mound.receiveShadow = true; scene.add(mound);
+  const curb = new THREE.Mesh(new THREE.CylinderGeometry(7.4, 7.4, .35, 40), mc('#b9b4a8')); curb.position.set(p.x, .17, p.z); scene.add(curb);
+  const tree = new THREE.Group(); tree.position.set(p.x + 1, .7, p.z);
+  const tr = new THREE.Mesh(new THREE.CylinderGeometry(.45, .75, 8, 10), mc('#5b4636')); tr.position.set(-.9, 3.8, 0); tr.rotation.z = .22; tr.castShadow = true; tree.add(tr);
+  const br = new THREE.Mesh(new THREE.CylinderGeometry(.25, .35, 5, 8), mc('#5b4636')); br.position.set(.8, 6.6, .6); br.rotation.z = -1.0; tree.add(br);
+  [[-2.5, 8.2, 0, 4.2], [2.6, 7.6, 1, 3.8], [0, 9, -2, 3.4], [-1, 8.4, 2.6, 3.2], [4.8, 7.0, -.5, 2.6]].forEach(([x, y, z, r]) => {
+    const cr = new THREE.Mesh(new THREE.SphereGeometry(r, 14, 10), mc('#3b6a3a')); cr.scale.y = .38; cr.position.set(x, y, z); cr.castShadow = true; tree.add(cr);
+  });
+  scene.add(tree);
+  const rock = (x, z, sx, sy, sz, ry) => { const r = new THREE.Mesh(new THREE.DodecahedronGeometry(1, 0), mc('#8e8a80')); r.scale.set(sx, sy, sz); r.position.set(p.x + x, .7 + sy * .8, p.z + z); r.rotation.y = ry; r.castShadow = true; scene.add(r); };
+  rock(-2.6, 2.4, 1.2, 2.2, .9, .3); rock(3.4, 2.8, 1.3, .8, 1, 1); rock(1.5, -3.5, 1.4, 1.2, 1.1, 2);
+  const frog = new THREE.Group(); frog.position.set(p.x - .2, .7, p.z + 4.2);
+  const fb = new THREE.Mesh(new THREE.SphereGeometry(.8, 12, 10), mc('#7d7f72')); fb.scale.set(1, .75, 1.1); fb.position.y = .55; frog.add(fb);
+  const fh = new THREE.Mesh(new THREE.SphereGeometry(.5, 12, 10), mc('#7d7f72')); fh.position.set(0, 1.05, .55); frog.add(fh); scene.add(frog);
+  XL.push(['琉球松', 447, 1258, 12]);
+}
+// 紅樓：紅磚兩層、深灰斜屋頂、中央白色入口塔、前排椰子樹
+{
+  const RF = 4.4, R = '#b54a36', T = '#efece4', roof = '#5d6168';
+  [[358, 1192, 535, 1240, true], [358, 1150, 420, 1192, false], [472, 1150, 535, 1192, false]].forEach(([x1, y1, x2, y2, ax]) => {
+    box(x1, y1, x2, y2, 0, 2 * RF, R);
+    for (let f = 0; f < 2; f++) box(x1 - .3, y1 - .3, x2 + .3, y2 + .3, f * RF + 1.2, f * RF + 3.2, '#55606a');
+    box(x1 - .6, y1 - .6, x2 + .6, y2 + .6, RF - .2, RF + .2, T);
+    box(x1 - 1, y1 - 1, x2 + 1, y2 + 1, 2 * RF, 2 * RF + .4, roof); gable(x1 - 1, y1 - 1, x2 + 1, y2 + 1, 2 * RF + .4, 3.2, roof, ax);
+  });
+  box(438, 1234, 456, 1244, 0, 3 * RF, T); box(437, 1233, 457, 1245, 3 * RF, 3 * RF + .6, '#d9d5cb');
+  for (let f = 0; f < 3; f++) box(441, 1243.8, 453, 1244.3, f * RF + 1.2, f * RF + 3.4, '#4c5a64');
+  plaque('紅樓', 447, 1244.4, RF + .9, 'S', { w: 3, h: 1 });
+  [370, 390, 410, 486, 506, 526].forEach(x => palm(x, 1247, 12));
+  XL.push(['紅樓', 447, 1196, 2 * RF + 5]);
+}
+// 誠正大樓：紅磚六層、白色遮陽板、東側入口與門匾
+{
+  const n = 6, H = n * FH;
+  box(372, 1020, 520, 1130, 0, H, '#b9523c'); bands(372, 1020, 520, 1130, n, FH, 0, '#4a5560', '#efe9df', 1);
+  box(372.5, 1060, 520.6, 1095, 0, FH, '#3e3a36');
+  box(370, 1018, 522, 1132, H, H + .6, '#a2432f'); box(430, 1060, 470, 1090, H + .6, H + 4, '#b9523c');
+  plaque('誠正大樓', 520.7, 1078, FH + .8, 'E', { w: 9, h: 1.4, bg: '#7a2f22', fg: '#f1d8a8' });
+  XL.push(['誠正大樓', 446, 1075, H + 6]);
+}
+// 啟明苑：灰白三層、角落紅磚高塔、半圓陽台、北面彩色直幅
+{
+  const n = 3, H = n * FH;
+  box(557, 1215, 630, 1295, 0, H, '#dedcd5'); bands(557, 1215, 630, 1295, n, FH, 0, '#4a5862', '#f2f0ea');
+  box(555, 1213, 632, 1297, H, H + .7, '#cfcdc6');
+  box(612, 1213, 632, 1231, 0, H + 6, '#a9483a');
+  const c = W(557, 1250); const cy = new THREE.Mesh(new THREE.CylinderGeometry(4, 4, H - 1, 28, 1, false, Math.PI, Math.PI), mc('#e9e7e1'));
+  cy.position.set(c.x, (H - 1) / 2, c.z); cy.castShadow = true; scene.add(cy);
+  const bn = document.createElement('canvas'); bn.width = 96; bn.height = 384; const x = bn.getContext('2d');
+  [['#7b4a96', '南'], ['#e27aa0', '大'], ['#1f9a8a', '學'], ['#e25f7e', '']].forEach(([col, t], i) => { x.fillStyle = col; x.fillRect(0, i * 96, 96, 96); x.fillStyle = '#fff'; x.font = '700 64px "Noto Sans TC",serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(t, 48, i * 96 + 50); });
+  const bp = new THREE.Mesh(new THREE.PlaneGeometry(2.6, 10), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(bn) }));
+  const bw = W(580, 1214.6); bp.position.set(bw.x, 6, bw.z); bp.rotation.y = Math.PI; scene.add(bp);
+  XL.push(['啟明苑', 593, 1255, H + 8]);
+}
+// 雅音樓：白牆四層、兩端紅磚塔、紅瓦斜頂入口牌樓（東側）
+{
+  const n = 4, H = n * FH;
+  box(280, 1265, 344, 1302, 0, H, '#ece8df'); bands(280, 1265, 344, 1302, n, FH, 0, '#4c5862', '#f6f3ec');
+  box(272, 1263, 282, 1304, 0, H + 3, '#b4472f'); box(342, 1263, 352, 1304, 0, H + 3, '#b4472f');
+  [[354, 1276], [354, 1292], [362, 1276], [362, 1292]].forEach(([x, y]) => box(x - .9, y - .9, x + .9, y + .9, 0, 4.6, '#f3efe6'));
+  box(352, 1273, 365, 1295, 4.6, 5.3, '#f3efe6'); gable(351, 1272, 366, 1296, 5.3, 2, '#c0533f', false);
+  plaque('雅音樓', 365.2, 1284, 4.95, 'E', { w: 5, h: .7, bg: '#f3efe6', fg: '#3a2a20' });
+  XL.push(['雅音樓', 312, 1283, H + 7]);
+}
+// 格致樓：米灰五層、退縮量體、東面陽台
+{
+  const FC = '#e3d6c9';
+  box(295, 1030, 338, 1140, 0, 5 * FH, FC); bands(295, 1030, 338, 1140, 5, FH, 0, '#56606a', '#efe6dc');
+  box(285, 1030, 295, 1140, 0, 3 * FH, '#d8cabd'); bands(285, 1030, 295, 1140, 3, FH, 0, '#56606a', null);
+  box(293, 1028, 340, 1142, 5 * FH, 5 * FH + .6, '#cbbcaf');
+  for (let f = 1; f < 5; f++) for (const y of [1048, 1085, 1122]) box(338, y, 342, y + 9, f * FH, f * FH + 1.1, '#eee6dc');
+  box(338.2, 1078, 344, 1092, FH - .2, FH + .3, '#eee6dc'); box(342, 1079, 343.4, 1080.4, 0, FH - .2, '#eee6dc'); box(342, 1089.6, 343.4, 1091, 0, FH - .2, '#eee6dc');
+  plaque('格致樓', 338.2, 1085, FH - 1, 'E', { w: 4.5, h: 1, bg: '#f1ece6', fg: '#222' });
+  XL.push(['格致樓', 311, 1085, 5 * FH + 6]);
+}
+
+// 百年鐘樓：兩片白色牆柱＋頂部橫樑、青銅鐘、白色螺旋梯、半圓三階台座、花台（面向校門內道路／西側）
+{
+  box(480, 1270, 535, 1298, -.02, .08, '#86b46a');
+  box(533, 1270, 535, 1298, 0, 1.2, '#2f5d34'); box(480, 1270, 535, 1272, 0, 1.2, '#2f5d34');
+  const g = new THREE.Group(), c = W(510, 1284); g.position.set(c.x, 0, c.z); g.rotation.y = -Math.PI / 2;
+  const add = (geo, col, x, y, z, ry = 0) => { const m = new THREE.Mesh(geo, mc(col)); m.position.set(x, y, z); m.rotation.y = ry; m.castShadow = m.receiveShadow = true; g.add(m); return m; };
+  const WH = '#f1efe9', B0 = .6;
+  add(new THREE.BoxGeometry(6.4, B0, 2.6), '#e4e1d9', 0, B0 / 2, 0);
+  [[3.9, .2], [3.2, .4], [2.5, .6]].forEach(([r, h]) => add(new THREE.CylinderGeometry(r, r, h, 36, 1, false, -Math.PI / 2, Math.PI), '#dcd8cf', 0, h / 2, 1.2));
+  [-2.3, 2.3].forEach(x => add(new THREE.BoxGeometry(1.1, 9.4, .7), WH, x, B0 + 4.7, 0));
+  add(new THREE.BoxGeometry(5.7, .9, .7), WH, 0, B0 + 9.4 + .45, 0);
+  add(new THREE.CylinderGeometry(.08, .08, .5, 8), '#3b3b3b', 0, B0 + 9.1, 0);
+  const bell = add(new THREE.CylinderGeometry(.42, .78, 1.3, 24), '#3d5e50', 0, B0 + 8.2, 0);
+  add(new THREE.SphereGeometry(.42, 16, 8, 0, Math.PI * 2, 0, Math.PI / 2), '#3d5e50', 0, B0 + 8.85, 0);
+  // 螺旋梯：實心白色欄板帶＋踏階
+  const R = 1.45, turns = 1.25, N = 72, Y0 = B0, Y1 = B0 + 6, pos = [], idx = [];
+  for (let i = 0; i <= N; i++) {
+    const t = i / N, a = Math.PI / 2 + t * turns * Math.PI * 2, y = Y0 + t * (Y1 - Y0);
+    pos.push(Math.cos(a) * R, y - .3, Math.sin(a) * R * .55, Math.cos(a) * R, y + 1.05, Math.sin(a) * R * .55);
+    if (i < N) { const k = i * 2; idx.push(k, k + 1, k + 2, k + 1, k + 3, k + 2); }
+    if (i % 3 === 0 && i < N) add(new THREE.BoxGeometry(.9, .1, .32), WH, Math.cos(a) * R * .55, y, Math.sin(a) * R * .3, -a);
+  }
+  const rg = new THREE.BufferGeometry(); rg.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); rg.setIndex(idx); rg.computeVertexNormals();
+  const rib = new THREE.Mesh(rg, new THREE.MeshLambertMaterial({ color: WH, side: THREE.DoubleSide })); rib.castShadow = true; g.add(rib);
+  add(new THREE.BoxGeometry(3.5, .25, .9), WH, 0, Y1, 0);
+  // 花台
+  [-3.6, 3.6].forEach(x => {
+    add(new THREE.BoxGeometry(1.6, .7, 1.6), '#e4e1d9', x, .35, .8);
+    add(new THREE.SphereGeometry(.7, 10, 8), '#4a7d3c', x, 1, .8);
+    [[-.4, .2], [.3, -.3], [.1, .5]].forEach(([dx, dz]) => add(new THREE.SphereGeometry(.22, 8, 6), '#e0563b', x + dx, 1.3, .8 + dz));
+  });
+  scene.add(g);
+  plaque('百年鐘樓', 499.4, 1284, .42, 'W', { w: 2.4, h: .5, bg: '#3a3a38', fg: '#e8e2d2' });
+  XL.push(['百年鐘樓', 510, 1284, 14]);
+}
+
+// 文薈樓：米白六層＋頂層玻璃環帶、圓角花台陽台、暗紅腰帶、北面大拱門、中庭玻璃金字塔
+{
+  const n = 6, H = n * FH, C = '#ece4d6', MR = '#8f3b34';
+  const wings = [[640, 1192, 745, 1212], [640, 1275, 745, 1295], [640, 1212, 660, 1275], [725, 1212, 745, 1275]];
+  wings.forEach(([a, b, c, d]) => { box(a, b, c, d, 0, H, C); bands(a, b, c, d, n, FH, 0, '#4f5c66', MR); box(a - .3, b - .3, c + .3, d + .3, H, H + 2.6, '#7d97a6'); box(a - .6, b - .6, c + .6, d + .6, H + 2.6, H + 3, '#e2dacb'); });
+  box(660, 1212, 725, 1275, -.02, .1, '#8dbb6e');
+  [[676, 1232], [704, 1252], [688, 1262]].forEach(([x, y], i) => { const p = W(x, y), py = new THREE.Mesh(new THREE.ConeGeometry(2.6 - i * .5, 2.4 - i * .4, 4), new THREE.MeshLambertMaterial({ color: '#cfe6ef', transparent: true, opacity: .7 })); py.position.set(p.x, 1.2 - i * .2, p.z); py.rotation.y = Math.PI / 4; scene.add(py); });
+  // 北面圓角花台（錯落）
+  const cap = (x1, x2, y, z0) => {
+    const a = W(x1, 1192), b = W(x2, 1192), L = b.x - a.x, d = 1.4, h = .9;
+    const g = new THREE.Group(); g.position.set((a.x + b.x) / 2, y, a.z - d / 2);
+    const bx = new THREE.Mesh(new THREE.BoxGeometry(L - d, h, d), mc('#f4efe6')); g.add(bx);
+    [-1, 1].forEach(s => { const cy = new THREE.Mesh(new THREE.CylinderGeometry(d / 2, d / 2, h, 16), mc('#f4efe6')); cy.position.x = s * (L - d) / 2; g.add(cy); });
+    g.children.forEach(o => o.castShadow = true); scene.add(g);
+  };
+  for (let f = 1; f < n; f++) for (let k = 0; k < 4; k++) { const x = 646 + k * 24 + (f % 2) * 10; if (x > 728 || (x > 680 && x < 704)) continue; cap(x, x + 9, f * FH + .5); }
+  // 北面大拱門（約三層樓高）
+  const s = new THREE.Shape(); const AW = 9, AH = 11; s.moveTo(-AW / 2, 0); s.lineTo(AW / 2, 0); s.lineTo(AW / 2, AH); s.lineTo(-AW / 2, AH); s.lineTo(-AW / 2, 0);
+  const hole = new THREE.Path(); hole.moveTo(-2.6, 0); hole.lineTo(2.6, 0); hole.lineTo(2.6, 6.4); hole.absarc(0, 6.4, 2.6, 0, Math.PI, false); hole.lineTo(-2.6, 0); s.holes.push(hole);
+  const ag = new THREE.ExtrudeGeometry(s, { depth: 2.2, bevelEnabled: false }); const arch = new THREE.Mesh(ag, mc('#e9c9a8'));
+  const ap = W(692, 1192); arch.position.set(ap.x, 0, ap.z - 2.2); arch.castShadow = true; scene.add(arch);
+  box(686, 1191.6, 698, 1192, 0, 6.2, '#3d4851');
+  XL.push(['文薈樓', 692, 1243, H + 8]);
+}
+// 文萃樓：灰色清水混凝土三層、開放外走廊、樓板橘色細線、東側半圓扇形窗
+{
+  const n = 3, H = n * FH, G = '#a7a9a4', OR = '#e3864f';
+  box(550, 1068, 656, 1096, 0, H, G); bands(550, 1068, 656, 1096, n, FH, 0, '#56626b', null);
+  for (let f = 0; f < n; f++) {
+    box(551, 1096, 655, 1102, f * FH - .3 + (f ? 0 : .3), f * FH, '#8f918c');
+    box(551, 1101.3, 655, 1102, f * FH, f * FH + 1.1, '#b3b5b0');
+    box(550.6, 1101.9, 655.4, 1102.2, f * FH - .15, f * FH + .05, OR);
+  }
+  box(549.6, 1067.6, 656.4, 1102.4, H - .15, H + .05, OR); box(550, 1068, 656, 1102, H, H + .7, '#9c9e99');
+  for (let x = 556; x <= 652; x += 12) box(x - .5, 1101, x + .5, 1102, 0, H, '#b8bab5');
+  const fp = W(656.2, 1084), fan = new THREE.Group(); fan.position.set(fp.x, 2 * FH + .6, fp.z); fan.rotation.y = Math.PI / 2;
+  const gl = new THREE.Mesh(new THREE.CircleGeometry(2.4, 24, 0, Math.PI), new THREE.MeshLambertMaterial({ color: '#5d7079', side: THREE.DoubleSide })); fan.add(gl);
+  const fr = new THREE.Mesh(new THREE.TorusGeometry(2.4, .18, 8, 24, Math.PI), mc(OR)); fan.add(fr);
+  [0.33, 0.66].forEach(t => { const sp = new THREE.Mesh(new THREE.BoxGeometry(.08, 2.4, .05), mc('#f2f2ee')); const a = t * Math.PI; sp.position.set(Math.cos(a) * 1.2, Math.sin(a) * 1.2, .02); sp.rotation.z = a - Math.PI / 2; fan.add(sp); });
+  scene.add(fan);
+  XL.push(['文萃樓', 603, 1085, H + 6]);
+}
+// 中山館：米白高量體、西面壁柱頂端分岔成連續弧拱、直書「中山體育館」、紅框玻璃門、側牆高窗
+{
+  const H = 13, C = '#ede7da';
+  box(550, 970, 656, 1048, 0, H, C); box(549, 969, 657, 1049, H, H + .8, '#ddd5c6');
+  [[550, 970, 656, 971], [550, 1047, 656, 1048]].forEach(([a, b, c, d]) => box(a + 4, b - .3, c - 4, d + .3, 8.5, 10.5, '#55636c'));
+  const sp = 8, ys = []; for (let y = 974; y <= 1044; y += sp) ys.push(y);
+  ys.forEach(y => box(547.6, y - .7, 550, y + .7, 0, 9.2, '#f4efe4'));
+  for (let i = 0; i < ys.length - 1; i++) {
+    const a = W(547.6, ys[i]), b = W(547.6, ys[i + 1]), r = (b.z - a.z) / 2;
+    const t = new THREE.Mesh(new THREE.TorusGeometry(r, .35, 8, 20, Math.PI), mc('#f4efe4'));
+    t.position.set(a.x + .3, 9.2, (a.z + b.z) / 2); t.rotation.y = Math.PI / 2; t.scale.y = .85; scene.add(t);
+  }
+  box(549.6, 996, 550, 1028, 0, 3, '#4b5a63'); [996, 1004, 1012, 1020, 1028].forEach(y => box(549.4, y - .3, 549.9, y + .3, 0, 3.1, '#b8382c'));
+  const c = document.createElement('canvas'); c.width = 96; c.height = 420; const x = c.getContext('2d'); x.fillStyle = '#ede7da'; x.fillRect(0, 0, 96, 420);
+  x.fillStyle = '#8a5a2b'; x.font = '700 64px "Noto Sans TC",serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; [...'中山體育館'].forEach((ch, i) => x.fillText(ch, 48, 44 + i * 82));
+  const pl = new THREE.Mesh(new THREE.PlaneGeometry(1.6, 7), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(c) }));
+  const pp = W(549.4, 1012); pl.position.set(pp.x, 7.4, pp.z); pl.rotation.y = -Math.PI / 2; scene.add(pl);
+  XL.push(['中山館', 603, 1009, H + 5]);
+}
+
+// 誠正大樓與紅樓之間的廣場：鋪面＋青銅抽象雕塑（交纏的圓弧）
+{
+  box(422, 1132, 470, 1188, -.02, .07, '#cbc6bb');
+  for (let x = 426; x < 470; x += 6) box(x, 1132, x + .3, 1188, .07, .09, '#b5afa3');
+  const p = W(446, 1160), g = new THREE.Group(); g.position.set(p.x, 0, p.z);
+  const BR = '#4a4036', add = (geo, x, y, z, rx = 0, ry = 0, rz = 0) => { const m = new THREE.Mesh(geo, mc(BR)); m.position.set(x, y, z); m.rotation.set(rx, ry, rz); m.castShadow = true; g.add(m); };
+  add(new THREE.BoxGeometry(5, .5, 3), 0, .25, 0); g.children[0].material = mc('#8b867c');
+  add(new THREE.TorusGeometry(1.7, .5, 12, 28, Math.PI), 0, .5, 0);
+  add(new THREE.TorusGeometry(1.2, .42, 12, 24, Math.PI), .2, .5, 0, 0, Math.PI / 2.6);
+  add(new THREE.TorusKnotGeometry(.6, .22, 64, 10, 2, 3), 0, 1.5, .1);
+  add(new THREE.SphereGeometry(.5, 14, 10), -.9, .9, .5);
+  scene.add(g);
+  XL.push(['廣場雕塑', 446, 1160, 7]);
+}
+// 操場：紅色跑道＋白色分道線、綠色草地、球門、東側司令台
+{
+  for (let i = 0; i < 5; i++) { stadium(433, 834, 125 - i * 8, 312 - i * 8, '#b9473a', .01 + i * .006); stadium(433, 834, 124 - i * 8, 311 - i * 8, '#f4f1ea', .013 + i * .006); stadium(433, 834, 123 - i * 8, 310 - i * 8, '#b9473a', .016 + i * .006); }
+  stadium(433, 834, 86, 272, '#6fae5a', .05);
+  [706, 962].forEach(y => { box(426, y - .5, 440, y + .5, 0, 2.4, '#f4f4f4'); box(426, y - 1.5, 427, y + 1.5, 0, 2.4, '#f4f4f4'); box(439, y - 1.5, 440, y + 1.5, 0, 2.4, '#f4f4f4'); });
+  // 司令台：白色平頂雨遮、四柱、兩側階梯、後方旗桿
+  const SL = '#f1efe9';
+  box(500, 814, 512, 854, 0, 1.4, '#d9d5cc');
+  [[500, 816], [500, 852], [510, 816], [510, 852]].forEach(([x, y]) => box(x, y - .8, x + 1.6, y + .8, 1.4, 6.2, SL));
+  box(497, 811, 514, 857, 6.2, 7, SL); box(499, 813, 513, 855, 7, 7.5, '#e4e1d9');
+  for (let i = 0; i < 4; i++) box(496 - i * .9 * 0 - i, 826, 500, 842, 0, 1.4 - i * .35, '#cfcac0');
+  box(512, 815, 513, 853, 1.4, 4.2, '#e4e1d9');
+  plaque('司令台', 497.2, 834, 6.6, 'W', { w: 4, h: .6, bg: '#f1efe9', fg: '#7a2f22' });
+  [826, 834, 842].forEach(y => box(515, y - .3, 515.6, y + .3, 0, 11, '#cfcfcf'));
+  XL.push(['操場', 433, 834, 4], ['司令台', 505, 834, 10]);
+}
+// 籃球場：紅綠球場兩面、籃架
+function court(x1, y1, x2, y2, out, inn, line) {
+  box(x1, y1, x2, y2, .02, .1, out); box(x1 + 2, y1 + 2, x2 - 2, y2 - 2, .1, .13, inn);
+  [[x1 + 2, y1 + 2, x2 - 2, y1 + 2.3], [x1 + 2, y2 - 2.3, x2 - 2, y2 - 2], [x1 + 2, y1 + 2, x1 + 2.3, y2 - 2], [x2 - 2.3, y1 + 2, x2 - 2, y2 - 2], [(x1 + x2) / 2 - .15, y1 + 2, (x1 + x2) / 2 + .15, y2 - 2]].forEach(r => box(...r, .13, .15, line));
+}
+{
+  [[278, 678, 338, 718], [278, 724, 338, 764]].forEach(([a, b, c, d]) => {
+    court(a, b, c, d, '#b9473a', '#3f8a5a', '#f4f4f4');
+    [a + 1, c - 1].forEach((x, i) => { const m = (b + d) / 2; box(x - .4, m - .4, x + .4, m + .4, 0, 3.4, '#2f4f7a'); box(x + (i ? -2.2 : .4), m - 1.4, x + (i ? -.4 : 2.2), m + 1.4, 3.1, 4.4, '#f4f4f4'); });
+  });
+  box(275, 675, 341, 676, 0, 3, '#5d625f'); box(275, 764, 341, 765, 0, 3, '#5d625f');
+  XL.push(['籃球場', 308, 720, 6]);
+}
+// 排球場：藍色球場兩面、球網
+{
+  [[690, 978, 746, 1008], [690, 1018, 746, 1048]].forEach(([a, b, c, d]) => {
+    court(a, b, c, d, '#7fb2cf', '#2f7fb5', '#f4f4f4');
+    const m = (a + c) / 2; box(m - .4, b + .5, m + .4, b + 1.3, 0, 2.6, '#444'); box(m - .4, d - 1.3, m + .4, d - .5, 0, 2.6, '#444');
+    box(m - .08, b + 1.3, m + .08, d - 1.3, 1.6, 2.4, '#eaeaea');
+  });
+  XL.push(['排球場', 718, 1013, 6]);
+}
+// 後門：警衛亭＋頂部暗紅色「國立臺南大學」招牌、伸縮門、椰子樹（面向五妃街）
+{
+  box(544, 626, 558, 636, 0, 3.2, '#e9e4da'); box(544.3, 626, 557.7, 626.4, 1, 2.6, '#4c5a64');
+  box(538, 623, 564, 639, 3.2, 3.6, '#d8d2c6'); box(538, 623, 564, 626, 3.6, 5, '#7a1f1c');
+  plaque('國立臺南大學', 551, 622.9, 4.3, 'N', { w: 10, h: 1.1, bg: '#7a1f1c', fg: '#f3e6c8' });
+  box(512, 627, 543, 628, 0, 1.4, '#3c3c3c');
+  box(470, 628, 512, 630, 0, .8, '#cfc6b4'); box(470, 628.5, 512, 629.5, .8, 2.2, '#5d625f');
+  box(565, 628, 625, 630, 0, .8, '#cfc6b4'); box(565, 628.5, 625, 629.5, .8, 2.2, '#5d625f');
+  [500, 520, 570, 590].forEach(x => palm(x, 636, 12));
+  XL.push(['後門', 551, 631, 8]);
+}
+// 宿舍區
+{
+  // 輔仁齋、益友齋：白牆、橘黃色陽台欄杆、外露樓梯間
+  [[515, 430, 592, 470, 5], [550, 485, 590, 580, 5]].forEach(([a, b, c, d, n], k) => {
+    const H = n * FH; box(a, b, c, d, 0, H, '#eceae4'); bands(a, b, c, d, n, FH, 0, '#4f5c66', '#e8a23a');
+    box(a - .2, b - .2, c + .2, d + .2, H, H + .5, '#d7d4cc');
+    if (k === 0) { box(a - 6, b + 8, a, b + 30, 0, H + 1, '#e2dfd8'); for (let f = 1; f < n; f++) box(a - 6.3, b + 8, a - 5.7, b + 30, f * FH, f * FH + 1, '#c9c6be'); }
+    else { box(a + 10, d, a + 30, d + 6, 0, H + 1, '#e2dfd8'); }
+  });
+  XL.push(['輔仁齋', 553, 450, 5 * FH + 5], ['益友齋', 570, 532, 5 * FH + 5]);
+  // 國際學舍
+  box(470, 495, 496, 590, 0, 4 * FH, '#e6dccb'); bands(470, 495, 496, 590, 4, FH, 0, '#4f5c66', '#c8b79c');
+  XL.push(['國際學舍', 483, 542, 4 * FH + 5]);
+  // 懷遠齋：較新、磚紅與米白面磚、玻璃入口門廳
+  { const n = 6, H = n * FH; box(630, 605, 745, 730, 0, H, '#e2b7a5'); bands(630, 605, 745, 730, n, FH, 0, '#4a5862', '#f2ece4');
+    box(628, 603, 747, 732, H, H + .7, '#cfa392'); box(660, 729, 700, 736, 0, 5, '#7f95a3'); box(658, 728, 702, 738, 5, 5.6, '#e9e2d8');
+    plaque('懷遠齋', 680, 738.1, 6.4, 'S', { w: 6, h: 1, bg: '#f1ece6', fg: '#5a3a22' });
+    XL.push(['懷遠齋', 687, 667, H + 6]); }
+  // 靜敬齋：灰白外牆，彩色（黃、橘、灰）立面板
+  { const n = 5, H = n * FH; box(688, 790, 752, 935, 0, H, '#d9dad6'); bands(688, 790, 752, 935, n, FH, 0, '#4f5c66', null);
+    box(686, 788, 754, 937, H, H + .6, '#c8c9c5');
+    const cols = ['#e8b23a', '#e07b39', '#9aa3a8', '#f0d36a'];
+    for (let f = 0; f < n; f++) for (let y = 796; y < 930; y += 14) { const c = cols[(f * 3 + y) % 4]; box(687.4, y, 688, y + 6, f * FH + .4, f * FH + 3.2, c); }
+    box(700, 938, 752, 958, 0, 2 * FH, '#d9dad6');
+    XL.push(['靜敬齋', 720, 862, H + 5]); }
+}
+
+// 圖書館（府城總館）：位於誠正大樓西半邊 1～5 樓；南面白柱入口門廊＋「圖書館」字牌，屋頂中庭天窗（館內為挑空中庭）
+{
+  const H = 6 * FH;
+  [[386, 1131], [396, 1131], [406, 1131], [416, 1131]].forEach(([x, y]) => box(x - .7, y, x + .7, y + 6, 0, 7.2, '#f3f0e8'));
+  box(382, 1130, 420, 1138, 7.2, 7.9, '#f3f0e8'); box(383, 1130, 419, 1137.5, 7.9, 8.2, '#d9d4c8');
+  box(390, 1129.6, 412, 1130.1, 0, 3.2, '#55707e');
+  plaque('圖書館', 401, 1138.1, 7.55, 'S', { w: 6, h: .9, bg: '#f3f0e8', fg: '#7a2f22' });
+  plaque('國立臺南大學圖書館', 401, 1130.2, 4.4, 'S', { w: 10, h: .9, bg: '#7a2f22', fg: '#f6e7c9' });
+  const sk = W(395, 1060), sk2 = W(425, 1100);
+  const glass = new THREE.Mesh(new THREE.BoxGeometry(sk2.x - sk.x, 1.4, sk2.z - sk.z), new THREE.MeshLambertMaterial({ color: '#bfe0ee', transparent: true, opacity: .8 }));
+  glass.position.set((sk.x + sk2.x) / 2, H + 1.3, (sk.z + sk2.z) / 2); scene.add(glass);
+  box(393, 1058, 427, 1102, H + .6, H + .8, '#8b3a2c');
+  XL.push(['圖書館', 401, 1125, 11]);
+}
+
+// 剖面：樓板與 3 樓房間（依學校教室配置圖：F301、F302、樓梯、會議室、教師研究室）
+const cut = new THREE.Group(); cut.visible = false; scene.add(cut);
+const cutLabels = [];
+{
+  for (let f = 0; f < 3; f++) sbox(558, 1142, 643, 1166, lv(f) - .15, lv(f), mat(f === 2 ? '#ffe9a0' : '#efe6d2'), cut);
+  const ROOMS = [['F301', 558, 573, '#d9d4c8'], ['F302', 573, 591, '#ff8a3d'], ['樓梯', 591, 599, '#9cc6e6'], ['會議室', 599, 613, '#d9d4c8'],
+    ['', 613, 624, '#e4dfd3'], ['研究室', 624, 635, '#e4dfd3'], ['', 635, 643, '#e4dfd3']];
+  ROOMS.forEach(([n, x1, x2, c]) => {
+    const hot = n === 'F302';
+    const m = new THREE.MeshLambertMaterial({ color: c, transparent: true, opacity: hot ? .85 : .5, emissive: hot ? '#ff6a00' : '#000', emissiveIntensity: hot ? .5 : 0 });
+    sbox(x1 + .3, 1142.3, x2 - .3, 1165.7, lv(2), lv(2) + 2.6, m, cut);
+    if (n) { const w1 = W((x1 + x2) / 2, 1154); const s = label(n, w1.x, lv(2) + 3.6, w1.z, { k: hot ? .8 : .6, bg: hot ? '#ff8a3d' : 'rgba(255,250,240,.93)', fg: hot ? '#fff' : '#241b16' }); s.visible = false; cutLabels.push(s); }
+  });
+  for (let f = 0; f < 2; f++) sbox(591.3, 1142.3, 598.7, 1165.7, lv(f), lv(f) + 2.6, new THREE.MeshLambertMaterial({ color: '#9cc6e6', transparent: true, opacity: .45 }), cut);
+}
+
+// 路網（px 座標 + 樓層）與說明
+const L3 = F1 + 2 * FH;
+const N = {
+  G: [447, 1345, 0, '從校門進入校園'], Ga: [447, 1292, 0, '前方是圓環琉球松，右手邊是百年鐘樓'],
+  BT: [494, 1284, 0, '百年鐘樓前'], Gc: [471, 1264, 0, '沿紅樓前方往東'],
+  RHa: [468, 1244, 0, ''], RH: [447, 1241, 0, '紅樓正門'],
+  B: [546, 1264, 0, '沿紅樓東側往北'], C: [546, 1186, 0, '右前方就是思誠樓'],
+  S0: [600, 1186, 0, '走上有雨遮的正門階梯'], IN: [600, 1169, F1, '進門後，樓梯在左手邊'],
+  A0: [593, 1166, F1, '上樓梯'], B0: [593, 1147, F1 + FH / 2, ''], C0: [597, 1147, F1 + FH / 2, ''], D0: [597, 1166, F1 + FH, '2 樓，繼續往上'],
+  A1: [593, 1166, F1 + FH, ''], B1: [593, 1147, F1 + 1.5 * FH, ''], C1: [597, 1147, F1 + 1.5 * FH, ''],
+  D1: [597, 1166, L3, '3 樓到了，F302 在樓梯西側'], K3: [597, 1169.5, L3, ''], F302: [582, 1169.5, L3, '已抵達 F302'],
+  D: [546, 1100, 0, '沿誠正大樓東側往北'], CZ: [522, 1100, 0, '誠正大樓側門'],
+  E: [546, 1058, 0, '經過文萃樓'], ZS: [546, 1012, 0, '中山館入口'],
+  PZ1: [546, 1140, 0, '左轉進入誠正大樓與紅樓之間的廣場'], SC: [462, 1142, 0, '廣場雕塑'], LB: [401, 1142, 0, '已抵達圖書館入口（誠正大樓西半邊）'],
+  P1: [546, 962, 0, '沿學生活動中心西側往北'], P2: [522, 962, 0, ''], SL: [522, 834, 0, '左手邊是司令台與操場'],
+  P4: [522, 640, 0, '經過宿舍區'], BG: [530, 620, 0, '已到後門（五妃街）'], HY: [672, 742, 0, '懷遠齋入口'], HYa: [600, 742, 0, '往東走向懷遠齋'], WH: [690, 1188, 0, '文薈樓入口'],
+  QM: [552, 1250, 0, '啟明苑西側入口'], SQ: [552, 1226, 0, '啟明苑前的小廣場，社團在這裡擺攤']
+};
+const EDGES = 'Ga-BT G-Ga Ga-Gc Gc-RHa RHa-RH Gc-B B-C C-S0 S0-IN IN-A0 A0-B0 B0-C0 C0-D0 D0-A1 A1-B1 B1-C1 C1-D1 D1-K3 K3-F302 C-PZ1 PZ1-D PZ1-SC SC-LB ZS-P1 P1-P2 P2-SL SL-P4 P4-BG P4-HYa HYa-HY D-CZ D-E E-ZS S0-WH B-QM QM-SQ SQ-C';
+const adj = {}; Object.keys(N).forEach(k => adj[k] = []);
+EDGES.split(' ').forEach(e => { const [a, b] = e.split('-'); adj[a].push(b); adj[b].push(a); });
+const P = k => { const [x, y, e] = N[k], w = W(x, y); return new THREE.Vector3(w.x, e + 0.15, w.z); };
+const dist = (a, b) => P(a).distanceTo(P(b));
+function astar(s, t) {
+  const open = new Set([s]), gs = { [s]: 0 }, fs = { [s]: dist(s, t) }, came = {};
+  while (open.size) {
+    let cur = null; for (const n of open) if (cur === null || fs[n] < fs[cur]) cur = n;
+    if (cur === t) { const p = [t]; while (came[p[0]]) p.unshift(came[p[0]]); return p; }
+    open.delete(cur);
+    for (const nb of adj[cur]) {
+      const ng = gs[cur] + dist(cur, nb);
+      if (ng < (gs[nb] ?? Infinity)) { came[nb] = cur; gs[nb] = ng; fs[nb] = ng + dist(nb, t); open.add(nb); }
+    }
+  }
+  return null;
+}
+
+const DEST = {
+  F302: { node: 'F302', name: 'F302', sub: '思誠樓 3F・數位系教室', chip: '思誠樓 F302', indoor: 'sicheng', face: [582, 1150] },
+  bell: { node: 'BT', name: '百年鐘樓', sub: '校門內右側', chip: '百年鐘樓' },
+  library: { node: 'LB', name: '圖書館', sub: '誠正大樓西半邊 1～5F', chip: '圖書館' },
+  plaza: { node: 'SC', name: '廣場雕塑', sub: '誠正大樓與紅樓之間', chip: '廣場雕塑' },
+  field: { node: 'SL', name: '操場', sub: '司令台旁', chip: '操場・司令台' },
+  backgate: { node: 'BG', name: '後門', sub: '五妃街', chip: '後門' },
+  dorm: { node: 'HY', name: '懷遠齋', sub: '宿舍區', chip: '宿舍・懷遠齋' },
+  'red-building': { node: 'RH', name: '紅樓', sub: '正門', chip: '紅樓' },
+  chengzheng: { node: 'CZ', name: '誠正大樓', sub: '東側入口', chip: '誠正大樓' },
+  zhongshan: { node: 'ZS', name: '中山館', sub: '西側入口', chip: '中山館' },
+  wenhui: { node: 'WH', name: '文薈樓', sub: '北側入口', chip: '文薈樓' }
+};
+
+// 人物與目的地標記
+const walker = new THREE.Group();
+{
+  const ring = new THREE.Mesh(new THREE.RingGeometry(.9, 1.3, 32), new THREE.MeshBasicMaterial({ color: '#a8432c', side: THREE.DoubleSide }));
+  ring.rotation.x = -Math.PI / 2; ring.position.y = .05; walker.add(ring); walker.scale.setScalar(1.5); scene.add(walker);
+}
+// 人物：男生／女生（四肢可擺動）
+const CHAR = { kind: 'boy', g: null, limbs: [], phase: 0 };
+function limb(r, len, col, x, y) {
+  const piv = new THREE.Group(); piv.position.set(x, y, 0);
+  const m = new THREE.Mesh(new THREE.CylinderGeometry(r, r * .9, len, 10), mat(col)); m.position.y = -len / 2; m.castShadow = true; piv.add(m); return piv;
+}
+function mascot() {
+  // 數位系寶寶：紅色帽兜圓頭、米色臉、腮紅、曲折天線＋黃色小球、高舉雙手、胸前藍色電源鍵
+  const g = new THREE.Group(), RED = '#d7362b', FACE = '#f6d29a';
+  const m = (geo, col, x, y, z) => { const o = new THREE.Mesh(geo, mat(col)); o.position.set(x, y, z); o.castShadow = true; return o; };
+  const legL = limb(.14, .34, RED, -.17, .36), legR = limb(.14, .34, RED, .17, .36); g.add(legL, legR);
+  g.add(m(new THREE.CylinderGeometry(.3, .4, .62, 18), RED, 0, .64, 0));
+  const badge = m(new THREE.CylinderGeometry(.17, .17, .04, 24), '#151515', 0, .66, .33); badge.rotation.x = Math.PI / 2 - .12; g.add(badge);
+  const pw = new THREE.MeshBasicMaterial({ color: '#4f8df0' });
+  const ring = new THREE.Mesh(new THREE.TorusGeometry(.1, .022, 8, 24, Math.PI * 1.55), pw); ring.position.set(0, .66, .36); ring.rotation.z = Math.PI / 2 + Math.PI * .22; ring.rotation.x = -.12; g.add(ring);
+  const bar = new THREE.Mesh(new THREE.BoxGeometry(.035, .12, .02), pw); bar.position.set(0, .73, .365); bar.rotation.x = -.12; g.add(bar);
+  const arm = (side) => {
+    const piv = new THREE.Group(); piv.position.set(side * .3, .88, 0);
+    const a = m(new THREE.CylinderGeometry(.1, .12, .42, 10), RED, 0, .2, 0); piv.rotation.z = -side * .75; piv.add(a);
+    const h = m(new THREE.SphereGeometry(.12, 10, 8), RED, 0, .43, 0); piv.add(h); g.add(piv); return piv;
+  };
+  const armL = arm(-1), armR = arm(1);
+  g.add(m(new THREE.SphereGeometry(.62, 24, 18), RED, 0, 1.5, 0));
+  const face = m(new THREE.CylinderGeometry(.47, .47, .1, 32), FACE, 0, 1.47, .6); face.rotation.x = Math.PI / 2; g.add(face);
+  [-.19, .19].forEach(x => {
+    g.add(m(new THREE.SphereGeometry(.065, 12, 8), '#111', x, 1.53, .66)); 
+    const ck = m(new THREE.SphereGeometry(.07, 10, 6), '#f39a96', x * 1.15, 1.4, .655); ck.scale.set(1.3, .6, .3); g.add(ck);
+  });
+  const mouth = new THREE.Mesh(new THREE.TorusGeometry(.08, .016, 6, 16, Math.PI * .7), mat('#111')); mouth.position.set(.03, 1.38, .66); mouth.rotation.z = Math.PI + .5; g.add(mouth);
+  // 天線：直桿＋曲折橫桿
+  g.add(m(new THREE.CylinderGeometry(.045, .05, .32, 8), RED, .05, 2.2, 0));
+  const z1 = m(new THREE.BoxGeometry(.28, .08, .08), RED, .16, 2.36, 0); g.add(z1);
+  const z2 = m(new THREE.BoxGeometry(.08, .2, .08), RED, .02, 2.44, 0); z2.rotation.z = .5; g.add(z2);
+  const z3 = m(new THREE.BoxGeometry(.32, .08, .08), RED, -.12, 2.53, 0); z3.rotation.z = .25; g.add(z3);
+  const ball = m(new THREE.SphereGeometry(.09, 12, 10), '#f4d21f', -.3, 2.78, 0); g.add(ball); CHAR.ball = ball;
+  g.scale.setScalar(.95);
+  CHAR.limbs = [legL, legR, armL, armR]; CHAR.armBase = .75;
+  return g;
+}
+function person(kind) {
+  if (kind === 'baby') return mascot();
+  CHAR.ball = null;
+  const g = new THREE.Group(), skin = '#f1c9a5', girl = kind === 'girl';
+  const P = girl ? { top: '#e58aa5', bottom: '#5b4a8f', hair: '#3a2418', shoe: '#7a3b4f' } : { top: '#2f6db5', bottom: '#2b2f3a', hair: '#21170f', shoe: '#2a2a2a' };
+  const legL = limb(.11, .78, girl ? skin : P.bottom, -.13, .82), legR = limb(.11, .78, girl ? skin : P.bottom, .13, .82);
+  [legL, legR].forEach(l => { const sh = new THREE.Mesh(new THREE.BoxGeometry(.2, .12, .32), mat(P.shoe)); sh.position.set(0, -.78, .06); l.add(sh); g.add(l); });
+  const torso = new THREE.Mesh(new THREE.CylinderGeometry(.27, .3, .62, 14), mat(P.top)); torso.position.y = 1.18; torso.castShadow = true; g.add(torso);
+  if (girl) { const sk = new THREE.Mesh(new THREE.CylinderGeometry(.28, .44, .42, 16), mat(P.bottom)); sk.position.y = .8; sk.castShadow = true; g.add(sk); }
+  else { const hip = new THREE.Mesh(new THREE.CylinderGeometry(.3, .28, .18, 14), mat(P.bottom)); hip.position.y = .84; g.add(hip); }
+  const armL = limb(.08, .6, P.top, -.36, 1.45), armR = limb(.08, .6, P.top, .36, 1.45);
+  [armL, armR].forEach(a => { const h = new THREE.Mesh(new THREE.SphereGeometry(.08, 8, 6), mat(skin)); h.position.y = -.62; a.add(h); g.add(a); });
+  const neck = new THREE.Mesh(new THREE.CylinderGeometry(.08, .08, .1, 8), mat(skin)); neck.position.y = 1.53; g.add(neck);
+  const head = new THREE.Mesh(new THREE.SphereGeometry(.24, 16, 12), mat(skin)); head.position.y = 1.78; head.castShadow = true; g.add(head);
+  const hair = new THREE.Mesh(new THREE.SphereGeometry(.26, 16, 10, 0, Math.PI * 2, 0, Math.PI * .55), mat(P.hair)); hair.position.set(0, 1.8, -.02); hair.rotation.x = -.25; g.add(hair);
+  if (girl) {
+    const back = new THREE.Mesh(new THREE.BoxGeometry(.44, .5, .12), mat(P.hair)); back.position.set(0, 1.58, -.2); g.add(back);
+    const tail = new THREE.Mesh(new THREE.SphereGeometry(.12, 10, 8), mat(P.hair)); tail.scale.y = 1.8; tail.position.set(0, 1.62, -.34); g.add(tail);
+    const bow = new THREE.Mesh(new THREE.BoxGeometry(.2, .08, .06), mat('#e0425e')); bow.position.set(0, 1.86, -.27); g.add(bow);
+  }
+  CHAR.limbs = [legL, legR, armL, armR];
+  return g;
+}
+const CHARS = { boy: '男生', girl: '女生', baby: '數位系寶寶' };
+function setChar(kind) {
+  CHAR.kind = CHARS[kind] ? kind : 'boy';
+  if (CHAR.g) walker.remove(CHAR.g);
+  CHAR.g = person(CHAR.kind); walker.add(CHAR.g);
+  const b = document.getElementById('who'); if (b) b.textContent = '人物：' + CHARS[CHAR.kind];
+  try { localStorage.setItem('nutn3d-who', CHAR.kind); } catch (e) {}
+}
+{ let k = 'boy'; try { k = localStorage.getItem('nutn3d-who') || 'baby'; } catch (e) {} setChar(k); }
+const youTag = label('你', 0, 0, 0, { k: .9, bg: '#a8432c', fg: '#fff' });
+const pin = new THREE.Mesh(new THREE.ConeGeometry(1.4, 3.2, 20), new THREE.MeshLambertMaterial({ color: '#f2c200', emissive: '#c08a00', emissiveIntensity: .4 }));
+pin.rotation.x = Math.PI; scene.add(pin);
+let pinTag = null;
+const routeG = new THREE.Group(); scene.add(routeG);
+const routeMat = new THREE.MeshLambertMaterial({ color: '#f2c200', emissive: '#b88a00', emissiveIntensity: .35 });
+
+// 狀態
+const st = { dest: 'F302', path: [], pts: [], cum: [], total: 0, s: 0, wait: 1.6, play: true, spd: 1, mode: 'follow', drag: 0, done: false };
+const SPEEDS = [1, 2, 4], BASE = 3.2;
+const orb = { yaw: 0, pitch: .9, dist: 170, tgt: new THREE.Vector3() };
+const sv = { yaw: 0, pitch: -.05, fov: 70, target: null, STEP: 8 };
+const MODES = ['street', 'follow', 'bird'], MNAME = { street: '街景', follow: '跟隨', bird: '鳥瞰' };
+const miniCam = new THREE.PerspectiveCamera(40, 1, 1, 2000);
+const stageEl = document.getElementById('stage');
+// 地上的街景箭頭（可點）
+function chevron() {
+  const sh = new THREE.Shape(); sh.moveTo(0, 1.1); sh.lineTo(1.1, -.3); sh.lineTo(.55, -.3); sh.lineTo(0, .35); sh.lineTo(-.55, -.3); sh.lineTo(-1.1, -.3); sh.lineTo(0, 1.1);
+  const m = new THREE.Mesh(new THREE.ShapeGeometry(sh), new THREE.MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: .92, side: THREE.DoubleSide, depthTest: false }));
+  m.rotation.x = -Math.PI / 2; m.renderOrder = 20; const g = new THREE.Group(); g.add(m); g.visible = false; scene.add(g); return g;
+}
+const arrF = chevron(), arrB = chevron();
+
+function setDest(k, from = 'G') {
+  if (!DEST[k]) k = 'F302';
+  const d = DEST[k]; st.dest = k;
+  document.querySelectorAll('#chips a').forEach(a => a.setAttribute('aria-current', a.dataset.k === k));
+  $('#dName').textContent = d.name; $('#dSub').textContent = d.sub;
+  $('#gm').href = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent('國立臺南大學 ' + (d.gq || d.name));
+  st.path = astar(from, d.node); st.pts = st.path.map(P);
+  st.cum = [0]; for (let i = 1; i < st.pts.length; i++) st.cum.push(st.cum[i - 1] + st.pts[i].distanceTo(st.pts[i - 1]));
+  st.total = st.cum[st.cum.length - 1];
+  routeG.clear();
+  for (let i = 1; i < st.pts.length; i++) {
+    const a = st.pts[i - 1], b = st.pts[i], L = a.distanceTo(b);
+    const m = new THREE.Mesh(new THREE.BoxGeometry(1.7, .14, L), routeMat);
+    m.position.copy(a).add(b).multiplyScalar(.5); m.lookAt(b); routeG.add(m);
+  }
+  const end = st.pts[st.pts.length - 1];
+  pin.position.set(end.x, end.y + 9, end.z);
+  if (pinTag) { scene.remove(pinTag); labels.splice(labels.indexOf(pinTag), 1); }
+  pinTag = label(d.name, end.x, end.y + 13, end.z, { k: 1.1, bg: '#f2c200' });
+  restart();
+}
+function restart() {
+  st.s = 0; st.wait = 1.6; st.done = false; sv.target = null;
+  setCutaway(false); setMode(st.userMode || 'street', true);
+  st.play = st.mode !== 'street'; playLabel();
+  if (st.mode === 'street' && st.pts.length > 1) { const d = st.pts[1].clone().sub(st.pts[0]); sv.yaw = Math.atan2(-d.x, -d.z); sv.pitch = -.05; }
+}
+function setCutaway(on) {
+  if (cut.visible === on) return;
+  sichMats.forEach(m => { m.opacity = on ? .13 : 1; m.depthWrite = !on; });
+  cut.visible = on; cutLabels.forEach(l => l.visible = on);
+}
+function setMode(m, silent) {
+  st.mode = m; $('#view').textContent = '視角：' + MNAME[m];
+  if (m === 'bird') { orb.pitch = .95; orb.dist = 175; } else { orb.pitch = .55; orb.dist = 26; }
+  const street = m === 'street';
+  stageEl.classList.toggle('sv', street); walker.visible = !street; youTag.visible = !street;
+  if (street) { sv.yaw = heading ? heading + Math.PI : sv.yaw; sv.pitch = -.05; }
+  cam.fov = street ? sv.fov : 50; cam.updateProjectionMatrix();
+  if (!silent) st.userMode = m;
+  playLabel();
+}
+function playLabel() {
+  const b = $('#play'); if (!b) return;
+  b.textContent = st.done ? '開啟關卡' : st.play ? '暫停' : (st.mode === 'street' ? '自動前進' : '繼續');
+}
+function step(dir) {
+  if (!st.total) return;
+  st.play = false; st.wait = 0; playLabel();
+  const base = sv.target ?? st.s;
+  sv.target = Math.max(0, Math.min(st.total, base + dir * sv.STEP));
+  if (dir < 0 && st.done) { st.done = false; playLabel(); }
+  st.drag = 0;
+}
+
+// 控制
+$('#play').onclick = () => {
+  if (st.done) { game.arrive(true); return; }
+  st.play = !st.play; sv.target = null; if (st.play) st.wait = Math.min(st.wait, .2); playLabel();
+};
+$('#spd').onclick = () => { st.spd = SPEEDS[(SPEEDS.indexOf(st.spd) + 1) % SPEEDS.length]; $('#spd').textContent = `速度 ${st.spd}×`; };
+$('#view').onclick = () => setMode(MODES[(MODES.indexOf(st.mode) + 1) % MODES.length]);
+$('#fwd').onclick = () => step(1); $('#back').onclick = () => step(-1);
+addEventListener('keydown', e => {
+  if (st.mode !== 'street' || /INPUT|TEXTAREA/.test(document.activeElement.tagName)) return;
+  if (e.key === 'ArrowUp' || e.key === 'w') { step(1); e.preventDefault(); }
+  if (e.key === 'ArrowDown' || e.key === 's') { step(-1); e.preventDefault(); }
+  if (e.key === 'ArrowLeft') { sv.yaw += .15; st.drag = performance.now(); }
+  if (e.key === 'ArrowRight') { sv.yaw -= .15; st.drag = performance.now(); }
+});
+$('#who').onclick = () => { const k = Object.keys(CHARS); setChar(k[(k.indexOf(CHAR.kind) + 1) % k.length]); };
+$('#again').onclick = restart;
+$('#share').onclick = async () => {
+  const url = location.href.split('#')[0];
+  try { await navigator.clipboard.writeText(url); $('#toast').textContent = '已複製直達連結'; }
+  catch (e) { $('#toast').textContent = '連結：' + url; }
+};
+
+// 拖曳旋轉、縮放
+const ptrs = new Map(); let pinch = 0;
+let downAt = null;
+cv.addEventListener('pointerdown', e => { cv.setPointerCapture(e.pointerId); ptrs.set(e.pointerId, [e.clientX, e.clientY]); downAt = [e.clientX, e.clientY]; });
+cv.addEventListener('pointermove', e => {
+  if (!ptrs.has(e.pointerId)) return;
+  const [px, py] = ptrs.get(e.pointerId); ptrs.set(e.pointerId, [e.clientX, e.clientY]);
+  if (ptrs.size === 1 && st.mode === 'street') {
+    const k = sv.fov / 70 * .0045; sv.yaw += (e.clientX - px) * k; sv.pitch = Math.max(-1.2, Math.min(1.0, sv.pitch + (e.clientY - py) * k)); st.drag = performance.now();
+  } else if (ptrs.size === 2 && st.mode === 'street') {
+    const [a, b] = [...ptrs.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]);
+    if (pinch) { sv.fov = Math.min(80, Math.max(25, sv.fov * pinch / d)); cam.fov = sv.fov; cam.updateProjectionMatrix(); } pinch = d;
+  } else if (ptrs.size === 1) {
+    orb.yaw -= (e.clientX - px) * .006; orb.pitch = Math.min(1.45, Math.max(.12, orb.pitch + (e.clientY - py) * .005)); st.drag = performance.now();
+  } else if (ptrs.size === 2) {
+    const [a, b] = [...ptrs.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]);
+    if (pinch) orb.dist = Math.min(400, Math.max(6, orb.dist * pinch / d)); pinch = d; st.drag = performance.now();
+  }
+});
+const ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
+const up = e => {
+  ptrs.delete(e.pointerId); pinch = 0;
+  if (downAt && Math.hypot(e.clientX - downAt[0], e.clientY - downAt[1]) < 6) {
+    const r = cv.getBoundingClientRect(); ndc.set((e.clientX - r.left) / r.width * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
+    ray.setFromCamera(ndc, cam);
+    if (game.hit(ray)) { downAt = null; return; }
+    if (st.mode !== 'street') { downAt = null; return; }
+    const hit = ray.intersectObjects([arrF, arrB].filter(a => a.visible), true)[0];
+    if (hit) { let o = hit.object; while (o.parent && o !== arrF && o !== arrB) o = o.parent; step(o === arrF ? 1 : -1); }
+  }
+  downAt = null;
+};
+cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
+cv.addEventListener('wheel', e => { e.preventDefault(); if (st.mode === 'street') { sv.fov = Math.min(80, Math.max(25, sv.fov * (1 + e.deltaY * .001))); cam.fov = sv.fov; cam.updateProjectionMatrix(); return; } orb.dist = Math.min(400, Math.max(6, orb.dist * (1 + e.deltaY * .001))); }, { passive: false });
+
+// 尺寸
+const ro = new ResizeObserver(() => {
+  const w = stage.clientWidth, h = stage.clientHeight;
+  renderer.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix();
+}); ro.observe(stage);
+
+// 動畫
+function posAt(s) {
+  let i = 1; while (i < st.cum.length - 1 && st.cum[i] < s) i++;
+  const a = st.pts[i - 1], b = st.pts[i], seg = st.cum[i] - st.cum[i - 1] || 1;
+  return { p: a.clone().lerp(b, Math.min(1, (s - st.cum[i - 1]) / seg)), i, dir: b.clone().sub(a) };
+}
+const clock = new THREE.Clock(); let first = true, heading = 0;
+function tick() {
+  const dt = Math.min(clock.getDelta(), .1), now = performance.now();
+  if (st.play && !st.done) {
+    if (st.wait > 0) { st.wait -= dt; }
+    else st.s = Math.min(st.total, st.s + BASE * st.spd * dt);
+  } else if (sv.target !== null) {
+    const v = BASE * 2.5 * dt, d = sv.target - st.s;
+    if (Math.abs(d) <= v) { st.s = sv.target; sv.target = null; } else st.s += Math.sign(d) * v;
+    if (st.s < st.total) st.done = false;
+  }
+  const { p, i, dir } = posAt(st.s);
+  game.tick(now, p);
+  walker.position.copy(p); youTag.position.set(p.x, p.y + 5.2, p.z);
+  const moving = (st.play && !st.done && st.wait <= 0) || sv.target !== null;
+  if (moving && !reduce) CHAR.phase += dt * 7 * Math.min(st.spd, 2); else CHAR.phase = 0;
+  const sw = Math.sin(CHAR.phase) * .6; const [lL, lR, aL, aR] = CHAR.limbs;
+  lL.rotation.x = sw; lR.rotation.x = -sw; aL.rotation.x = -sw * .8; aR.rotation.x = sw * .8;
+  if (CHAR.ball) CHAR.ball.position.y = 2.78 + (reduce ? 0 : Math.sin(now / 260) * .06);
+  if (Math.hypot(dir.x, dir.z) > .01) { heading = Math.atan2(dir.x, dir.z); walker.rotation.y = heading; }
+  const d = DEST[st.dest];
+  const inI = st.path.indexOf('IN'), inside0 = N[st.path[0]][2] > 0; setCutaway(!!d.indoor && inI > -1 && (inside0 ? st.s < st.cum[inI] + 4 : st.s > st.cum[inI] - 4));
+  if (st.s >= st.total && !st.done) { st.done = true; st.play = false; playLabel(); game.arrive(true); }
+  let k = 0; for (let j = 0; j < st.cum.length; j++) if (st.cum[j] <= st.s + .01 && N[st.path[j]][3]) k = j;
+  $('#dStep').textContent = st.done ? `已抵達${d.name}` : (st.wait > 0 ? '準備出發' : N[st.path[k]][3]);
+  $('#dLeft').textContent = `剩 ${Math.round(st.total - st.s)} 公尺`;
+  $('#pg').style.width = (st.s / st.total * 100).toFixed(1) + '%';
+  pin.position.y = st.pts[st.pts.length - 1].y + 9 + (reduce ? 0 : Math.sin(now / 300) * .6);
+
+  // 鏡頭
+  if (st.mode === 'street') {
+    const fd = DEST[st.dest].face;
+    if (st.done && fd && now - st.drag > 1800) {
+      const w = W(fd[0], fd[1]), want = Math.atan2(-(w.x - p.x), -(w.z - p.z));
+      let dy = ((want - sv.yaw + Math.PI) % (2 * Math.PI) + 2 * Math.PI) % (2 * Math.PI) - Math.PI; sv.yaw += dy * .05;
+    }
+    const auto = (st.play || sv.target !== null) && now - st.drag > 1800;
+    if (auto && Math.hypot(dir.x, dir.z) > .01) {
+      const want = heading + Math.PI; let dy = ((want - sv.yaw + Math.PI) % (2 * Math.PI) + 2 * Math.PI) % (2 * Math.PI) - Math.PI;
+      sv.yaw += dy * .06; sv.pitch += ((Math.abs(dir.y) > .05 ? Math.sign(dir.y) * .25 : -.05) - sv.pitch) * .05;
+    }
+    cam.position.set(p.x, p.y + 1.6, p.z);
+    const cp = Math.cos(sv.pitch);
+    cam.lookAt(p.x - Math.sin(sv.yaw) * cp, p.y + 1.6 + Math.sin(sv.pitch), p.z - Math.cos(sv.yaw) * cp);
+    cam.updateMatrixWorld(); game.placePet(now);
+    // 箭頭：前方與後方各 3 公尺
+    const showF = st.s < st.total - .5, showB = st.s > .5;
+    arrF.visible = showF; arrB.visible = showB;
+    if (showF) { const a = posAt(Math.min(st.total, st.s + 3)); arrF.position.set(a.p.x, a.p.y + .12, a.p.z); arrF.rotation.y = Math.atan2(a.dir.x, a.dir.z); arrF.children[0].rotation.z = Math.PI; }
+    if (showB) { const a = posAt(Math.max(0, st.s - 3)); arrB.position.set(a.p.x, a.p.y + .12, a.p.z); arrB.rotation.y = Math.atan2(a.dir.x, a.dir.z) + Math.PI; arrB.children[0].rotation.z = Math.PI; }
+    const keep = labels.map(l => l.visible);
+    labels.forEach(l => { if (l.visible && l !== pinTag && l.position.distanceTo(cam.position) > 75) l.visible = false; });
+    routeMat.transparent = true; routeMat.opacity = .55;
+    renderer.setScissorTest(false); renderer.setViewport(0, 0, stage.clientWidth, stage.clientHeight);
+    renderer.render(scene, cam);
+    routeMat.opacity = 1;
+    // 右下角平面小地圖
+    const mini = document.getElementById('mini'), sr = stage.getBoundingClientRect(), mr = mini.getBoundingClientRect();
+    const mx = mr.left - sr.left, my = sr.bottom - mr.bottom, ms = mr.width;
+    if (ms > 0) {
+      walker.visible = true;
+      miniCam.position.set(p.x, p.y + 150, p.z + .01); miniCam.up.set(-Math.sin(sv.yaw), 0, -Math.cos(sv.yaw)); miniCam.lookAt(p.x, p.y, p.z);
+      renderer.setScissorTest(true); renderer.setScissor(mx, my, ms, ms); renderer.setViewport(mx, my, ms, ms);
+      arrF.visible = arrB.visible = false; labels.forEach(l => { l.visible = false; });
+      renderer.render(scene, miniCam);
+      renderer.setScissorTest(false); renderer.setViewport(0, 0, stage.clientWidth, stage.clientHeight);
+      walker.visible = false;
+    }
+    labels.forEach((l, i) => { l.visible = keep[i]; });
+    if (first) { first = false; msg.remove(); }
+    requestAnimationFrame(tick); return;
+  }
+  arrF.visible = arrB.visible = false;
+  const tgt = p.clone(); tgt.y += 1.6;
+  orb.tgt.lerp(tgt, st.mode === 'follow' ? .15 : .06);
+  if (st.mode === 'follow' && now - st.drag > 2500) {
+    const far = cut.visible || st.done;
+    orb.dist += ((far ? 55 : 26) - orb.dist) * .03; orb.pitch += ((far ? .85 : .55) - orb.pitch) * .03;
+    const want = heading + Math.PI; let dy = ((want - orb.yaw + Math.PI) % (2 * Math.PI) + 2 * Math.PI) % (2 * Math.PI) - Math.PI;
+    orb.yaw += dy * .05;
+  }
+  const cp = Math.cos(orb.pitch);
+  cam.position.set(orb.tgt.x + Math.sin(orb.yaw) * cp * orb.dist, orb.tgt.y + Math.sin(orb.pitch) * orb.dist, orb.tgt.z + Math.cos(orb.yaw) * cp * orb.dist);
+  cam.lookAt(orb.tgt); game.placePet(now);
+  renderer.render(scene, cam);
+  if (first) { first = false; msg.remove(); }
+  requestAnimationFrame(tick);
+}
+
+function buildLabels() {
+  BLD.filter(b => !REBUILT.has(b[0])).forEach(([id, name, x1, y1, x2, y2, fl]) => {
+    if (!name) return; const a = W(x1, y1), b = W(x2, y2);
+    label(name, (a.x + b.x) / 2, fl * FH + 3, (a.z + b.z) / 2, { k: id === 'sicheng' ? 1.05 : .85 });
+  });
+  { const w = W(600, 1157); label('思誠樓', w.x, lv(3) + 4, w.z, { k: 1.05 }); }
+  XL.forEach(([t, x, y, h]) => { const w = W(x, y); label(t, w.x, h, w.z, { k: t === '琉球松' ? .7 : .85 }); });
+  [['樹林街二段', 650, 1356], ['南門路', 915, 1000], ['五妃街', 330, 648]]
+    .forEach(([t, x, y]) => { const w = W(x, y); label(t, w.x, 2, w.z, { k: .75, bg: 'rgba(60,50,40,.78)', fg: '#fff' }); });
+}
+
+// ═════ 新生的一天：章節、闖關、寶物、數位寶寶、NPC ═════
+const game = (() => {
+  const CH = [
+    { n: '①', t: '報到', time: '07:50', node: 'Ga', from: 'G', sub: '校門口', slot: 0, sky: '#cfe3ee', sun: '#fff3df' },
+    { n: '②', t: '校史巡禮', time: '08:20', node: 'RH', sub: '紅樓', slot: 0, sky: '#d3e7f2', sun: '#fff6e6' },
+    { n: '③', t: '第一堂課', time: '10:00', node: 'F302', sub: '思誠樓 3F・數位系教室', slot: 1, sky: '#d8ecf5', sun: '#ffffff', indoor: 'sicheng', face: [582, 1150] },
+    { n: '④', t: '午休', time: '12:10', node: 'C', sub: '紅樓與思誠樓之間的步道', slot: 1, sky: '#dcedf4', sun: '#ffffff', indoor: 'sicheng' },
+    { n: '⑤', t: '跨系探索', time: '13:30', node: 'QM', sub: '啟明苑', slot: 2, sky: '#e2e9e4', sun: '#fff4dc' },
+    { n: '⑥', t: '社團招生', time: '16:00', node: 'SQ', sub: '啟明苑前廣場', slot: 2, sky: '#eadfc6', sun: '#ffe2b0' },
+    { n: '⑦', t: '夕陽', time: '17:40', node: 'RH', sub: '紅樓', slot: 2, sky: '#f2b98a', sun: '#ffb070' }
+  ];
+  const ITEMS = ['新生手冊', '紅樓磚片', '數位系徽章', '便當券', '教具積木', '社團臂章', '夕陽照片', '貓掌印章'];
+  const G = { ch: 0, items: new Set(), pet: 0, club: null, ears: false, cat: 0, arrived: false };
+  const PETNAME = ['（還沒拿到）', '蛋', '發光的蛋', '幼年期', '幼年期・吃飽了', '成長期', '進化型', '進化型'];
+  const hemi = scene.children.find(o => o.isHemisphereLight);
+  const keep = () => [CHAR.limbs, CHAR.ball, CHAR.armBase];
+  const back = s => { [CHAR.limbs, CHAR.ball, CHAR.armBase] = s; };
+  const at = (x, y, e = 0) => { const w = W(x, y); return new THREE.Vector3(w.x, e, w.z); };
+
+  CH.forEach((c, i) => { DEST['ch' + i] = { node: c.node, name: c.t, sub: c.sub, chip: c.n + ' ' + c.t, indoor: c.indoor, face: c.face }; });
+
+  // ── NPC（虛構的通用身分）
+  const NPCS = [
+    { name: '迎新學長姐', kind: 'girl', pos: [[456, 1296], [556, 1192], [541, 1206]], say: ['歡迎來到南大！先來拿新生手冊。', '午休跟我走，帶你去吃飯。', '社團擺攤囉，逛逛看！'] },
+    { name: '紅樓導覽員', kind: 'boy', pos: [[436, 1252], [422, 1250], [458, 1252]], say: ['紅樓是南大最老的建築，來聽故事吧。', '我在整理校史資料。', '夕陽下的紅樓最漂亮。'] },
+    { name: '數位系教授', kind: 'boy', pos: [[540, 1275], [577, 1172, L3], [612, 1172, L3]], say: ['第一堂課在思誠樓 F302，別遲到。', '把四行程式排對，就能拿到徽章。', '我在研究室批作業。'] },
+    { name: '同學 A', kind: 'boy', pos: [[440, 1318], [552, 1196], [540, 1244]], say: ['完了完了，要遲到了！', '我的便當好像掉在步道上了…', '我要加入熱舞社！'] },
+    { name: '同學 B', kind: 'girl', pos: [[428, 1256], [404, 1146], [538, 1196]], say: ['（在紅樓前安靜看書）', '下課我要去圖書館。', '資訊社的作品好酷。'] },
+    { name: '幼教系學姐', kind: 'girl', pos: [[552, 1242], [552, 1238], [553, 1246]], say: ['我在準備幼兒活動的教具。', '午休中～', '可以幫我把教具歸位嗎？'] },
+    { name: '特教系學長', kind: 'boy', pos: [[553, 1282], [550, 1280], [553, 1258]], say: ['等等要上課。', '午休中～', '一起走一趟無障礙路線吧。'] },
+    { name: '輔導中心老師', kind: 'girl', pos: [[556, 1268], [556, 1268], [556, 1270]], say: ['輔導中心在啟明苑，有事都可以來聊。', '辦公中。', '新生座談，給你一點補給！'] },
+    { name: '熱舞社社長', kind: 'girl', pos: [[455, 1162], [540, 1202], [538, 1222]], say: ['（在廣場練舞）', '幫忙搬攤位中。', '熱舞社招生！跟著節拍來！'] },
+    { name: '資訊社社長', kind: 'boy', pos: [[470, 1300], [540, 1208], [538, 1232]], say: ['上課去。', '幫忙搬攤位中。', '資訊社招生！來解一題二進位！'] }
+  ];
+  const clickable = [];
+  NPCS.forEach(n => {
+    const s = keep(); const g = person(n.kind); back(s);
+    g.scale.setScalar(1.45); g.userData.npc = n; scene.add(g); clickable.push(g);
+    n.g = g; n.tag = label(n.name, 0, 0, 0, { k: .55, bg: 'rgba(36,27,22,.78)', fg: '#fff' });
+  });
+  // 校園小貓
+  const cat = new THREE.Group(); cat.userData.cat = true;
+  { const o = mat('#e8a23a'), add = (geo, x, y, z, m = o) => { const k = new THREE.Mesh(geo, m); k.position.set(x, y, z); k.castShadow = true; cat.add(k); return k; };
+    add(new THREE.SphereGeometry(.35, 12, 10), 0, .35, 0).scale.set(1, .8, 1.5);
+    add(new THREE.SphereGeometry(.25, 12, 10), 0, .62, .45);
+    [-.12, .12].forEach(x => add(new THREE.ConeGeometry(.08, .18, 6), x, .86, .45));
+    const tl = add(new THREE.CylinderGeometry(.05, .04, .55, 6), 0, .62, -.55); tl.rotation.x = -.6;
+    [-.08, .08].forEach(x => add(new THREE.SphereGeometry(.035, 6, 6), x, .67, .69, mat('#222'))); }
+  cat.scale.setScalar(1.6); scene.add(cat); clickable.push(cat);
+  const bento = new THREE.Group();
+  { const b = new THREE.Mesh(new THREE.BoxGeometry(2.2, .5, .7), mat('#8b5a3c')); b.position.y = .7; bento.add(b);
+    [-.9, .9].forEach(x => { const l = new THREE.Mesh(new THREE.BoxGeometry(.15, .7, .6), mat('#5d4030')); l.position.set(x, .35, 0); bento.add(l); });
+    const bag = new THREE.Mesh(new THREE.BoxGeometry(.55, .4, .4), mat('#3f8fd0')); bag.position.set(.3, .2, .05); bento.add(bag);
+    const knot = new THREE.Mesh(new THREE.SphereGeometry(.12, 8, 6), mat('#3f8fd0')); knot.position.set(.3, .45, .05); bento.add(knot);
+    bento.children.forEach(o => o.castShadow = true); bento.position.copy(at(541, 1184)); bento.scale.setScalar(1.3); scene.add(bento); }
+  const CATPOS = [[432, 1256], [546, 1205], [440, 1246]];
+
+  // 數位寶寶（隨身寵物）
+  const pet = new THREE.Group(); scene.add(pet);
+  function buildPet() {
+    pet.clear(); pet.visible = G.pet > 0;
+    if (G.pet === 0) return;
+    if (G.pet <= 2) {
+      const glow = G.pet === 2;
+      const e = new THREE.Mesh(new THREE.SphereGeometry(.42, 18, 14), new THREE.MeshLambertMaterial({ color: '#fbf6ea', emissive: glow ? '#ffd23a' : '#000', emissiveIntensity: glow ? .55 : 0 }));
+      e.scale.y = 1.3; e.position.y = .55; pet.add(e);
+      [[.2, .7, .3], [-.25, .45, .28], [.05, .3, .38]].forEach(([x, y, z]) => { const d = new THREE.Mesh(new THREE.SphereGeometry(.08, 8, 6), mat('#e0563b')); d.position.set(x, y, z); pet.add(d); });
+      return;
+    }
+    const s = keep(); const b = mascot(); back(s);
+    const sc = G.pet <= 4 ? .42 : G.pet === 5 ? .55 : .65; b.scale.setScalar(sc); pet.add(b);
+    if (G.club === 'dance') { const t = new THREE.Mesh(new THREE.TorusGeometry(.6, .07, 8, 28), mat('#ff5fa2')); t.rotation.x = Math.PI / 2; t.position.y = 1.75 * sc / .95; t.scale.setScalar(sc / .95); pet.add(t); }
+    if (G.club === 'code') { [-.19, .19].forEach(x => { const r = new THREE.Mesh(new THREE.TorusGeometry(.11, .025, 6, 16), mat('#1a1a1a')); r.position.set(x * sc, 1.53 * sc, .7 * sc); r.scale.setScalar(sc / .65); pet.add(r); }); }
+    if (G.ears) [-.3, .3].forEach(x => { const e = new THREE.Mesh(new THREE.ConeGeometry(.16, .32, 6), mat('#e8a23a')); e.position.set(x * sc, 2.05 * sc, 0); pet.add(e); });
+  }
+
+  // ── UI
+  const box = document.getElementById('gmodal'), mb = box.querySelector('.mbox');
+  const title = document.getElementById('ctitle');
+  const say = (t) => { const el = $('#toast'); el.textContent = t; clearTimeout(say.t); say.t = setTimeout(() => { el.textContent = ''; }, 4000); };
+  function open(html) { mb.innerHTML = html; box.classList.add('on'); const f = mb.querySelector('button'); if (f) f.focus({ preventScroll: true }); }
+  function close() { box.classList.remove('on'); }
+  function invUI() {
+    $('#inv').innerHTML = ITEMS.map((n, i) => `<span class="${G.items.has(n) ? 'got' : ''}">${G.items.has(n) ? n : (i === 7 ? '？隱藏寶物' : '？' + CH[i].n)}</span>`).join('') +
+      `<b class="petst">數位寶寶：${PETNAME[G.pet]}${G.club ? (G.club === 'dance' ? '（熱舞型）' : '（資訊型）') : ''}${G.ears ? '＋貓耳' : ''}</b>`;
+    document.querySelectorAll('#chips span').forEach((c, i) => { c.className = i < G.ch ? 'done' : ''; c.setAttribute('aria-current', i === G.ch); });
+  }
+  function give(item, petTo) { G.items.add(item); if (petTo !== undefined) G.pet = petTo; buildPet(); invUI(); say('獲得寶物：' + item); }
+
+  function sky(c) {
+    scene.background.set(c.sky); scene.fog.color.set(c.sky); sun.color.set(c.sun);
+    if (hemi) hemi.intensity = c.t === '夕陽' ? .6 : .78;
+  }
+  function placeNPCs(slot) {
+    NPCS.forEach(n => { const [x, y, e = 0] = n.pos[slot]; const v = at(x, y, e); n.g.position.copy(v); n.tag.position.set(v.x, v.y + 3.6, v.z); });
+    const [cx, cy] = CATPOS[slot]; cat.position.copy(at(cx, cy)); cat.visible = !G.items.has('貓掌印章'); bento.visible = G.ch === 3 && !G.items.has('便當券');
+  }
+  function go(i) {
+    G.ch = i; G.arrived = false; const c = CH[i];
+    sky(c); placeNPCs(c.slot);
+    setDest('ch' + i, c.from || CH[i - 1].node);
+    $('#ck').innerHTML = `<span class="tag">新生的一天</span> ${c.n} ${c.t}・${c.time}`;
+    title.innerHTML = `<div><span class="tag big">新生的一天</span><b>${c.n} ${c.t}</b><i>${c.time}・${c.sub}</i></div>`;
+    title.classList.add('on'); clearTimeout(go.t); go.t = setTimeout(() => title.classList.remove('on'), reduce ? 1200 : 2400);
+    invUI();
+  }
+  function next() { close(); if (G.ch < CH.length - 1) go(G.ch + 1); }
+  function reset() { G.items.clear(); G.pet = 0; G.club = null; G.ears = false; G.cat = 0; buildPet(); close(); go(0); }
+
+  // ── 各章關卡
+  const QUIZ = [
+    ['南大的前身「臺南師範學校」是哪一年創立的？', ['1899 年', '1946 年', '1987 年'], 0],
+    ['學校在哪一年改名為「國立臺南大學」？', ['1994 年', '2004 年', '2014 年'], 1],
+    ['南大的校訓是？', ['博學篤行', '仁智誠正、勤奮篤實', '自強不息'], 1]
+  ];
+  const CODE = ['total = 0', 'for i in range(1, 4):', '    total = total + i', 'print(total)   # 6'];
+  let qi = 0, order = [], pick = null, sorted = 0, beat = null;
+  function quiz() {
+    const [q, opts] = QUIZ[qi];
+    open(`<p class="who">紅樓導覽員</p><h3>校史問答 ${qi + 1}／3</h3><p>${q}</p>${opts.map((o, k) => `<button class="opt" data-a="quiz" data-k="${k}">${o}</button>`).join('')}<p class="hint" id="hint"></p>`);
+  }
+  function codeUI() {
+    const shuffled = [2, 0, 3, 1];
+    open(`<p class="who">數位系教授</p><h3>程式小謎題</h3><p>依正確順序點這 4 行，讓程式印出 6。</p>
+      <ol class="codeout">${order.map(k => `<li><code>${CODE[k]}</code></li>`).join('')}</ol>
+      ${shuffled.filter(k => !order.includes(k)).map(k => `<button class="opt code" data-a="code" data-k="${k}"><code>${CODE[k]}</code></button>`).join('')}<p class="hint" id="hint"></p>`);
+  }
+  const TOYS = [['紅色積木', 'red'], ['藍色繪本', 'blue'], ['黃色小球', 'yellow']];
+  const BINS = [['藍色籃子', 'blue'], ['黃色籃子', 'yellow'], ['紅色籃子', 'red']];
+  function toysUI() {
+    open(`<p class="who">幼教系學姐</p><h3>教具歸位</h3><p>先點一件教具，再點顏色相同的籃子（${[0, 1, 2].filter(b => sorted & (1 << b)).length}／3）。</p>
+      <div class="two"><div>${TOYS.map(([n, c], k) => sorted & (1 << k) ? '' : `<button class="opt ${pick === k ? 'sel' : ''}" data-a="toy" data-k="${k}"><i class="dot ${c}"></i>${n}</button>`).join('')}</div>
+      <div>${BINS.map(([n, c], k) => `<button class="opt" data-a="bin" data-k="${k}"><i class="dot ${c}"></i>${n}</button>`).join('')}</div></div><p class="hint" id="hint"></p>`);
+  }
+  function rampUI() {
+    open(`<p class="who">特教系學長</p><h3>無障礙路線</h3><p>坐輪椅的同學要進啟明苑，我們陪他走哪條路？</p>
+      <button class="opt" data-a="ramp" data-k="0">正門的階梯，比較近</button><button class="opt" data-a="ramp" data-k="1">旁邊的無障礙坡道</button><button class="opt" data-a="ramp" data-k="2">請他在外面等</button><p class="hint" id="hint"></p>`);
+  }
+  function clubUI() {
+    open(`<p class="who">社團招生</p><h3>選一個社團加入</h3><p>選的社團不同，數位寶寶會進化成不同樣子。</p>
+      <button class="opt" data-a="club" data-k="dance">熱舞社：跟著節拍按 3 次</button><button class="opt" data-a="club" data-k="code">資訊社：解一題二進位</button>`);
+  }
+  function danceUI() {
+    open(`<p class="who">熱舞社社長</p><h3>跟著節拍！</h3><p>指針走到綠色區時按「踏！」，成功 3 次（<span id="hits">0</span>／3）。</p>
+      <div class="meter"><i class="zone"></i><i class="needle" id="needle"></i></div><button class="opt main" data-a="tap">踏！</button><p class="hint" id="hint"></p>`);
+    beat = { t0: performance.now(), hits: 0 };
+    const tickN = () => { if (!beat || !box.classList.contains('on')) return; const ph = ((performance.now() - beat.t0) / 1400) % 1; const x = ph < .5 ? ph * 2 : 2 - ph * 2; const n = document.getElementById('needle'); if (n) n.style.left = (x * 100) + '%'; beat.x = x; requestAnimationFrame(tickN); };
+    requestAnimationFrame(tickN);
+  }
+  function binUI() {
+    open(`<p class="who">資訊社社長</p><h3>二進位小挑戰</h3><p>二進位的 <code>1011</code> 等於十進位的多少？</p>
+      ${['9', '11', '13'].map(v => `<button class="opt" data-a="bin2" data-k="${v}">${v}</button>`).join('')}<p class="hint" id="hint"></p>`);
+  }
+  function summary() {
+    const all = ITEMS.slice(0, 7).every(n => G.items.has(n));
+    open(`<p class="who">⑦ 夕陽・紅樓</p><h3>今天的收穫</h3>
+      <div class="grid">${ITEMS.map(n => `<span class="${G.items.has(n) ? 'got' : ''}">${G.items.has(n) ? n : '？'}</span>`).join('')}</div>
+      <p>${all ? '7 件寶物都湊齊了，解鎖「南大新生圖鑑」！' : '還有寶物沒拿到，明天再來一次。'}${G.items.has('貓掌印章') ? ' 還找到了隱藏的貓掌印章。' : ''}</p>
+      <p>數位寶寶打了個哈欠：「晚安，明天見。」</p><button class="opt main" data-a="reset">回到早上，再過一天</button>`);
+  }
+  const hint = t => { const h = document.getElementById('hint'); if (h) h.textContent = t; };
+
+  mb.addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return; const a = b.dataset.a, k = b.dataset.k;
+    if (a === 'next') next();
+    if (a === 'c1') { give('新生手冊', 1); open(`<p class="who">迎新學長姐</p><h3>收下了！</h3><p>蛋摸起來暖暖的。下一站：紅樓，導覽員在等你。</p><button class="opt main" data-a="next">前往 ② 校史巡禮</button>`); }
+    if (a === 'quiz') {
+      if (+k === QUIZ[qi][2]) { qi++; if (qi < 3) quiz(); else { give('紅樓磚片', 2); open(`<p class="who">紅樓導覽員</p><h3>全對！</h3><p>送你一片紅樓磚片。蛋開始發光了……</p><button class="opt main" data-a="next">前往 ③ 第一堂課</button>`); } }
+      else hint('再想想看，答案就在南大的歷史裡。');
+    }
+    if (a === 'code') {
+      if (+k === order.length) { order.push(+k); if (order.length === 4) { give('數位系徽章', 3); open(`<p class="who">數位系教授</p><h3>程式印出了 6！</h3><p>你拿到數位系徽章。咦，蛋裂開了——數位寶寶孵化了！</p><button class="opt main" data-a="next">下課，前往 ④ 午休</button>`); } else codeUI(); }
+      else { order = []; codeUI(); hint('順序不對，從頭再排一次：先宣告變數，再寫迴圈。'); }
+    }
+    if (a === 'c4') { bento.visible = false; give('便當券', 4); open(`<p class="who">同學 A</p><h3>找到便當了！</h3><p>「謝啦！這張便當券給你。」數位寶寶也吃飽了，心情很好。</p><button class="opt main" data-a="next">前往 ⑤ 跨系探索</button>`); }
+    if (a === 'toy') { pick = +k; toysUI(); }
+    if (a === 'bin') {
+      if (pick === null) { hint('先選一件教具。'); return; }
+      if (TOYS[pick][1] === BINS[+k][1]) { sorted |= 1 << pick; pick = null; if (sorted === 7) rampUI(); else toysUI(); }
+      else { hint('顏色對不上，換一個籃子。'); }
+    }
+    if (a === 'ramp') {
+      if (k === '1') { give('教具積木', 5); open(`<p class="who">輔導中心老師</p><h3>辛苦了！</h3><p>「新生座談的補給拿去吧，有事都可以來啟明苑聊。」數位寶寶長大了，進入成長期。</p><button class="opt main" data-a="next">前往 ⑥ 社團招生</button>`); }
+      else hint('想想看，哪條路輪椅可以自己走上去？');
+    }
+    if (a === 'club') { G.club = k; k === 'dance' ? danceUI() : binUI(); }
+    if (a === 'tap') {
+      if (!beat) return;
+      if (beat.x > .4 && beat.x < .6) { beat.hits++; document.getElementById('hits').textContent = beat.hits; hint('踩到了！'); if (beat.hits >= 3) { beat = null; clubDone(); } }
+      else hint('差一點，等指針到綠色區。');
+    }
+    if (a === 'bin2') { if (k === '11') clubDone(); else hint('8 + 0 + 2 + 1 = ？'); }
+    if (a === 'reset') reset();
+  });
+  function clubDone() { give('社團臂章', 6); open(`<p class="who">${G.club === 'dance' ? '熱舞社社長' : '資訊社社長'}</p><h3>歡迎入社！</h3><p>數位寶寶進化成${G.club === 'dance' ? '戴著粉紅頭帶的熱舞型' : '戴著眼鏡的資訊型'}了。</p><button class="opt main" data-a="next">前往 ⑦ 夕陽</button>`); }
+  addEventListener('keydown', e => { if (e.key === 'Escape' && box.classList.contains('on') && !mb.querySelector('[data-a="next"],[data-a="reset"],[data-a="c1"],[data-a="c4"]')) close(); });
+
+  function arrive(force) {
+    if (G.arrived && !force) return; G.arrived = true;
+    if (box.classList.contains('on')) return;
+    const i = G.ch;
+    if (i === 0) open(`<p class="who">迎新學長姐</p><h3>① 報到</h3><p>「歡迎來到南大！這是新生手冊，還有……這顆蛋要好好照顧喔。」</p><button class="opt main" data-a="c1">收下手冊和蛋</button>`);
+    if (i === 1) { qi = 0; quiz(); }
+    if (i === 2) { order = []; codeUI(); }
+    if (i === 3) open(`<p class="who">同學 A</p><h3>④ 午休</h3><p>步道邊的長椅下，有一個熟悉的便當袋……是同學 A 掉的！</p><button class="opt main" data-a="c4">撿起便當還給他</button>`);
+    if (i === 4) { sorted = 0; pick = null; toysUI(); }
+    if (i === 5) clubUI();
+    if (i === 6) { give('夕陽照片', 7); summary(); }
+  }
+
+  // 點 NPC／小貓
+  function hit(ray) {
+    const h = ray.intersectObjects(clickable.filter(o => o.visible), true)[0]; if (!h) return false;
+    let o = h.object; while (o.parent && !o.userData.npc && !o.userData.cat) o = o.parent;
+    if (o.userData.cat) {
+      G.cat++; cat.userData.hop = performance.now();
+      if (G.cat >= 3 && !G.items.has('貓掌印章')) { G.ears = true; give('貓掌印章'); say('小貓蹭了蹭你：獲得隱藏寶物「貓掌印章」，寶寶戴上了貓耳！'); setTimeout(() => { cat.visible = false; }, 900); }
+      else say(`喵～（摸了 ${G.cat}／3 次）`);
+      return true;
+    }
+    if (o.userData.npc) { const n = o.userData.npc; say(`${n.name}：「${n.say[CH[G.ch].slot]}」`); return true; }
+    return false;
+  }
+
+  function tick(now, p) {
+    NPCS.forEach((n, i) => { n.g.position.y = n.g.position.y; n.g.rotation.y = Math.sin(now / 1800 + i) * .5; });
+    const hop = cat.userData.hop ? Math.max(0, 1 - (now - cat.userData.hop) / 500) : 0;
+    const base = CATPOS[CH[G.ch].slot]; cat.position.y = Math.sin(hop * Math.PI) * 1.2; cat.rotation.y = now / 3000;
+  }
+  function placePet(now) {
+    if (!pet.visible) return;
+    const bob = reduce ? 0 : Math.sin(now / 320) * .06;
+    if (st.mode === 'street') {
+      const f = new THREE.Vector3(); cam.getWorldDirection(f); f.y = 0; f.normalize();
+      const r = new THREE.Vector3(-f.z, 0, f.x);
+      pet.scale.setScalar(.55); pet.position.copy(cam.position).addScaledVector(f, 2.8).addScaledVector(r, 1.25); pet.position.y -= 1.45 - bob;
+      pet.lookAt(cam.position.x, pet.position.y, cam.position.z);
+    } else {
+      const h = walker.rotation.y, off = new THREE.Vector3(1.5, 0, -.4).applyAxisAngle(new THREE.Vector3(0, 1, 0), h);
+      pet.scale.setScalar(1); pet.position.copy(walker.position).add(off); pet.position.y += bob; pet.rotation.y = h;
+    }
+  }
+  return { go, arrive, hit, tick, placePet, start: () => { invUI(); go(0); }, chips: CH.map(c => `<span>${c.n} ${c.t}</span>`).join('') };
+})();
+
+$('#chips').innerHTML = game.chips;
+const start = () => {
+  buildLabels(); game.start();
+  orb.tgt.copy(st.pts[0]); orb.yaw = 0.12;
+  requestAnimationFrame(tick);
+};
+(document.fonts && document.fonts.load ? Promise.race([document.fonts.load('700 34px "Noto Sans TC"'), new Promise(r => setTimeout(r, 1500))]) : Promise.resolve())
+  .catch(() => {}).then(start);
+}
+</script>
+</body>
+</html>

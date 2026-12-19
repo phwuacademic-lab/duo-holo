@@ -1,0 +1,549 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>南大探險地圖</title>
+<meta name="claude:search" content="臺南大學府城校區的迷霧探索遊戲。整張校園地圖一開始被迷霧蓋住，玩家操控數位系吉祥物到處走，走過的地方會亮起來，靠近問號可以解開地標，迷霧裡還藏著寶箱。玩法類似走路點亮地圖的 App，有等級、探索百分比，數位寶寶會隨等級進化。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 輕快的手機遊戲，像口袋裡的探險 App
+   IDEA: 被迷霧蓋住的校園地圖，走過的地方才點亮（fog of war）
+   PICTURE: 全螢幕的府城校區俯視地圖，藍綠迷霧、建築積木、問號與寶箱
+   COLOUR and TYPE: 迷霧藍綠 #3a9a94、點亮後的米色地面與紅磚、金色等級；Noto Sans TC 900
+   LAYOUT: 地圖滿版，上方深色 HUD 膠囊，左下縮放，右下地圖與定位 */
+:root{color-scheme:dark;--hud:#1d272c;--gold:#f6c744;--lime:#9be15d;--brick:#b54a36}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;overflow:hidden;background:#2c7f7a}
+body{font:16px/1.5 "Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;color:#fff;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+button{font-family:inherit}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+#app{position:fixed;inset:0}
+#cv{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:crosshair}
+.hud{position:absolute;left:50%;top:calc(env(safe-area-inset-top) + 10px);transform:translateX(-50%);width:min(560px,calc(100% - 20px));z-index:3;pointer-events:none}
+.pill{position:relative;display:flex;align-items:center;gap:10px;background:var(--hud);border-radius:26px;padding:6px 14px 10px 6px;box-shadow:0 6px 18px rgba(0,0,0,.35);overflow:hidden}
+.ava{flex:none;width:44px;height:44px;border-radius:50%;background:#fff3dc;border:3px solid var(--gold);display:grid;place-items:center}
+.who{flex:1}.who b{display:block;font-size:17px;font-weight:900;line-height:1.15}.who span{font-size:13px;color:var(--gold);font-weight:900}
+.pct{font-size:22px;font-weight:900;color:var(--lime);font-variant-numeric:tabular-nums}
+.globe{flex:none;width:30px;height:30px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#8fd6ff,#2a7fc0);box-shadow:inset -4px -4px 0 rgba(0,0,0,.18)}
+.xp{position:absolute;left:58px;right:14px;bottom:5px;height:4px;border-radius:2px;background:#3a474e}.xp i{display:block;height:100%;width:0;border-radius:2px;background:var(--gold);transition:width .4s}
+.row{display:flex;justify-content:space-between;gap:8px;margin-top:8px}
+.row div{display:flex;gap:6px}
+.chip{display:flex;align-items:center;gap:5px;background:rgba(29,39,44,.88);border-radius:999px;padding:3px 10px 3px 4px;font-size:13px;font-weight:700;white-space:nowrap}
+.chip i{width:20px;height:20px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:12px;font-weight:900}
+.ic1{background:#e8503a}.ic2{background:#c98a2b}.ic3{background:#3d8fd6}.ic4{background:#7c5cc4}
+.ctl{position:absolute;z-index:3;display:flex;flex-direction:column;gap:10px;bottom:calc(env(safe-area-inset-bottom) + 18px)}
+.ctl.l{left:12px}.ctl.r{right:12px;align-items:center}
+.zoom{display:flex;flex-direction:column;align-items:center;background:var(--hud);border-radius:22px;box-shadow:0 4px 14px rgba(0,0,0,.35)}
+.zoom button,.rb{width:46px;height:46px;border:0;border-radius:23px;background:var(--hud);color:#fff;font-size:24px;font-weight:700;cursor:pointer;display:grid;place-items:center;box-shadow:0 4px 14px rgba(0,0,0,.35)}
+.zoom button{box-shadow:none}.zoom span{font-size:12px;color:#b9c6cc;font-variant-numeric:tabular-nums}
+.rb.on{background:var(--gold);color:var(--hud)}
+.rb svg{width:24px;height:24px}
+button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+#help{position:absolute;z-index:3;left:12px;top:calc(env(safe-area-inset-top) + 112px);width:40px;height:40px;font-size:18px}
+#toast{position:absolute;z-index:4;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 84px);background:rgba(29,39,44,.94);color:#fff;font-weight:700;font-size:15px;padding:8px 16px;border-radius:999px;opacity:0;transition:opacity .3s;pointer-events:none;max-width:calc(100% - 140px);text-align:center}
+#toast.on{opacity:1}
+#modal{position:absolute;inset:0;z-index:6;display:none;align-items:flex-end;justify-content:center;background:rgba(10,20,22,.45);padding:12px 12px calc(env(safe-area-inset-bottom) + 12px)}
+#modal.on{display:flex}
+.sheet{width:min(460px,100%);max-height:calc(100% - 20px);overflow:auto;background:#fffaf0;color:#241b16;border-radius:22px;padding:18px 18px 16px;box-shadow:0 12px 40px rgba(0,0,0,.4);animation:up .3s ease-out}
+@keyframes up{from{transform:translateY(30px);opacity:0}}
+.sheet .tag{display:inline-block;font-size:13px;font-weight:900;padding:2px 10px;border-radius:999px;background:#2f8f8a;color:#fff}
+.sheet .tag.g{background:var(--gold);color:#3a2a00}
+.sheet h2{margin:8px 0 4px;font-size:28px;line-height:1.1;font-weight:900}
+.sheet p{margin:6px 0;font-size:16px}
+.sheet ul{margin:8px 0;padding-left:20px}.sheet li{margin:4px 0}
+.sheet .gain{font-weight:900;color:#a8432c}
+.sheet .btn{display:block;width:100%;min-height:48px;margin-top:12px;border:0;border-radius:14px;background:var(--brick);color:#fff;font-family:inherit;font-weight:900;font-size:17px;line-height:1;cursor:pointer}
+.sheet .btn.sub{background:#ece3d2;color:#5a4a3e;font-weight:700;font-size:15px}
+.sheet .grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:8px 0}
+.sheet .grid span{font-size:13px;padding:6px 4px;border-radius:10px;text-align:center;border:1px dashed #d8ccb8;color:#9a8b7c}
+.sheet .grid span.got{border:1px solid #c9a227;background:#fff3c4;color:#5a4300;font-weight:700}
+.note{font-size:13px;color:#7a6a5c}
+@media(max-width:420px){.who b{font-size:15px}.pct{font-size:19px}.chip{font-size:12px;padding-right:8px}.row .chip.opt{display:none}}
+</style>
+<div id="app">
+  <canvas id="cv" aria-label="臺南大學府城校區探險地圖，按住畫面往那個方向走"></canvas>
+
+  <div class="hud">
+    <div class="pill">
+      <div class="ava" aria-hidden="true"><svg width="34" height="34" viewBox="0 0 40 40"><path d="M21 9V4h5l-3 3" fill="none" stroke="#d7362b" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="26.5" cy="3.5" r="2.6" fill="#f4d21f"/><circle cx="20" cy="22" r="14" fill="#d7362b"/><ellipse cx="20" cy="23.5" rx="10.5" ry="9" fill="#f6d29a"/><circle cx="16" cy="22" r="1.7" fill="#111"/><circle cx="24" cy="22" r="1.7" fill="#111"/><ellipse cx="13.5" cy="26" rx="2" ry="1.1" fill="#f39a96"/><ellipse cx="26.5" cy="26" rx="2" ry="1.1" fill="#f39a96"/><path d="M17.5 27q2.5 2 5 0" fill="none" stroke="#111" stroke-width="1.2" stroke-linecap="round"/></svg></div>
+      <div class="who"><b>南大新生</b><span id="lv">Lv 1</span></div>
+      <div class="pct" id="pct">0.0%</div>
+      <div class="globe" aria-hidden="true"></div>
+      <div class="xp"><i id="xpb"></i></div>
+    </div>
+    <div class="row">
+      <div><span class="chip"><i class="ic1">★</i><span id="cPoi">0/0</span></span><span class="chip"><i class="ic2">◆</i><span id="cBox">0/0</span></span></div>
+      <div><span class="chip opt"><i class="ic4">寶</i><span id="cPet">蛋</span></span><span class="chip"><i class="ic3">步</i><span id="cStep">0</span></span></div>
+    </div>
+  </div>
+
+  <button class="rb" id="help" aria-label="玩法與進度">?</button>
+
+  <div class="ctl l">
+    <div class="zoom"><button id="zin" aria-label="放大">+</button><span id="zv">2.0×</span><button id="zout" aria-label="縮小">−</button></div>
+  </div>
+  <div class="ctl r">
+    <button class="rb" id="mapBtn" aria-label="看整個校園" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2z"/><path d="M9 4v14M15 6v14"/></svg></button>
+    <button class="rb" id="meBtn" aria-label="回到自己的位置"><svg viewBox="0 0 24 24"><path d="M12 2l5 10h-10z" fill="#e8503a"/><path d="M12 22l-5-10h10z" fill="#fff"/></svg></button>
+  </div>
+
+  <div id="toast" role="status" aria-live="polite"></div>
+  <div id="modal" role="dialog" aria-modal="true" aria-label="訊息"><div class="sheet" id="sheet"></div></div>
+</div>
+
+<script>
+{
+const $ = s => document.querySelector(s);
+const cv = $('#cv'), ctx = cv.getContext('2d');
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+let DPR = 1, VW = 0, VH = 0;
+function resize() { DPR = Math.min(devicePixelRatio || 1, 2); VW = innerWidth; VH = innerHeight; cv.width = VW * DPR; cv.height = VH * DPR; }
+addEventListener('resize', resize); resize();
+
+// ───── 校園資料（座標沿用 3D 校園的平面圖座標，1 單位約 0.5 公尺）─────
+const BX0 = 240, BY0 = 390, BX1 = 900, BY1 = 1400;
+const ZONES = [[270, 640, 870, 1312], [460, 420, 760, 640]];
+const inCampus = (x, y) => ZONES.some(([a, b, c, d]) => x >= a && x <= c && y >= b && y <= d);
+// id, 名稱, x1, y1, x2, y2, 樓層, 牆, 屋頂
+const B = [
+  ['furen', '輔仁齋', 515, 430, 592, 470, 5, '#eceae4', '#d7d4cc'], ['youyi', '益友齋', 550, 485, 590, 580, 5, '#eceae4', '#d7d4cc'],
+  ['intl', '國際學舍', 470, 495, 496, 590, 4, '#e6dccb', '#d3c6b0'], ['huaiyuan', '懷遠齋', 630, 605, 745, 730, 6, '#e2b7a5', '#cfa392'],
+  ['siyuan', '思源樓', 537, 787, 662, 838, 4, '#e2a9cf', '#d496bf'], ['sac', '學生活動中心', 578, 858, 665, 948, 3, '#d8c08e', '#c9ae78'],
+  ['jingjing', '靜敬齋', 688, 790, 752, 935, 5, '#d9dad6', '#e8b23a'], ['shushen', '', 700, 938, 752, 958, 2, '#d9dad6', '#c8c9c5'],
+  ['zhongshan', '中山館', 550, 970, 656, 1048, 3.6, '#ede7da', '#ddd5c6'], ['chengzheng', '誠正大樓', 372, 1020, 520, 1130, 6, '#b9523c', '#a2432f'],
+  ['wencui', '文萃樓', 550, 1068, 656, 1102, 3, '#a7a9a4', '#e3864f'], ['art', '原美術館', 275, 868, 340, 1003, 3, '#b276b8', '#9c62a3'],
+  ['gezhi', '格致樓', 285, 1030, 338, 1140, 5, '#e3d6c9', '#cbbcaf'], ['sicheng', '思誠樓', 555, 1142, 646, 1172, 3, '#ecebe5', '#b4442e'],
+  ['redw', '', 358, 1150, 420, 1192, 2.4, '#b54a36', '#5d6168'], ['rede', '', 472, 1150, 535, 1192, 2.4, '#b54a36', '#5d6168'],
+  ['concert', '音樂廳', 285, 1188, 345, 1225, 2, '#c9c2e3', '#b6aed6'], ['wenhui', '文薈樓', 640, 1192, 745, 1295, 6, '#ece4d6', '#7d97a6'],
+  ['red', '紅樓', 358, 1192, 535, 1240, 2.4, '#b54a36', '#5d6168'], ['qiming', '啟明苑', 557, 1215, 630, 1295, 3, '#dedcd5', '#a9483a'],
+  ['boyang', '柏楊文物館', 795, 1230, 862, 1285, 2, '#c9a77a', '#b8946a'], ['yayin', '雅音樓', 272, 1265, 352, 1302, 4, '#ece8df', '#b4472f'],
+  ['bell', '百年鐘樓', 497, 1276, 523, 1292, 3, '#f1efe9', '#3d5e50'], ['guard', '警衛室', 385, 1282, 418, 1302, 1, '#e6dac0', '#d6c9ab'],
+  ['stage', '司令台', 500, 814, 512, 854, 1.5, '#f1efe9', '#e4e1d9'], ['gatehouse', '', 544, 626, 558, 636, 1, '#e9e4da', '#7a1f1c']
+].map(([id, n, x1, y1, x2, y2, fl, wall, roof]) => ({ id, n, x1, y1, x2, y2, fl, wall, roof, seen: false }));
+const MOUND = { x: 447, y: 1258, r: 15 };
+const FIELD = { x: 433, y: 834, w: 125, h: 312 };
+// 地標：id, 名稱, x, y, 介紹, 隱藏
+const POI = [
+  ['gate', '校門', 447, 1300, '灰色石材門牆刻著「國立臺南大學」，左邊門牆有紅色 LED 跑馬燈。探險就從這裡開始！'],
+  ['pine', '圓環琉球松', 447, 1280, '圓環草丘上的琉球松樹幹斜斜伸出，旁邊有刻字大石，草叢裡還躲著一隻石青蛙。'],
+  ['bell', '百年鐘樓', 489, 1284, '兩片白色牆柱撐起一口青銅鐘，旁邊繞著白色螺旋梯，前面是半圓形的三階台座。'],
+  ['red', '紅樓', 447, 1245, '紅磚兩層樓、深灰斜屋頂，中央是白色入口塔，前面一排椰子樹。'],
+  ['plaza', '廣場雕塑', 446, 1160, '誠正大樓和紅樓之間的廣場，中間是一座交纏圓弧的青銅抽象雕塑。'],
+  ['library', '圖書館', 401, 1141, '圖書館在誠正大樓西半邊的 1～5 樓，南面有白柱門廊。'],
+  ['chengzheng', '誠正大樓', 525, 1100, '紅磚六層樓，配上白色遮陽板，東側是入口。'],
+  ['sicheng', '思誠樓', 600, 1186, '三層樓、兩端紅磚山牆、正門有雨遮和階梯。數位學習科技學系就在這裡，3 樓有 F302 教室。'],
+  ['qiming', '啟明苑', 551, 1250, '灰白外牆，角落有一座紅磚高塔。特教系和幼教系都在這棟。'],
+  ['wenhui', '文薈樓', 692, 1186, '米白六層，北面有一道約三層樓高的大拱門，中庭還有玻璃金字塔。'],
+  ['wencui', '文萃樓', 603, 1108, '灰色清水混凝土外牆，每層樓板有一條橘色細線，東側有半圓扇形窗。'],
+  ['zhongshan', '中山館', 544, 1012, '西面的壁柱頂端連成一排弧拱，牆上直書「中山體育館」。'],
+  ['gezhi', '格致樓', 346, 1085, '米灰色五層樓，東面一層層的陽台。'],
+  ['yayin', '雅音樓', 360, 1284, '白牆四層，兩端是紅磚塔，東側入口有紅瓦斜頂的牌樓。'],
+  ['concert', '音樂廳', 315, 1180, '雅音樓北邊的音樂廳。'],
+  ['art', '原美術館', 350, 935, '紫色外牆的原美術館，就在操場西南邊。'],
+  ['field', '操場', 470, 900, '紅色跑道圍著綠色草地，兩端有球門，東側是司令台和旗桿。'],
+  ['court', '籃球場', 308, 721, '兩面紅綠配色的籃球場。'],
+  ['volley', '排球場', 718, 1013, '兩面藍色排球場，中間掛著球網。'],
+  ['sac', '學生活動中心', 570, 905, '社團活動的大本營。'],
+  ['siyuan', '思源樓', 600, 779, '粉紫色的思源樓，在學生活動中心北邊。'],
+  ['jingjing', '靜敬齋', 680, 862, '灰白外牆配上黃、橘、灰的彩色立面板，是宿舍之一。'],
+  ['huaiyuan', '懷遠齋', 680, 742, '較新的宿舍，磚紅與米白面磚，入口是玻璃門廳。'],
+  ['dorm', '輔仁齋・益友齋', 538, 478, '白牆配橘黃色陽台欄杆的兩棟宿舍。'],
+  ['back', '後門', 530, 620, '警衛亭頂上是暗紅色的「國立臺南大學」招牌，外面就是五妃街。'],
+  ['boyang', '柏楊文物館', 828, 1222, '校園東南角的柏楊文物館。'],
+  ['cat', '松樹下的小貓', 660, 1182, '一隻橘色小貓在思誠樓旁的松樹下打盹。數位寶寶跟牠成了好朋友，戴上了貓耳！', true]
+].map(([id, n, x, y, d, hid]) => ({ id, n, x, y, d, hid: !!hid, found: false }));
+const LOOT = ['南大明信片', '紅樓磚片', '數位系貼紙', '校史書籤', '熱舞社臂章', '資訊社徽章', '便當券', '鐘樓鑰匙圈', '格致樓書籤'];
+
+function inField(x, y) { const r = FIELD.w / 2, L = (FIELD.h - FIELD.w) / 2, dx = x - FIELD.x, dy = Math.max(0, Math.abs(y - FIELD.y) - L); return dx * dx + dy * dy < r * r; }
+function solid(x, y, pad = 3) {
+  if (!inCampus(x, y)) return true;
+  if (Math.hypot(x - MOUND.x, y - MOUND.y) < MOUND.r + pad) return true;
+  for (const b of B) if (x > b.x1 - pad && x < b.x2 + pad && y > b.y1 - pad && y < b.y2 + pad) return true;
+  return false;
+}
+
+// 亂數（固定種子，讓寶箱和樹每次都在同一位置）
+let seed = 20261210; const rnd = () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+const CHEST = [];
+for (let k = 0; k < 4000 && CHEST.length < 30; k++) {
+  const x = 280 + rnd() * 580, y = 430 + rnd() * 870;
+  if (solid(x, y, 8) || CHEST.some(c => Math.hypot(c.x - x, c.y - y) < 48) || POI.some(p => Math.hypot(p.x - x, p.y - y) < 24)) continue;
+  CHEST.push({ x, y, open: false, loot: LOOT[CHEST.length % LOOT.length] });
+}
+const TREES = [];
+for (let k = 0; k < 3000 && TREES.length < 140; k++) {
+  const x = 274 + rnd() * 592, y = 424 + rnd() * 884;
+  if (solid(x, y, 7) || inField(x, y) || (x > 274 && x < 342 && y > 674 && y < 768) || (x > 686 && x < 750 && y > 974 && y < 1052)) continue;
+  if (POI.some(p => Math.hypot(p.x - x, p.y - y) < 14) || CHEST.some(c => Math.hypot(c.x - x, c.y - y) < 10)) continue;
+  if (Math.abs(x - 546) < 10 || Math.abs(x - 522) < 9 && y < 962) continue;
+  TREES.push({ x, y, r: 3.5 + rnd() * 3 });
+}
+[370, 390, 410, 486, 506, 526].forEach(x => TREES.push({ x, y: 1249, r: 5, palm: true }));
+
+// ───── 迷霧與探索格 ─────
+const CS = 8, COLS = Math.ceil((BX1 - BX0) / CS), ROWS = Math.ceil((BY1 - BY0) / CS);
+const walk = new Uint8Array(COLS * ROWS), seen = new Uint8Array(COLS * ROWS);
+let totalWalk = 0, seenWalk = 0;
+for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) {
+  const x = BX0 + c * CS + CS / 2, y = BY0 + r * CS + CS / 2;
+  if (!solid(x, y, 0)) { walk[r * COLS + c] = 1; totalWalk++; }
+}
+const cellOf = (x, y) => { const c = Math.floor((x - BX0) / CS), r = Math.floor((y - BY0) / CS); return c < 0 || r < 0 || c >= COLS || r >= ROWS ? -1 : r * COLS + c; };
+const isSeen = (x, y) => { const i = cellOf(x, y); return i >= 0 && seen[i]; };
+const fog = document.createElement('canvas'); fog.width = BX1 - BX0; fog.height = BY1 - BY0;
+const fx = fog.getContext('2d');
+function paintFog() {
+  fx.globalCompositeOperation = 'source-over';
+  fx.fillStyle = '#3a9a94'; fx.fillRect(0, 0, fog.width, fog.height);
+  fx.strokeStyle = 'rgba(255,255,255,.07)'; fx.lineWidth = 1;
+  for (let x = 0; x < fog.width; x += 24) { fx.beginPath(); fx.moveTo(x + .5, 0); fx.lineTo(x + .5, fog.height); fx.stroke(); }
+  for (let y = 0; y < fog.height; y += 24) { fx.beginPath(); fx.moveTo(0, y + .5); fx.lineTo(fog.width, y + .5); fx.stroke(); }
+  fx.fillStyle = 'rgba(255,255,255,.13)'; fx.font = '900 13px "Noto Sans TC",sans-serif'; fx.textAlign = 'center';
+  let s2 = 7; for (let y = 20; y < fog.height; y += 46) for (let x = 20; x < fog.width; x += 46) { s2 = (s2 * 9301 + 49297) % 233280; fx.fillText('?', x + (s2 / 233280 - .5) * 24, y + ((s2 * 7 % 233280) / 233280 - .5) * 24); }
+}
+function erase(x, y, r) {
+  fx.globalCompositeOperation = 'destination-out';
+  const g = fx.createRadialGradient(x - BX0, y - BY0, r * .55, x - BX0, y - BY0, r);
+  g.addColorStop(0, 'rgba(0,0,0,1)'); g.addColorStop(1, 'rgba(0,0,0,0)');
+  fx.fillStyle = g; fx.beginPath(); fx.arc(x - BX0, y - BY0, r, 0, 7); fx.fill();
+}
+const REVEAL = 30;
+function explore(x, y) {
+  erase(x, y, REVEAL + 6);
+  let fresh = 0;
+  const c0 = Math.floor((x - REVEAL - BX0) / CS), c1 = Math.floor((x + REVEAL - BX0) / CS), r0 = Math.floor((y - REVEAL - BY0) / CS), r1 = Math.floor((y + REVEAL - BY0) / CS);
+  for (let r = Math.max(0, r0); r <= Math.min(ROWS - 1, r1); r++) for (let c = Math.max(0, c0); c <= Math.min(COLS - 1, c1); c++) {
+    const i = r * COLS + c; if (seen[i]) continue;
+    const cx = BX0 + c * CS + CS / 2, cy = BY0 + r * CS + CS / 2;
+    if (Math.hypot(cx - x, cy - y) > REVEAL) continue;
+    seen[i] = 1; if (walk[i]) { seenWalk++; fresh++; }
+  }
+  return fresh;
+}
+
+// ───── 狀態與存檔 ─────
+const me = { x: 447, y: 1308, face: 1, phase: 0 };
+const pet = { x: 440, y: 1316 };
+const G = { xp: 0, steps: 0, dist: 0, ears: false, trail: [], intro: false };
+const KEY = 'nutn-fog-v1';
+function save() {
+  try {
+    let bin = ''; for (let i = 0; i < seen.length; i += 8) { let v = 0; for (let k = 0; k < 8; k++) v |= (seen[i + k] ? 1 : 0) << k; bin += String.fromCharCode(v); }
+    localStorage.setItem(KEY, JSON.stringify({ s: btoa(bin), x: me.x, y: me.y, xp: G.xp, st: G.steps, d: G.dist, e: G.ears, p: POI.filter(p => p.found).map(p => p.id), c: CHEST.map(c => c.open ? 1 : 0).join(''), t: G.trail.slice(-300), i: G.intro }));
+  } catch (e) {}
+}
+function load() {
+  try {
+    const o = JSON.parse(localStorage.getItem(KEY) || 'null'); if (!o) return;
+    const bin = atob(o.s); for (let i = 0; i < seen.length; i++) seen[i] = (bin.charCodeAt(i >> 3) >> (i & 7)) & 1;
+    seenWalk = 0; for (let i = 0; i < seen.length; i++) if (seen[i]) { if (walk[i]) seenWalk++; const c = i % COLS, r = (i / COLS) | 0; erase(BX0 + c * CS + CS / 2, BY0 + r * CS + CS / 2, 13); }
+    if (!solid(o.x, o.y)) { me.x = o.x; me.y = o.y; pet.x = o.x - 6; pet.y = o.y + 6; }
+    G.xp = o.xp || 0; G.steps = o.st || 0; G.dist = o.d || 0; G.ears = !!o.e; G.trail = o.t || []; G.intro = !!o.i;
+    (o.p || []).forEach(id => { const p = POI.find(q => q.id === id); if (p) p.found = true; });
+    (o.c || '').split('').forEach((v, i) => { if (CHEST[i]) CHEST[i].open = v === '1'; });
+  } catch (e) {}
+}
+paintFog(); load();
+setInterval(save, 3000); addEventListener('visibilitychange', () => { if (document.hidden) save(); }); addEventListener('pagehide', save);
+
+// 等級：Lv n 需要 30·n·(n−1) XP
+const lvOf = xp => { let l = 1; while (xp >= 30 * (l + 1) * l) l++; return l; };
+const PET = [[1, '蛋'], [2, '發光的蛋'], [3, '幼年期'], [5, '成長期'], [7, '進化型'], [9, '究極型']];
+const petStage = l => { let k = 0; PET.forEach(([n], i) => { if (l >= n) k = i; }); return k; };
+let level = lvOf(G.xp);
+
+// ───── HUD ─────
+let toastT = 0;
+function toast(t) { const el = $('#toast'); el.textContent = t; el.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove('on'), 2600); }
+function hud() {
+  const l = level, a = 30 * l * (l - 1), b = 30 * (l + 1) * l;
+  $('#lv').textContent = `Lv ${l}・${Math.floor(G.xp)} XP`;
+  $('#xpb').style.width = ((G.xp - a) / (b - a) * 100).toFixed(1) + '%';
+  $('#pct').textContent = (seenWalk / totalWalk * 100).toFixed(1) + '%';
+  $('#cPoi').textContent = `${POI.filter(p => p.found).length}/${POI.length}`;
+  $('#cBox').textContent = `${CHEST.filter(c => c.open).length}/${CHEST.length}`;
+  $('#cStep').textContent = G.steps.toLocaleString('zh-TW');
+  $('#cPet').textContent = PET[petStage(level)][1] + (G.ears ? '・貓耳' : '');
+}
+function gain(n) {
+  G.xp += n; const l = lvOf(G.xp);
+  if (l > level) {
+    const before = petStage(level); level = l; chime(880);
+    const after = petStage(level);
+    if (after !== before) setTimeout(() => sheet(`<span class="tag g">升級 Lv ${l}</span><h2>數位寶寶${after === 2 ? '孵化了！' : '進化了！'}</h2><p>現在是「${PET[after][1]}」。${['', '蛋殼發出淡淡的金光。', '蛋殼裂開，一個戴紅色帽兜的小傢伙跑了出來。', '它長大了一圈，跟得更緊了。', '它綁上了粉紅頭帶，看起來很有精神。', '天線上的小球變成金色，頭上還多了一頂小皇冠。'][after]}</p><button class="btn" data-a="close">繼續探索</button>`), 400);
+    else toast(`升級！Lv ${l}`);
+  }
+}
+
+// ───── 視窗（地標卡、說明）─────
+const modal = $('#modal'), sh = $('#sheet');
+let paused = false, resetArm = false;
+function sheet(html) { sh.innerHTML = html; modal.classList.add('on'); paused = true; target = null; holding = false; const b = sh.querySelector('button'); if (b) b.focus({ preventScroll: true }); }
+function closeSheet() { modal.classList.remove('on'); paused = false; resetArm = false; cv.focus?.(); }
+modal.addEventListener('click', e => {
+  const b = e.target.closest('button'); if (e.target === modal) { closeSheet(); return; } if (!b) return;
+  if (b.dataset.a === 'close') { if (!G.intro) { G.intro = true; save(); } closeSheet(); }
+  if (b.dataset.a === 'reset') {
+    if (!resetArm) { resetArm = true; b.textContent = '確定要清除？再按一次'; return; }
+    try { localStorage.removeItem(KEY); } catch (e) {} location.reload();
+  }
+});
+addEventListener('keydown', e => { if (e.key === 'Escape' && modal.classList.contains('on')) closeSheet(); });
+function help() {
+  const got = new Set(CHEST.filter(c => c.open).map(c => c.loot));
+  sheet(`<span class="tag">南大探險地圖</span><h2>把整個校園點亮</h2>
+  <p>府城校區被迷霧蓋住了，只有你走過的地方會亮起來。</p>
+  <ul><li>按住畫面，角色就會往手指的方向走；點一下會走到那裡。電腦也可以用方向鍵或 WASD。</li>
+  <li>走近「？」就能解開地標，每個 +40 XP。</li><li>迷霧裡藏著 ${CHEST.length} 個寶箱，每個 +15 XP。</li>
+  <li>升級時，跟在身邊的數位寶寶會長大。據說松樹下還藏著一個隱藏地標……</li></ul>
+  <p><b>收藏</b></p><div class="grid">${LOOT.map(n => `<span class="${got.has(n) ? 'got' : ''}">${got.has(n) ? n : '？'}</span>`).join('')}</div>
+  <p class="note">進度只存在這台裝置的瀏覽器裡。建築位置依校園平面圖繪製，樓高為示意。</p>
+  <button class="btn" data-a="close">${G.intro ? '繼續探索' : '開始探索'}</button><button class="btn sub" data-a="reset">清除進度，從頭開始</button>`);
+}
+$('#help').onclick = help;
+
+// 音效（點擊後才啟用）
+let AC = null;
+function chime(f = 660) {
+  try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); const o = AC.createOscillator(), g = AC.createGain(); o.type = 'triangle'; o.frequency.value = f; o.frequency.exponentialRampToValueAtTime(f * 1.5, AC.currentTime + .15); g.gain.setValueAtTime(.12, AC.currentTime); g.gain.exponentialRampToValueAtTime(.001, AC.currentTime + .35); o.connect(g).connect(AC.destination); o.start(); o.stop(AC.currentTime + .4); } catch (e) {}
+}
+
+// ───── 鏡頭與輸入 ─────
+const cam = { x: me.x, y: me.y - 30, z: 2 };
+let zoomUser = Math.min(3, Math.max(1.2, Math.min(innerWidth, 520) / 200)), overview = false;
+const fitZoom = () => Math.min(VW / 640, VH / 1000) * .96;
+const toWorld = (sx, sy) => ({ x: (sx - VW / 2) / cam.z + cam.x, y: (sy - VH / 2) / cam.z + cam.y });
+const toScreen = (x, y) => ({ x: (x - cam.x) * cam.z + VW / 2, y: (y - cam.y) * cam.z + VH / 2 });
+let target = null, holding = false, hold = null;
+const ptrs = new Map(); let pinch = 0; const keys = {};
+function setZoom(z) { overview = false; $('#mapBtn').classList.remove('on'); $('#mapBtn').setAttribute('aria-pressed', 'false'); zoomUser = Math.min(4.5, Math.max(.5, z)); }
+$('#zin').onclick = () => setZoom(zoomUser * 1.3);
+$('#zout').onclick = () => setZoom(zoomUser / 1.3);
+$('#mapBtn').onclick = () => { overview = !overview; $('#mapBtn').classList.toggle('on', overview); $('#mapBtn').setAttribute('aria-pressed', overview); };
+$('#meBtn').onclick = () => { overview = false; $('#mapBtn').classList.remove('on'); $('#mapBtn').setAttribute('aria-pressed', 'false'); };
+
+function poiAt(sx, sy) {
+  for (const p of POI) { if (p.hid && !p.found && !isSeen(p.x, p.y)) continue; const s = toScreen(p.x, p.y); if (Math.hypot(s.x - sx, s.y - sy - 14) < 22) return p; }
+  return null;
+}
+cv.addEventListener('pointerdown', e => {
+  if (paused) return; if (AC && AC.state === 'suspended') AC.resume();
+  cv.setPointerCapture(e.pointerId); ptrs.set(e.pointerId, [e.clientX, e.clientY]);
+  if (ptrs.size === 2) { holding = false; target = null; pinch = 0; return; }
+  const p = poiAt(e.clientX, e.clientY);
+  if (p) { if (p.found) showPoi(p, false); else toast(`再走近一點，才能解開這個「？」`); return; }
+  holding = true; hold = [e.clientX, e.clientY]; target = toWorld(e.clientX, e.clientY);
+});
+cv.addEventListener('pointermove', e => {
+  if (!ptrs.has(e.pointerId)) return; ptrs.set(e.pointerId, [e.clientX, e.clientY]);
+  if (ptrs.size === 2) { const [a, b] = [...ptrs.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]); if (pinch) setZoom(zoomUser * d / pinch); pinch = d; return; }
+  if (holding) hold = [e.clientX, e.clientY];
+});
+const up = e => { ptrs.delete(e.pointerId); pinch = 0; if (holding) { holding = false; target = toWorld(hold[0], hold[1]); } };
+cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
+cv.addEventListener('wheel', e => { e.preventDefault(); setZoom(zoomUser * (1 - e.deltaY * .0015)); }, { passive: false });
+addEventListener('keydown', e => { if (paused) return; const k = e.key.toLowerCase(); if (['arrowup', 'arrowdown', 'arrowleft', 'arrowright', 'w', 'a', 's', 'd'].includes(k)) { keys[k] = 1; e.preventDefault(); } });
+addEventListener('keyup', e => { keys[e.key.toLowerCase()] = 0; });
+addEventListener('blur', () => { for (const k in keys) keys[k] = 0; holding = false; });
+
+// ───── 發現 ─────
+function showPoi(p, fresh) {
+  sheet(`<span class="tag${fresh ? ' g' : ''}">${fresh ? '新地標' : '地標'}</span><h2>${p.n}</h2><p>${p.d}</p>${fresh ? '<p class="gain">+40 XP</p>' : ''}<button class="btn" data-a="close">繼續探索</button>`);
+}
+function checkFinds() {
+  for (const p of POI) {
+    if (p.found) continue; if (p.hid && !isSeen(p.x, p.y)) continue;
+    if (Math.hypot(p.x - me.x, p.y - me.y) < 17) {
+      p.found = true; chime(660); if (p.id === 'cat') G.ears = true; showPoi(p, true); gain(40); save(); return;
+    }
+  }
+  for (const c of CHEST) {
+    if (c.open || !isSeen(c.x, c.y)) continue;
+    if (Math.hypot(c.x - me.x, c.y - me.y) < 11) { c.open = true; chime(990); toast(`打開寶箱：${c.loot}，+15 XP`); gain(15); save(); }
+  }
+  const pct = seenWalk / totalWalk;
+  if (pct >= .95 && !G.done) { G.done = true; setTimeout(() => sheet(`<span class="tag g">全校點亮</span><h2>府城校區探索完成！</h2><p>你走了 ${G.steps.toLocaleString('zh-TW')} 步，點亮了 ${(pct * 100).toFixed(1)}% 的校園，找到 ${POI.filter(p => p.found).length} 個地標。</p><button class="btn" data-a="close">繼續散步</button>`), 500); }
+}
+
+// ───── 更新 ─────
+const SPEED = 46; let stuck = 0, lastT = performance.now(), trailAcc = 0;
+function update(dt) {
+  let vx = 0, vy = 0;
+  const kx = (keys.arrowright || keys.d ? 1 : 0) - (keys.arrowleft || keys.a ? 1 : 0), ky = (keys.arrowdown || keys.s ? 1 : 0) - (keys.arrowup || keys.w ? 1 : 0);
+  if (holding && hold) target = toWorld(hold[0], hold[1]);
+  if (kx || ky) { target = null; vx = kx; vy = ky; }
+  else if (target) { const dx = target.x - me.x, dy = target.y - me.y, d = Math.hypot(dx, dy); if (d < 2.5) { if (!holding) target = null; } else { vx = dx; vy = dy; } }
+  const n = Math.hypot(vx, vy); let moved = 0;
+  if (n && !paused) {
+    vx /= n; vy /= n; const sp = SPEED * dt, ox = me.x, oy = me.y;
+    if (!solid(me.x + vx * sp, me.y)) me.x += vx * sp;
+    if (!solid(me.x, me.y + vy * sp)) me.y += vy * sp;
+    moved = Math.hypot(me.x - ox, me.y - oy);
+    if (Math.abs(vx) > .2) me.face = vx > 0 ? 1 : -1;
+    if (moved < sp * .2) { stuck += dt; if (stuck > .35 && !holding) target = null; } else stuck = 0;
+  }
+  if (moved > 0) {
+    me.phase += dt * 11; G.dist += moved; const ns = Math.floor(G.dist * .5 / .7); if (ns !== G.steps) G.steps = ns;
+    const fresh = explore(me.x, me.y); if (fresh) gain(fresh * .25);
+    trailAcc += moved; if (trailAcc > 7) { trailAcc = 0; G.trail.push([Math.round(me.x), Math.round(me.y)]); if (G.trail.length > 600) G.trail.shift(); }
+    checkFinds();
+  } else me.phase = 0;
+  // 寶寶跟在後面
+  const bx = me.x - me.face * 9, by = me.y + 5, k = 1 - Math.pow(.02, dt);
+  pet.x += (bx - pet.x) * k; pet.y += (by - pet.y) * k;
+  // 鏡頭
+  const tz = overview ? fitZoom() : zoomUser, tx = overview ? 572 : me.x, ty = overview ? 905 : me.y - 8 / cam.z;
+  const kc = 1 - Math.pow(.004, dt);
+  cam.z += (tz - cam.z) * kc; cam.x += (tx - cam.x) * kc; cam.y += (ty - cam.y) * kc;
+  $('#zv').textContent = cam.z.toFixed(1) + '×';
+}
+
+// ───── 繪圖 ─────
+function capsule(cx, cy, w, h) { const r = w / 2, L = (h - w) / 2; ctx.beginPath(); ctx.arc(cx, cy - L, r, Math.PI, 0); ctx.lineTo(cx + r, cy + L); ctx.arc(cx, cy + L, r, 0, Math.PI); ctx.closePath(); }
+function line(pts, w, c) { ctx.strokeStyle = c; ctx.lineWidth = w; ctx.lineCap = ctx.lineJoin = 'round'; ctx.beginPath(); pts.forEach(([x, y], i) => i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)); ctx.stroke(); }
+const PATHS = [[[447, 1310], [447, 1292], [471, 1264], [546, 1264], [546, 962], [522, 962], [522, 640], [530, 618]], [[447, 1292], [494, 1284]], [[546, 1186], [600, 1186], [690, 1188]], [[546, 1140], [462, 1142], [401, 1142]], [[546, 1100], [522, 1100]], [[522, 742], [672, 742]], [[546, 1250], [552, 1250]], [[546, 1012], [546, 1012]]];
+function world() {
+  ctx.fillStyle = '#c3cbc6'; ctx.fillRect(BX0 - 400, BY0 - 400, BX1 - BX0 + 800, BY1 - BY0 + 800);
+  // 校外道路
+  [[[150, 1356], [980, 1356], 30], [[915, 520], [915, 1420], 38], [[150, 674], [820, 570], 24], [[878, 1030], [878, 1310], 16]].forEach(([a, b, w]) => { line([a, b], w, '#a9a59d'); ctx.setLineDash([6, 8]); line([a, b], 1, 'rgba(255,255,255,.7)'); ctx.setLineDash([]); });
+  ctx.fillStyle = '#efe6cf'; ZONES.forEach(([a, b, c, d]) => ctx.fillRect(a, b, c - a, d - b));
+  ctx.fillStyle = '#cfe3a8'; [[270, 640, 370, 664], [760, 640, 870, 760], [270, 1240, 300, 1262], [800, 1080, 870, 1220], [600, 590, 630, 640], [470, 600, 515, 640]].forEach(([a, b, c, d]) => ctx.fillRect(a, b, c - a, d - b));
+  PATHS.forEach(p => line(p, 10, '#f8f2e2'));
+  // 操場
+  ctx.fillStyle = '#c4513f'; capsule(FIELD.x, FIELD.y, FIELD.w, FIELD.h); ctx.fill();
+  ctx.strokeStyle = 'rgba(255,255,255,.75)'; ctx.lineWidth = .7; [117, 109, 101, 93].forEach(w => { capsule(FIELD.x, FIELD.y, w, FIELD.h - FIELD.w + w); ctx.stroke(); });
+  ctx.fillStyle = '#6fbf5a'; capsule(FIELD.x, FIELD.y, 86, FIELD.h - FIELD.w + 86); ctx.fill();
+  ctx.strokeStyle = 'rgba(255,255,255,.6)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(FIELD.x - 43, FIELD.y); ctx.lineTo(FIELD.x + 43, FIELD.y); ctx.stroke(); ctx.beginPath(); ctx.arc(FIELD.x, FIELD.y, 14, 0, 7); ctx.stroke();
+  // 球場
+  [[278, 678, 338, 718, '#b9473a', '#3f8a5a'], [278, 724, 338, 764, '#b9473a', '#3f8a5a'], [690, 978, 746, 1008, '#7fb2cf', '#2f7fb5'], [690, 1018, 746, 1048, '#7fb2cf', '#2f7fb5']].forEach(([a, b, c, d, o, i]) => {
+    ctx.fillStyle = o; ctx.fillRect(a, b, c - a, d - b); ctx.fillStyle = i; ctx.fillRect(a + 2, b + 2, c - a - 4, d - b - 4);
+    ctx.strokeStyle = '#fff'; ctx.lineWidth = .6; ctx.strokeRect(a + 3, b + 3, c - a - 6, d - b - 6); ctx.beginPath(); ctx.moveTo((a + c) / 2, b + 3); ctx.lineTo((a + c) / 2, d - 3); ctx.stroke();
+  });
+  // 廣場
+  ctx.fillStyle = '#d6d0c4'; ctx.fillRect(422, 1132, 48, 56); ctx.strokeStyle = '#c3bcae'; ctx.lineWidth = .5; for (let x = 426; x < 470; x += 6) { ctx.beginPath(); ctx.moveTo(x, 1132); ctx.lineTo(x, 1188); ctx.stroke(); }
+  ctx.fillStyle = '#4a4036'; ctx.beginPath(); ctx.arc(446, 1160, 3.5, 0, 7); ctx.fill();
+  // 圓環
+  ctx.fillStyle = '#b9b4a8'; ctx.beginPath(); ctx.arc(MOUND.x, MOUND.y, MOUND.r + 1.5, 0, 7); ctx.fill();
+  ctx.fillStyle = '#7fae62'; ctx.beginPath(); ctx.arc(MOUND.x, MOUND.y, MOUND.r, 0, 7); ctx.fill();
+  [[-5, -3, 8], [5, 1, 7], [0, -8, 6], [-2, 6, 5]].forEach(([x, y, r]) => { ctx.fillStyle = '#2f5d34'; ctx.beginPath(); ctx.arc(MOUND.x + x + 1.5, MOUND.y + y + 1.5, r, 0, 7); ctx.fill(); ctx.fillStyle = '#3b6a3a'; ctx.beginPath(); ctx.arc(MOUND.x + x, MOUND.y + y, r, 0, 7); ctx.fill(); });
+  // 樹
+  TREES.forEach(t => { ctx.fillStyle = 'rgba(40,60,30,.25)'; ctx.beginPath(); ctx.arc(t.x + 1.5, t.y + 1.5, t.r, 0, 7); ctx.fill(); ctx.fillStyle = t.palm ? '#4f8a3c' : '#5aa04a'; ctx.beginPath(); ctx.arc(t.x, t.y, t.r, 0, 7); ctx.fill(); ctx.fillStyle = 'rgba(255,255,255,.18)'; ctx.beginPath(); ctx.arc(t.x - t.r * .3, t.y - t.r * .3, t.r * .45, 0, 7); ctx.fill(); });
+  // 建築（前面一排畫在後面）
+  [...B].sort((a, b) => a.y2 - b.y2).forEach(b => {
+    const w = b.x2 - b.x1, d = b.y2 - b.y1, h = b.fl * 3.6;
+    ctx.fillStyle = 'rgba(20,40,40,.2)'; ctx.fillRect(b.x1 + 4, b.y1 + 3, w, d);
+    ctx.fillStyle = shade(b.wall, -.18); ctx.fillRect(b.x1, b.y2 - h, w, h);
+    const fh = h / b.fl; ctx.fillStyle = 'rgba(40,55,65,.55)';
+    if (w > 10) for (let f = 0; f < Math.floor(b.fl); f++) ctx.fillRect(b.x1 + 1.5, b.y2 - h + f * fh + fh * .3, w - 3, fh * .35);
+    ctx.fillStyle = b.wall; ctx.fillRect(b.x1, b.y1 - h, w, d);
+    ctx.fillStyle = b.roof; ctx.globalAlpha = .55; ctx.fillRect(b.x1 + 1.5, b.y1 - h + 1.5, w - 3, d - 3); ctx.globalAlpha = 1;
+    ctx.strokeStyle = 'rgba(60,40,30,.35)'; ctx.lineWidth = .6; ctx.strokeRect(b.x1, b.y1 - h, w, d);
+  });
+  // 足跡
+  ctx.fillStyle = 'rgba(255,255,255,.75)'; G.trail.forEach(([x, y]) => { ctx.beginPath(); ctx.arc(x, y, .9, 0, 7); ctx.fill(); });
+  // 迷霧
+  ctx.globalAlpha = .9; ctx.drawImage(fog, BX0, BY0); ctx.globalAlpha = 1;
+}
+function shade(hex, k) { const n = parseInt(hex.slice(1), 16), f = v => Math.max(0, Math.min(255, Math.round(v * (1 + k)))); return `rgb(${f(n >> 16)},${f(n >> 8 & 255)},${f(n & 255)})`; }
+
+// 角色（數位系吉祥物）與數位寶寶
+function mascot(x, y, s, face, phase, deco = {}) {
+  ctx.save(); ctx.translate(x, y); ctx.scale(s * face, s);
+  ctx.fillStyle = 'rgba(0,0,0,.25)'; ctx.beginPath(); ctx.ellipse(0, 0, 10, 3.5, 0, 0, 7); ctx.fill();
+  const sw = Math.sin(phase) * 3, RED = '#d7362b';
+  ctx.fillStyle = '#a92a21'; ctx.fillRect(-6 + sw * .5, -7, 4.5, 7); ctx.fillRect(1.5 - sw * .5, -7, 4.5, 7);
+  ctx.fillStyle = RED; ctx.beginPath(); ctx.moveTo(-8, -6); ctx.lineTo(8, -6); ctx.lineTo(6, -18); ctx.lineTo(-6, -18); ctx.closePath(); ctx.fill();
+  ctx.lineWidth = 3.4; ctx.lineCap = 'round'; ctx.strokeStyle = RED;
+  ctx.beginPath(); ctx.moveTo(-6, -17); ctx.lineTo(-12, -25 + sw * .4); ctx.stroke(); ctx.beginPath(); ctx.moveTo(6, -17); ctx.lineTo(12, -25 - sw * .4); ctx.stroke();
+  ctx.fillStyle = '#151515'; ctx.beginPath(); ctx.arc(0, -12, 3.4, 0, 7); ctx.fill();
+  ctx.strokeStyle = '#4f8df0'; ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(0, -12, 2, -1.1, 4.25); ctx.stroke(); ctx.beginPath(); ctx.moveTo(0, -14.6); ctx.lineTo(0, -12); ctx.stroke();
+  ctx.fillStyle = RED; ctx.beginPath(); ctx.arc(0, -29, 12, 0, 7); ctx.fill();
+  ctx.fillStyle = '#f6d29a'; ctx.beginPath(); ctx.ellipse(0, -28, 9, 8, 0, 0, 7); ctx.fill();
+  ctx.fillStyle = '#111'; ctx.beginPath(); ctx.arc(-3.6, -29.5, 1.5, 0, 7); ctx.arc(3.6, -29.5, 1.5, 0, 7); ctx.fill();
+  ctx.fillStyle = '#f39a96'; ctx.beginPath(); ctx.ellipse(-5.5, -26, 1.8, 1, 0, 0, 7); ctx.ellipse(5.5, -26, 1.8, 1, 0, 0, 7); ctx.fill();
+  ctx.strokeStyle = '#111'; ctx.lineWidth = .9; ctx.beginPath(); ctx.arc(0, -26.5, 1.8, .3, 2.8); ctx.stroke();
+  ctx.strokeStyle = RED; ctx.lineWidth = 2; ctx.lineJoin = 'round'; ctx.beginPath(); ctx.moveTo(1, -40.5); ctx.lineTo(1, -45); ctx.lineTo(5, -45); ctx.lineTo(1.5, -48); ctx.lineTo(-4, -48.5); ctx.stroke();
+  ctx.fillStyle = deco.gold ? '#ffcf3a' : '#f4d21f'; ctx.beginPath(); ctx.arc(-5.5, -50 + (reduce ? 0 : Math.sin(performance.now() / 260) * .8), 2.4, 0, 7); ctx.fill();
+  if (deco.band) { ctx.strokeStyle = '#ff5fa2'; ctx.lineWidth = 2.4; ctx.beginPath(); ctx.arc(0, -29, 11.6, Math.PI * 1.08, Math.PI * 1.92); ctx.stroke(); }
+  if (deco.crown) { ctx.fillStyle = '#f6c744'; ctx.beginPath(); ctx.moveTo(-6, -39); ctx.lineTo(-6, -45); ctx.lineTo(-3, -42); ctx.lineTo(0, -46); ctx.lineTo(3, -42); ctx.lineTo(6, -45); ctx.lineTo(6, -39); ctx.closePath(); ctx.fill(); }
+  if (deco.ears) { ctx.fillStyle = '#e8a23a'; [[-1, -9], [1, 9]].forEach(([sg, ex]) => { ctx.beginPath(); ctx.moveTo(ex - 3.5 * sg, -36); ctx.lineTo(ex + 2 * sg, -45); ctx.lineTo(ex + 4 * sg, -34); ctx.closePath(); ctx.fill(); }); }
+  ctx.restore();
+}
+function egg(x, y, s, glow) {
+  ctx.save(); ctx.translate(x, y); ctx.scale(s, s);
+  ctx.fillStyle = 'rgba(0,0,0,.22)'; ctx.beginPath(); ctx.ellipse(0, 0, 7, 2.5, 0, 0, 7); ctx.fill();
+  if (glow) { ctx.shadowColor = '#ffd23a'; ctx.shadowBlur = 14; }
+  ctx.fillStyle = '#fbf6ea'; ctx.beginPath(); ctx.ellipse(0, -10, 7.5, 10, 0, 0, 7); ctx.fill(); ctx.shadowBlur = 0;
+  ctx.fillStyle = '#e0563b'; [[-3, -13, 1.6], [3.5, -8, 1.3], [-1, -4.5, 1.1], [2, -16, 1]].forEach(([a, b, r]) => { ctx.beginPath(); ctx.arc(a, b, r, 0, 7); ctx.fill(); });
+  ctx.restore();
+}
+function qMark(sx, sy, t) {
+  const b = reduce ? 0 : Math.sin(t / 400 + sx) * 2;
+  ctx.fillStyle = 'rgba(0,0,0,.25)'; ctx.beginPath(); ctx.ellipse(sx, sy + 2, 7, 2.5, 0, 0, 7); ctx.fill();
+  ctx.fillStyle = '#fff'; ctx.strokeStyle = '#1d272c'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(sx, sy - 14 + b, 11, 0, 7); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = '#1d272c'; ctx.font = '900 15px "Noto Sans TC",sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('?', sx, sy - 13 + b);
+}
+function star(sx, sy, name, showName) {
+  ctx.fillStyle = '#f6c744'; ctx.strokeStyle = '#7a5300'; ctx.lineWidth = 1.5; ctx.beginPath();
+  for (let i = 0; i < 10; i++) { const r = i % 2 ? 4.5 : 10, a = -Math.PI / 2 + i * Math.PI / 5; ctx.lineTo(sx + Math.cos(a) * r, sy - 12 + Math.sin(a) * r); }
+  ctx.closePath(); ctx.fill(); ctx.stroke();
+  if (showName) tag(name, sx, sy + 8, '#1d272c', '#fff', 12);
+}
+function chest(sx, sy) {
+  ctx.fillStyle = 'rgba(0,0,0,.25)'; ctx.beginPath(); ctx.ellipse(sx, sy + 1, 9, 3, 0, 0, 7); ctx.fill();
+  ctx.fillStyle = '#8b5a2b'; ctx.fillRect(sx - 9, sy - 12, 18, 12); ctx.fillStyle = '#a86e36'; ctx.fillRect(sx - 9, sy - 16, 18, 5);
+  ctx.fillStyle = '#f6c744'; ctx.fillRect(sx - 9, sy - 11, 18, 2); ctx.fillRect(sx - 2, sy - 13, 4, 5);
+}
+function tag(text, sx, sy, bg, fg, size) {
+  ctx.font = `900 ${size}px "Noto Sans TC",sans-serif`; const w = ctx.measureText(text).width + 12;
+  ctx.fillStyle = bg; ctx.globalAlpha = .82; ctx.beginPath(); ctx.roundRect ? ctx.roundRect(sx - w / 2, sy - size / 2 - 4, w, size + 8, 7) : ctx.rect(sx - w / 2, sy - size / 2 - 4, w, size + 8); ctx.fill(); ctx.globalAlpha = 1;
+  ctx.fillStyle = fg; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(text, sx, sy + 1);
+}
+
+function draw(t) {
+  ctx.setTransform(DPR * cam.z, 0, 0, DPR * cam.z, DPR * (VW / 2 - cam.x * cam.z), DPR * (VH / 2 - cam.y * cam.z));
+  world();
+  ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  // 已點亮建築的名字
+  B.forEach(b => {
+    if (!b.n) return;
+    if (!b.seen) b.seen = [[b.x1, b.y1], [b.x2, b.y1], [b.x1, b.y2], [b.x2, b.y2], [(b.x1 + b.x2) / 2, (b.y1 + b.y2) / 2]].some(([x, y]) => isSeen(x + Math.sign(x - (b.x1 + b.x2) / 2) * 6, y + Math.sign(y - (b.y1 + b.y2) / 2) * 6));
+    if (!b.seen || cam.z < .9) return;
+    const s = toScreen((b.x1 + b.x2) / 2, b.y1 - b.fl * 3.6); if (s.x < -60 || s.x > VW + 60 || s.y < -20 || s.y > VH + 20) return;
+    tag(b.n, s.x, s.y - 10, '#fffaf0', '#241b16', cam.z > 1.6 ? 13 : 11);
+  });
+  CHEST.forEach(c => { if (c.open || !isSeen(c.x, c.y)) return; const s = toScreen(c.x, c.y); chest(s.x, s.y); });
+  POI.forEach(p => {
+    if (p.hid && !p.found && !isSeen(p.x, p.y)) return;
+    const s = toScreen(p.x, p.y); if (s.x < -30 || s.x > VW + 30 || s.y < -30 || s.y > VH + 40) return;
+    p.found ? star(s.x, s.y, p.n, cam.z > 1.5 && !B.some(b => b.n === p.n)) : qMark(s.x, s.y, t);
+  });
+  if (target && !holding) { const s = toScreen(target.x, target.y); ctx.strokeStyle = 'rgba(255,255,255,.9)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.ellipse(s.x, s.y, 9, 4, 0, 0, 7); ctx.stroke(); }
+  const ps = toScreen(pet.x, pet.y), st = petStage(level), sz = Math.max(.75, Math.min(1.15, cam.z / 2));
+  const deco = { ears: G.ears, band: st >= 4, crown: st >= 5, gold: st >= 5 };
+  if (st <= 1) egg(ps.x, ps.y, .9 * sz, st === 1); else mascot(ps.x, ps.y + (reduce ? 0 : Math.abs(Math.sin(t / 200)) * -2), [0, 0, .42, .52, .58, .64][st] * sz, me.face, me.phase * 1.3, deco);
+  const m = toScreen(me.x, me.y);
+  ctx.strokeStyle = 'rgba(255,255,255,.85)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.ellipse(m.x, m.y, 13 * sz, 5 * sz, 0, 0, 7); ctx.stroke();
+  mascot(m.x, m.y, .9 * sz, me.face, me.phase, {});
+}
+
+function frame(t) {
+  const dt = Math.min(.05, (t - lastT) / 1000); lastT = t;
+  update(dt); draw(t); hudT += dt; if (hudT > .2) { hudT = 0; hud(); }
+  requestAnimationFrame(frame);
+}
+let hudT = 1;
+explore(me.x, me.y); hud();
+if (!G.intro) help();
+requestAnimationFrame(t => { lastT = t; frame(t); });
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>臺南大學紙雕校門</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@700;900&family=Noto+Sans+TC:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: warm, handmade, a little proud — a school's own pop-up book
+   IDEA: a pop-up card of the campus that folds up from a printed lawn
+   PICTURE: the whole canvas — red-brick hall, palm path, gate with the school name
+   COLOUR and TYPE: cream paper ground, brick red, muted paper greens, ink brown; Noto Serif TC
+   LAYOUT: full-bleed scene, small title top-left, two paper buttons at the foot */
+:root{color-scheme:light;--ink:#3a261c;--brick:#a84a34;--paper:#f6eedb}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;background:#e9dec5;color:var(--ink);font:16px/1.5 "Noto Sans TC",system-ui,sans-serif;overflow:hidden}
+#c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+#c:active{cursor:grabbing}
+.hud{position:fixed;left:max(18px,env(safe-area-inset-left));top:max(14px,env(safe-area-inset-top));pointer-events:none;max-width:min(420px,80vw)}
+.k{margin:0;font-weight:700;font-size:14px;letter-spacing:.04em}
+h1{margin:2px 0 4px;font:900 clamp(30px,6vw,46px)/1.05 "Noto Serif TC",serif;color:var(--brick);text-wrap:balance}
+.hint{margin:0;font-size:14px;opacity:.85}
+.bar{position:fixed;left:50%;transform:translateX(-50%);bottom:max(16px,env(safe-area-inset-bottom));display:flex;gap:10px}
+button{font:700 16px "Noto Sans TC",system-ui,sans-serif;color:var(--ink);background:var(--paper);border:1.5px solid var(--ink);border-radius:10px;min-height:44px;padding:0 18px;box-shadow:0 3px 0 #c6ae84;cursor:pointer}
+button:active{transform:translateY(2px);box-shadow:0 1px 0 #c6ae84}
+button:focus-visible{outline:3px solid var(--brick);outline-offset:2px}
+.note{position:fixed;right:max(14px,env(safe-area-inset-right));bottom:max(72px,calc(env(safe-area-inset-bottom) + 64px));margin:0;font-size:13px;opacity:.7;pointer-events:none;text-align:right}
+#load{position:fixed;inset:0;display:grid;place-items:center;font:700 18px "Noto Serif TC",serif;background:#e9dec5}
+#load[hidden]{display:none}
+@media(max-width:600px){.note{left:14px;right:14px;text-align:center}}
+</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+</head><body>
+<canvas id="c" aria-label="臺南大學紙雕校園 3D 場景"></canvas>
+<header class="hud"><p class="k">國立臺南大學</p><h1>紙雕校門</h1><p class="hint">拖曳可以轉角度・點建築、樹或人，它會再彈一次</p></header>
+<p class="note">造型是示意，不是實際比例・全部用 three.js 程式碼畫出來</p>
+<div class="bar"><button id="replay" type="button">重新展開</button><button id="snd" type="button" aria-pressed="false">音效：關</button></div>
+<div id="load">正在剪紙…</div>
+<script type="module">
+import * as THREE from 'three';
+import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
+{
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const C={ground:'#ebe1c8',lawn:'#cdd6a6',lawn2:'#c2cd98',path:'#f6eedb',street:'#ddd2b6',brick:'#b4553d',brickD:'#8f3f2d',cream:'#f3e7ca',roof:'#5f6e5c',roofL:'#78876f',glass:'#3e5b5d',stone:'#dacdae',stoneD:'#a99877',trunk:'#9c7a52',palm:'#6a8a48',palm2:'#89a85b',tree:'#5f7d45',tree2:'#83a05a',ink:'#3a261c',skin:'#e8c39e',pole:'#4d5a4a'};
+const FLAT=-(Math.PI/2-0.012);
+const load=document.getElementById('load');
+const cvs=document.getElementById('c');
+let renderer;
+try{renderer=new THREE.WebGLRenderer({canvas:cvs,antialias:false});}catch(e){load.textContent='這台裝置開不了 WebGL，所以看不到 3D 紙雕。';throw e;}
+renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+const scene=new THREE.Scene();scene.background=new THREE.Color(C.ground);
+const camera=new THREE.PerspectiveCamera(28,1,.5,400);
+const controls=new OrbitControls(camera,cvs);
+controls.target.set(0,.9,0);controls.enablePan=false;controls.enableDamping=true;controls.dampingFactor=.08;
+controls.minPolarAngle=.6;controls.maxPolarAngle=1.02;controls.minAzimuthAngle=-1.05;controls.maxAzimuthAngle=1.05;
+{const az=.2,pt=THREE.MathUtils.degToRad(48),d=26;camera.position.set(Math.sin(az)*Math.cos(pt)*d,.9+Math.sin(pt)*d,Math.cos(az)*Math.cos(pt)*d);}
+
+/* light: side key from front-left, soft frontal fill, warm sky/ground so shadows go amber */
+scene.add(new THREE.HemisphereLight('#fff0d4','#d6b789',1.3));
+const key=new THREE.DirectionalLight('#fff3df',2.0);key.position.set(-10.5,15.3,7.4);key.castShadow=true;
+Object.assign(key.shadow.camera,{left:-14,right:14,top:14,bottom:-14,near:1,far:60});key.shadow.camera.updateProjectionMatrix();
+key.shadow.mapSize.set(2048,2048);key.shadow.bias=-.0004;key.shadow.normalBias=.03;scene.add(key);
+const fill=new THREE.DirectionalLight('#fbe9cf',.5);fill.position.set(0,10,20);scene.add(fill);
+
+/* tilt-shift post pass */
+const rt=new THREE.WebGLRenderTarget(2,2,{samples:4,type:THREE.HalfFloatType});
+const post=new THREE.ShaderMaterial({uniforms:{tD:{value:rt.texture},res:{value:new THREE.Vector2(1,1)},focus:{value:.5},band:{value:.2},maxR:{value:10}},
+vertexShader:'varying vec2 v;void main(){v=uv;gl_Position=vec4(position.xy,0.,1.);}',
+fragmentShader:`uniform sampler2D tD;uniform vec2 res;uniform float focus,band,maxR;varying vec2 v;
+void main(){float d=max(0.,abs(v.y-focus)-band);float r=maxR*smoothstep(0.,.3,d);vec4 c=texture2D(tD,v);
+if(r>.4){vec4 a=c;for(int i=0;i<24;i++){float fi=float(i);float an=fi*2.39996;float rr=sqrt((fi+.5)/24.)*r;a+=texture2D(tD,v+vec2(cos(an),sin(an))*rr/res);}c=a/25.;}
+gl_FragColor=c;
+#include <colorspace_fragment>
+}`,depthTest:false,depthWrite:false});
+const pscene=new THREE.Scene(),pcam=new THREE.OrthographicCamera(-1,1,1,-1,0,1);
+pscene.add(new THREE.Mesh(new THREE.PlaneGeometry(2,2),post));
+
+/* ---------- paper card printing ---------- */
+const hitList=[],pieces=[];
+function grain(g,w,h,s){const n=Math.min(9000,w*h*s*s/70|0),d=1.3/s;for(let i=0;i<n;i++){g.fillStyle=i&1?'rgba(255,250,236,.10)':'rgba(70,45,25,.07)';g.fillRect(Math.random()*w,Math.random()*h,d,d);}}
+function makeTex(w,h,shape,paint){
+  const s=Math.min(110,1024/Math.max(w,h)),P=4,W=Math.ceil(w*s)+P*2,H=Math.ceil(h*s)+P*2;
+  const cv=document.createElement('canvas');cv.width=W;cv.height=H;
+  const g=cv.getContext('2d',{willReadFrequently:true});
+  g.translate(P,P);g.scale(s,s);
+  g.beginPath();shape(g,w,h);g.save();g.clip();paint(g,w,h);grain(g,w,h,s);g.restore();
+  g.beginPath();shape(g,w,h);g.lineJoin='round';g.lineWidth=2.4/s;g.strokeStyle=C.ink;g.stroke();
+  const tex=new THREE.CanvasTexture(cv);tex.colorSpace=THREE.SRGBColorSpace;tex.anisotropy=4;
+  return {tex,cv,g,pw:W/s,ph:H/s,pad:P/s};
+}
+function cardMesh(t){
+  const geo=new THREE.PlaneGeometry(t.pw,t.ph);geo.translate(0,t.ph/2-t.pad,0);
+  const m=new THREE.Mesh(geo,new THREE.MeshLambertMaterial({map:t.tex,alphaTest:.5,side:THREE.DoubleSide}));
+  m.castShadow=m.receiveShadow=true;
+  m.customDepthMaterial=new THREE.MeshDepthMaterial({depthPacking:THREE.RGBADepthPacking,map:t.tex,alphaTest:.5});
+  m.userData.cv=t.cv;m.userData.g=t.g;hitList.push(m);return m;
+}
+let order=0;
+function piece(o){
+  const t=o.t||makeTex(o.w,o.h,o.shape,o.paint),m=cardMesh(t);
+  const hinge=new THREE.Group();hinge.add(m);hinge.rotation.x=FLAT;
+  const base=new THREE.Group();base.position.set(o.x,.004+(order%7)*.0015,o.z);base.rotation.y=o.ry||0;base.add(hinge);scene.add(base);
+  const p={hinge,z:o.z,group:o.group||('g'+order),mode:'open',ts:1e9,fired:0,sway:o.sway||0,ph:Math.random()*6.28,reopen:0};
+  order++;m.userData.p=p;pieces.push(p);return p;
+}
+function cross(o){const t=makeTex(o.w,o.h,o.shape,o.paint),grp='x'+order;piece({...o,t,group:grp,ry:(o.ry||0)});piece({...o,t,group:grp,ry:(o.ry||0)+Math.PI/2});}
+
+/* drawing helpers (units, y down, card bottom = h) */
+const TAU=Math.PI*2;
+function circ(g,x,y,r){g.moveTo(x+r,y);g.arc(x,y,r,0,TAU);}
+function poly(g,pts){g.moveTo(pts[0][0],pts[0][1]);for(let i=1;i<pts.length;i++)g.lineTo(pts[i][0],pts[i][1]);g.closePath();}
+function arch(g,x,y,w,h){g.moveTo(x,y+h);g.lineTo(x,y+w/2);g.arc(x+w/2,y+w/2,w/2,Math.PI,0);g.lineTo(x+w,y+h);g.closePath();}
+function win(g,x,y,w,h){g.fillStyle=C.cream;g.beginPath();arch(g,x-.05,y-.05,w+.1,h+.1);g.fill();g.fillStyle=C.glass;g.beginPath();arch(g,x,y,w,h);g.fill();
+  g.strokeStyle=C.cream;g.lineWidth=.035;g.beginPath();g.moveTo(x+w/2,y+.12);g.lineTo(x+w/2,y+h);g.moveTo(x,y+h*.55);g.lineTo(x+w,y+h*.55);g.stroke();}
+function bricks(g,x,y,w,h){g.strokeStyle='rgba(90,35,20,.28)';g.lineWidth=.016;g.beginPath();for(let yy=y+.13;yy<y+h;yy+=.13){g.moveTo(x,yy);g.lineTo(x+w,yy);}g.stroke();}
+function txt(g,str,x,y,size,color){g.save();g.scale(.01,.01);g.font=`900 ${size*100}px "Noto Serif TC",serif`;g.fillStyle=color;g.textAlign='center';g.textBaseline='middle';g.fillText(str,x*100,y*100);g.restore();}
+const rectShape=(g,w,h)=>g.rect(0,0,w,h);
+
+/* ---------- ground ---------- */
+function groundTex(){
+  const N=2048,U=64,cv=document.createElement('canvas');cv.width=cv.height=N;const g=cv.getContext('2d');
+  const X=x=>(x+16)*U,Z=z=>(z+16)*U;
+  g.fillStyle=C.ground;g.fillRect(0,0,N,N);
+  g.fillStyle=C.street;g.fillRect(0,Z(6.1),N,Z(9.6)-Z(6.1));
+  g.strokeStyle=C.cream;g.lineWidth=10;g.setLineDash([60,50]);g.beginPath();g.moveTo(0,Z(7.85));g.lineTo(N,Z(7.85));g.stroke();g.setLineDash([]);
+  const rr=(x0,z0,x1,z1,r,c)=>{g.beginPath();g.roundRect(X(x0),Z(z0),X(x1)-X(x0),Z(z1)-Z(z0),r*U);g.fillStyle=c;g.fill();g.strokeStyle='rgba(58,38,28,.45)';g.lineWidth=3;g.stroke();};
+  rr(-14,-14,14,-3.5,1.2,C.lawn2);
+  rr(-11,-1.9,-1.35,5.3,.6,C.lawn);rr(1.35,-1.9,11,5.3,.6,C.lawn);
+  rr(-5.4,-3.3,5.4,-1.4,.3,C.path);rr(-1.15,-1.6,1.15,6.1,.15,C.path);
+  for(let i=0;i<60000;i++){g.fillStyle=i&1?'rgba(255,250,236,.12)':'rgba(70,45,25,.06)';g.fillRect(Math.random()*N,Math.random()*N,2,2);}
+  g.strokeStyle='rgba(120,90,60,.10)';g.lineWidth=1.5;g.beginPath();for(let i=0;i<1400;i++){const x=Math.random()*N,y=Math.random()*N,a=Math.random()*TAU,l=6+Math.random()*16;g.moveTo(x,y);g.lineTo(x+Math.cos(a)*l,y+Math.sin(a)*l);}g.stroke();
+  const t=new THREE.CanvasTexture(cv);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;return t;
+}
+
+/* ---------- scene build ---------- */
+function build(){
+  const gm=new THREE.Mesh(new THREE.PlaneGeometry(32,32),new THREE.MeshLambertMaterial({map:groundTex()}));gm.rotation.x=-Math.PI/2;gm.receiveShadow=true;scene.add(gm);
+  const om=new THREE.Mesh(new THREE.PlaneGeometry(400,400),new THREE.MeshLambertMaterial({color:C.ground}));om.rotation.x=-Math.PI/2;om.position.y=-.02;scene.add(om);
+
+  /* red-brick hall: facade + roof lid fold, sides, back */
+  const WH=2.6,y0=4.6-WH;
+  const facade=piece({w:9,h:4.6,x:0,z:-3,group:'hall',
+    shape:(g,w,h)=>poly(g,[[0,h],[0,y0],[3.7,y0],[3.7,.65],[4.5,0],[5.3,.65],[5.3,y0],[w,y0],[w,h]]),
+    paint:(g,w,h)=>{g.fillStyle=C.brick;g.fillRect(0,0,w,h);bricks(g,0,.7,w,h-.7);
+      g.fillStyle=C.roof;g.beginPath();poly(g,[[3.55,.7],[4.5,0],[5.45,.7]]);g.fill();
+      g.fillStyle=C.cream;g.fillRect(3.62,.62,1.76,.13);g.fillRect(0,y0,w,.16);g.fillRect(0,y0+1.28,w,.1);
+      [3.7,5.12].forEach(x=>g.fillRect(x,.75,.18,h-1.03));
+      g.fillStyle=C.stoneD;g.fillRect(0,h-.28,w,.28);
+      g.fillStyle=C.cream;g.beginPath();circ(g,4.5,1.28,.28);g.fill();g.strokeStyle=C.ink;g.lineWidth=.035;g.stroke();
+      g.beginPath();g.moveTo(4.5,1.28);g.lineTo(4.5,1.1);g.moveTo(4.5,1.28);g.lineTo(4.64,1.33);g.stroke();
+      for(let x=.32;x<w-.3;x+=.72){if(x>3.3&&x<5.4)continue;win(g,x,y0+.4,.42,.72);win(g,x,y0+1.6,.42,.68);}
+      win(g,4.3,y0+.4,.4,.7);
+      g.fillStyle=C.cream;g.beginPath();arch(g,3.98,y0+1.5,1.04,h-.28-(y0+1.5));g.fill();
+      g.fillStyle='#4a3428';g.beginPath();arch(g,4.1,y0+1.62,.8,h-.28-(y0+1.62));g.fill();}});
+  const lid=cardMesh(makeTex(9,2,rectShape,(g,w,h)=>{g.fillStyle=C.roof;g.fillRect(0,0,w,h);g.strokeStyle='rgba(25,35,25,.3)';g.lineWidth=.02;g.beginPath();for(let y=.12;y<h;y+=.16){g.moveTo(0,y);g.lineTo(w,y);}g.stroke();g.fillStyle=C.roofL;g.fillRect(0,.92,w,.16);}));
+  lid.position.set(0,WH,0);lid.rotation.x=-Math.PI/2;lid.userData.p=facade;facade.hinge.add(lid);
+  const wallPaint=n=>(g,w,h)=>{g.fillStyle=C.brick;g.fillRect(0,0,w,h);bricks(g,0,0,w,h);g.fillStyle=C.cream;g.fillRect(0,0,w,.16);g.fillRect(0,1.28,w,.1);g.fillStyle=C.stoneD;g.fillRect(0,h-.28,w,.28);
+    for(let i=0;i<n;i++){const x=.3+i*(w-.6)/n+((w-.6)/n-.42)/2;win(g,x,.4,.42,.72);win(g,x,1.6,.42,.68);}};
+  piece({w:2,h:WH,x:-4.5,z:-4,ry:-Math.PI/2,group:'hall',shape:rectShape,paint:wallPaint(2)});
+  piece({w:2,h:WH,x:4.5,z:-4,ry:Math.PI/2,group:'hall',shape:rectShape,paint:wallPaint(2)});
+  piece({w:9,h:WH,x:0,z:-5,group:'hall',shape:rectShape,paint:wallPaint(10)});
+
+  /* gate with the school name */
+  piece({w:5.2,h:2.8,x:0,z:5.2,
+    shape:(g,w,h)=>poly(g,[[0,h],[0,0],[1,0],[1,.3],[4.2,.3],[4.2,0],[w,0],[w,h],[4.2,h],[4.2,1.15],[1,1.15],[1,h]]),
+    paint:(g,w,h)=>{g.fillStyle=C.stone;g.fillRect(0,0,w,h);g.fillStyle=C.stoneD;g.fillRect(0,0,1,.2);g.fillRect(4.2,0,1,.2);g.fillRect(0,h-.22,1,.22);g.fillRect(4.2,h-.22,1,.22);
+      g.strokeStyle='rgba(90,70,40,.3)';g.lineWidth=.02;g.beginPath();for(let y=.5;y<h;y+=.42){g.moveTo(0,y);g.lineTo(1,y);g.moveTo(4.2,y);g.lineTo(w,y);}g.stroke();
+      g.fillStyle=C.cream;g.fillRect(1,.36,3.2,.74);txt(g,'國立臺南大學',2.6,.75,.46,C.ink);}});
+  const fence=(g,w,h)=>{g.fillStyle=C.brick;g.fillRect(0,0,w,h);bricks(g,0,.2,w,h);g.fillStyle=C.cream;g.fillRect(0,0,w,.18);g.fillStyle=C.brickD;for(let x=.5;x<w;x+=.8)g.fillRect(x,.18,.08,h-.18);};
+  [[-4.3,3.2],[4.3,3.2],[-7.7,3.4],[7.7,3.4]].forEach(([x,w])=>piece({w,h:.9,x,z:5.2,shape:rectShape,paint:fence}));
+
+  /* palms along the path */
+  const palmT=makeTex(1.8,3.4,(g,w,h)=>{const c=w/2,cy=.55;
+      for(const a of [-170,-140,-110,-75,-45,-12,22,158]){const r=a*Math.PI/180,ex=c+Math.cos(r)*.42,ey=cy+Math.sin(r)*.3;g.moveTo(ex+Math.cos(r)*.45,ey+Math.sin(r)*.45);g.ellipse(ex,ey,.45,.12,r,0,TAU);}
+      poly(g,[[c-.07,cy],[c+.07,cy],[c+.1,h],[c-.1,h]]);},
+    (g,w,h)=>{const c=w/2,cy=.55;g.fillStyle=C.palm;g.fillRect(0,0,w,h);
+      g.fillStyle=C.palm2;g.beginPath();for(const a of [-140,-75,-12]){const r=a*Math.PI/180,ex=c+Math.cos(r)*.42,ey=cy+Math.sin(r)*.3;g.moveTo(ex+Math.cos(r)*.45,ey+Math.sin(r)*.45);g.ellipse(ex,ey,.45,.12,r,0,TAU);}g.fill();
+      g.fillStyle=C.trunk;g.beginPath();poly(g,[[c-.07,cy+.05],[c+.07,cy+.05],[c+.1,h],[c-.1,h]]);g.fill();
+      g.strokeStyle='rgba(60,40,20,.45)';g.lineWidth=.02;g.beginPath();for(let y=cy+.2;y<h;y+=.16){g.moveTo(c-.1,y);g.lineTo(c+.1,y);}g.stroke();});
+  for(const x of [-1.75,1.75])for(const z of [-.9,1.3,3.5]){const grp='palm'+x+z;piece({t:palmT,x,z,group:grp,sway:.025});piece({t:palmT,x,z,ry:Math.PI/2,group:grp,sway:.025});}
+
+  /* round shade trees */
+  const treeP=(g,w,h)=>{const c=w/2;g.fillStyle=C.tree;g.fillRect(0,0,w,h);g.fillStyle=C.tree2;g.beginPath();circ(g,c-.25,.85,.55);circ(g,c-.55,1.3,.35);g.fill();
+    g.fillStyle=C.trunk;g.fillRect(c-.1,1.75,.2,h-1.75);g.strokeStyle='rgba(40,60,30,.35)';g.lineWidth=.025;g.beginPath();g.arc(c+.2,1.2,.5,.3,1.5);g.stroke();};
+  const treeS=(g,w,h)=>{const c=w/2;circ(g,c,1.05,.95);circ(g,c-.55,1.45,.55);circ(g,c+.55,1.45,.55);circ(g,c,.62,.6);g.rect(c-.1,1.6,.2,h-1.6);};
+  [[-6.3,-1.5,2.4,3.1],[6.2,-1.0,2.2,2.9],[-7.3,2.2,2.2,2.8],[7.1,2.6,2.4,3.0],[-5.4,-6.2,2.6,3.3],[5.8,-6.0,2.4,3.1]].forEach(([x,z,w,h])=>cross({w,h,x,z,shape:treeS,paint:treeP,sway:.02}));
+
+  /* bushes and flowerbeds */
+  const bushS=(g,w,h)=>{circ(g,.3,.36,.25);circ(g,.65,.3,.3);circ(g,1,.36,.25);g.rect(.05,.36,1.2,.24);};
+  const bushP=(g,w,h)=>{g.fillStyle=C.tree;g.fillRect(0,0,w,h);g.fillStyle=C.tree2;g.beginPath();circ(g,.55,.25,.16);circ(g,.25,.33,.1);g.fill();};
+  [[-3.6,-2.3],[-2.2,-2.3],[2.2,-2.3],[3.6,-2.3],[-5,1],[5.2,1.4],[-6.4,4.1],[6.4,4.2]].forEach(([x,z])=>piece({w:1.3,h:.6,x,z,shape:bushS,paint:bushP}));
+  const bedS=(g,w,h)=>{g.rect(0,.14,w,.2);for(let x=.12;x<w;x+=.2)circ(g,x,.14,.1);};
+  const bedP=(g,w,h)=>{g.fillStyle=C.palm;g.fillRect(0,0,w,h);const cs=['#e9b949','#d9675a',C.cream];for(let x=.12,i=0;x<w;x+=.2,i++){g.fillStyle=cs[i%3];g.beginPath();circ(g,x,.12,.06);g.fill();}};
+  [[-2.5,-1.6],[2.5,-1.6],[-2.7,4.2],[2.7,4.2]].forEach(([x,z])=>piece({w:1.6,h:.34,x,z,shape:bedS,paint:bedP}));
+
+  /* lampposts */
+  const lampS=(g,w,h)=>{g.rect(.14,.3,.08,h-.3);g.rect(.04,0,.28,.34);};
+  const lampP=(g,w,h)=>{g.fillStyle=C.pole;g.fillRect(0,0,w,h);g.fillStyle='#f7dc93';g.fillRect(.08,.07,.2,.2);};
+  [[-1.2,.2],[1.2,.2],[-1.2,2.4],[1.2,2.4]].forEach(([x,z])=>piece({w:.36,h:1.7,x,z,shape:lampS,paint:lampP}));
+
+  /* bicycles */
+  const bikeS=(g,w,h)=>{for(const cx of [.2,w-.2]){g.moveTo(cx+.18,h-.2);g.arc(cx,h-.2,.18,0,TAU);g.moveTo(cx+.13,h-.2);g.arc(cx,h-.2,.13,0,TAU,true);}
+    poly(g,[[.2,h-.22],[.42,h-.44],[.72,h-.44],[w-.18,h-.22],[w-.24,h-.18],[.7,h-.38],[.46,h-.38],[.24,h-.16]]);g.rect(.36,h-.52,.16,.06);g.rect(.68,h-.56,.05,.14);};
+  [['#4f7c8a',3.2],['#d9a441',3.62],['#c0604a',4.04]].forEach(([col,x])=>piece({w:.95,h:.6,x,z:3.7,ry:-.25,group:'bikes',shape:bikeS,paint:(g,w,h)=>{g.fillStyle=col;g.fillRect(0,0,w,h);g.fillStyle=C.ink;g.fillRect(0,h-.45,w,.03);}}));
+
+  /* students */
+  const personS=(g,w,h)=>{circ(g,.18,.13,.11);g.rect(.06,.25,.24,.38);g.rect(.09,.6,.18,h-.6);};
+  const personP=col=>(g,w,h)=>{g.fillStyle=C.skin;g.fillRect(0,0,w,h);g.fillStyle=col;g.fillRect(0,.24,w,.4);g.fillStyle='#4a4f63';g.fillRect(0,.62,w,h);
+    g.fillStyle=C.ink;g.beginPath();g.arc(.18,.12,.115,Math.PI,0);g.fill();g.fillStyle=C.cream;g.fillRect(.17,.62,.02,h-.62);};
+  [[.35,3.9,'#d9a441'],[-.4,2.0,'#4f7c8a'],[.5,.3,'#c0604a'],[-2.8,-1.9,'#7a6aa8'],[3.0,2.7,'#5f8f6a'],[-3.6,3.2,'#d27a4f']].forEach(([x,z,col])=>piece({w:.36,h:.86,x,z,ry:(Math.random()-.5)*.6,shape:personS,paint:personP(col)}));
+}
+
+/* paper birds (life) */
+const birds=[];
+{const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute([0,0,-.2,0,0,.2,.42,0,.02],3));geo.computeVertexNormals();
+ const mat=new THREE.MeshLambertMaterial({color:C.cream,side:THREE.DoubleSide});
+ for(let k=0;k<3;k++){const g=new THREE.Group(),l=new THREE.Mesh(geo,mat),r=new THREE.Mesh(geo,mat);r.scale.x=-1;l.castShadow=r.castShadow=true;g.add(l,r);g.visible=false;scene.add(g);birds.push({g,l,r,k});}}
+
+/* motion */
+function spring(t){if(t<=0)return 0;const z=.55,w=13,q=Math.sqrt(1-z*z),wd=w*q;return 1-Math.exp(-z*w*t)*(Math.cos(wd*t)+z/q*Math.sin(wd*t));}
+function angleOf(p,T){const u=T-p.ts;
+  if(p.mode==='open'){if(u<=0)return FLAT;if(RM)return 0;return FLAT*(1-spring(u));}
+  if(u<=0)return 0;if(RM)return FLAT;
+  if(u<.45){const v=1-(u/.45)**2;return FLAT*(1-v);}const b=u-.45;return FLAT*(1-.04*Math.abs(Math.sin(b*20))*Math.exp(-b*9));}
+function groupsByDepth(){return [...new Set(pieces.slice().sort((a,b)=>b.z-a.z).map(p=>p.group))];}
+function schedule(T0){groupsByDepth().forEach((gn,i)=>pieces.filter(p=>p.group===gn).forEach((p,j)=>{p.mode='open';p.ts=T0+(RM?0:i*.075+j*.05);p.fired=0;p.reopen=0;}));}
+function replayAll(T){const gs=groupsByDepth().reverse();gs.forEach((gn,i)=>pieces.filter(p=>p.group===gn).forEach(p=>{p.mode='close';p.ts=T+i*.03;p.fired=0;p.reopen=0;}));schedule(T+gs.length*.03+.8);}
+function repop(gn,T){pieces.filter(p=>p.group===gn).forEach((p,i)=>{p.mode='close';p.ts=T+i*.03;p.fired=0;p.reopen=T+.75+i*.06;});}
+
+/* sound: sparse, soft, low paper flaps */
+let ac=null,noise=null,sndOn=false,lastFlap=-1;
+function flap(v){if(!sndOn||!ac)return;const t=ac.currentTime;if(t-lastFlap<.5)return;lastFlap=t;
+  const s=ac.createBufferSource();s.buffer=noise;const f=ac.createBiquadFilter();f.type='lowpass';f.frequency.value=600+Math.random()*250;
+  const gn=ac.createGain();gn.gain.setValueAtTime(0,t);gn.gain.linearRampToValueAtTime(.22*v,t+.012);gn.gain.exponentialRampToValueAtTime(.001,t+.16);
+  s.connect(f).connect(gn).connect(ac.destination);s.start(t);s.stop(t+.2);}
+const sndBtn=document.getElementById('snd');
+sndBtn.addEventListener('click',()=>{try{if(!ac){ac=new (window.AudioContext||window.webkitAudioContext)();noise=ac.createBuffer(1,ac.sampleRate*.3|0,ac.sampleRate);const d=noise.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;}
+  sndOn=!sndOn;ac.resume();}catch(e){sndOn=false;}sndBtn.textContent='音效：'+(sndOn?'開':'關');sndBtn.setAttribute('aria-pressed',String(sndOn));});
+
+let T=0,prev=performance.now();
+document.getElementById('replay').addEventListener('click',()=>replayAll(T));
+
+/* click a card -> it pops again */
+const ray=new THREE.Raycaster(),ndc=new THREE.Vector2();let down=null;
+cvs.addEventListener('pointerdown',e=>{down={x:e.clientX,y:e.clientY};});
+cvs.addEventListener('pointerup',e=>{if(!down)return;const moved=Math.hypot(e.clientX-down.x,e.clientY-down.y);down=null;if(moved>6)return;
+  const r=cvs.getBoundingClientRect();ndc.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);ray.setFromCamera(ndc,camera);
+  for(const hit of ray.intersectObjects(hitList,false)){const m=hit.object,cv=m.userData.cv;if(!hit.uv)continue;
+    const a=m.userData.g.getImageData(Math.min(cv.width-1,hit.uv.x*cv.width|0),Math.min(cv.height-1,(1-hit.uv.y)*cv.height|0),1,1).data[3];
+    if(a>128){repop(m.userData.p.group,T);break;}}});
+
+function resize(){const w=innerWidth,h=innerHeight,dpr=Math.min(devicePixelRatio||1,2);renderer.setPixelRatio(dpr);renderer.setSize(w,h,false);
+  rt.setSize(w*dpr|0,h*dpr|0);post.uniforms.res.value.set(w*dpr,h*dpr);post.uniforms.maxR.value=h*dpr/1080*15;
+  camera.aspect=w/h;camera.updateProjectionMatrix();
+  const d=Math.max(22,6.2/(Math.tan(THREE.MathUtils.degToRad(14))*camera.aspect));
+  const dir=camera.position.clone().sub(controls.target).normalize();camera.position.copy(controls.target).addScaledVector(dir,d);
+  controls.minDistance=d*.7;controls.maxDistance=d*1.3;controls.update();}
+addEventListener('resize',resize);
+
+function update(T){
+  for(const p of pieces){
+    if(p.mode==='close'&&p.reopen&&T>=p.reopen){p.mode='open';p.ts=p.reopen;p.reopen=0;p.fired=0;}
+    const u=T-p.ts;
+    if(p.mode==='open'&&!(p.fired&1)&&u>0){p.fired|=1;flap(1);}
+    if(p.mode==='close'&&!(p.fired&2)&&u>.45){p.fired|=2;flap(.6);}
+    p.hinge.rotation.x=angleOf(p,T);
+    p.hinge.rotation.z=(!RM&&p.mode==='open'&&u>1.2)?p.sway*Math.sin(T*1.4+p.ph):0;
+  }
+  for(const b of birds){if(RM||T<3.5){b.g.visible=false;continue;}b.g.visible=true;
+    const th=T*.32+b.k*.55,pos=new THREE.Vector3(Math.cos(th)*6.5,4.2+Math.sin(T*.8+b.k)*.4+b.k*.25,Math.sin(th)*4-1.2),nx=new THREE.Vector3(Math.cos(th+.05)*6.5,pos.y,Math.sin(th+.05)*4-1.2);
+    b.g.position.copy(pos);b.g.lookAt(nx);const a=Math.sin(T*7+b.k*2)*.55;b.l.rotation.z=a;b.r.rotation.z=-a;}
+}
+function loop(now){const dt=Math.min(Math.max((now-prev)/1000,0),.05);prev=now;T+=dt;update(T);controls.update();
+  renderer.setRenderTarget(rt);renderer.render(scene,camera);renderer.setRenderTarget(null);renderer.render(pscene,pcam);requestAnimationFrame(loop);}
+
+(async()=>{
+  try{await Promise.race([document.fonts.load('900 50px "Noto Serif TC"','國立臺南大學'),new Promise(r=>setTimeout(r,2500))]);}catch(e){}
+  build();resize();load.hidden=true;schedule(.5);prev=performance.now();requestAnimationFrame(loop);
+})();
+}
+</script>
+</body></html>

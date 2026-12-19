@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>紅樓保衛戰 英文單字版</title>
+<meta name="claude:search" content="手機瀏覽器可玩的 3D 越肩射擊英文單字遊戲，場景是紅磚建築前的校園廣場。畫面上方出現中文，飛行機器人身上掛著英文單字牌，射中正確的那一架得分並播放發音，射錯會扣能量並顯示正確意思。三波主題為動物、食物、校園，最後要答對題目破除母艦護盾再狙擊它，結算列出學會與要複習的單字。">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 熱血手遊廣告，短句、直接、有任務感
+   IDEA: 手機射擊遊戲的實機畫面與 HUD
+   PICTURE: 全螢幕 3D 紅樓前廣場，越肩視角，吉祥物在畫面中下方
+   COLOUR and TYPE: 紅磚 #b23a2a 為主、白、能量青 #19d3c5 點綴；Noto Sans TC 900 / 700
+   LAYOUT: 3D 滿版；上方狀態列，左下搖桿，右下射擊與瞄準，開場與結算是底部卡片 */
+:root{--brick:#b23a2a;--cyan:#19d3c5;--ink:#fff;color-scheme:dark}
+*{box-sizing:border-box;margin:0;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden;background:#0d1418;color:var(--ink);font:16px/1.5 "Noto Sans TC",system-ui,sans-serif;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;overscroll-behavior:none}
+canvas{display:block;position:fixed;inset:0}
+.ov.off{display:none}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+#ui{position:fixed;inset:0;touch-action:none}
+.play{opacity:0;pointer-events:none;transition:opacity .3s}
+body.playing .play{opacity:1}
+#hud{position:fixed;left:0;right:0;top:0;padding:calc(env(safe-area-inset-top) + 10px) calc(env(safe-area-inset-right) + 14px) 0 calc(env(safe-area-inset-left) + 14px);display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:8px 10px;font-weight:700;font-size:14px;text-shadow:0 1px 3px #0009}
+.pill{background:#000a;border-radius:999px;padding:5px 12px;white-space:nowrap;justify-self:start}
+#left{justify-self:center;color:#ffb4ab}
+#sc{justify-self:end}
+#hpw{grid-column:1/-1;display:flex;align-items:center;gap:8px;max-width:360px}
+#hpw span{font-size:13px;white-space:nowrap}
+#hpb{flex:1;height:12px;background:#000a;border-radius:8px;overflow:hidden;border:1px solid #fff4}
+#hp{height:100%;width:100%;background:linear-gradient(90deg,var(--cyan),#8ff7ee);transition:width .15s}
+#cross{position:fixed;left:50%;top:50%;width:34px;height:34px;transform:translate(-50%,-50%);pointer-events:none;color:#fff}
+#cross.hit{color:#ff4b3e}
+#scope{position:fixed;inset:0;pointer-events:none;display:none;background:radial-gradient(circle closest-side,transparent 0 84%,#1b1b1b 85.5%,#000 88%)}
+#scope svg{position:absolute;left:50%;top:50%;width:100vmin;height:100vmin;transform:translate(-50%,-50%)}
+body.scoped #scope{display:block}
+body.scoped #cross{display:none}
+#vig{position:fixed;inset:0;pointer-events:none;background:radial-gradient(circle,transparent 45%,#e0201cc0);opacity:0;transition:opacity .4s}
+#vig.on{opacity:1;transition:none}
+#ptr{position:fixed;left:0;top:0;width:0;height:0;border-left:13px solid transparent;border-right:13px solid transparent;border-bottom:22px solid #ff3b30;filter:drop-shadow(0 1px 2px #000b);pointer-events:none;display:none}
+#msg{position:fixed;left:0;right:0;top:24%;text-align:center;pointer-events:none;opacity:0;transform:translateY(8px);transition:opacity .3s,transform .3s;padding:0 20px}
+#msg.on{opacity:1;transform:none}
+#msg h2{font-size:32px;font-weight:900;line-height:1.1;text-shadow:0 3px 0 var(--brick),0 4px 14px #000a}
+#msg p{font-size:15px;font-weight:700;margin-top:8px;text-shadow:0 1px 4px #000}
+</style>
+<div id="ui"></div>
+<div id="hud" class="play">
+  <span class="pill" id="wv">第 1 波</span>
+  <span class="pill" id="left">機器人 ×0</span>
+  <span class="pill" id="sc">0</span>
+  <div id="hpw"><span>能量</span><div id="hpb"><div id="hp"></div></div></div>
+</div>
+<svg id="cross" class="play" viewBox="-17 -17 34 34" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><g style="filter:drop-shadow(0 0 1.5px #000)"><path d="M0-13v7M0 6v7M-13 0h7M6 0h7"/><circle r="1.4" fill="currentColor" stroke="none"/></g></svg>
+<div id="scope"><svg viewBox="-50 -50 100 100" stroke="#000" stroke-width=".5"><path d="M-50 0h47M3 0h47M0-50v47M0 3v47M-3 10h6M-2.5 17h5M-2 24h4"/><circle r=".9" fill="#000"/></svg></div>
+<div id="vig"></div>
+<div id="ptr"></div>
+<div id="msg"><h2 id="mh"></h2><p id="ms"></p></div>
+<style>
+#q{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 76px);transform:translateX(-50%);display:flex;align-items:center;gap:12px;background:#fffffff0;color:#14202a;border-radius:16px;padding:8px 10px 8px 16px;box-shadow:0 4px 0 var(--brick),0 6px 18px #0006;white-space:nowrap}
+#q small{display:block;font-size:12px;font-weight:700;color:#6a7a82;line-height:1.2}
+#qw{font-size:28px;font-weight:900;line-height:1.15}
+#qp{font-size:13px;font-weight:700;color:var(--brick);line-height:1.2}
+#hint{pointer-events:auto;border:0;border-radius:12px;background:#e6f8f6;color:#0b5d56;font:700 13px "Noto Sans TC",sans-serif;padding:8px 10px;min-height:44px;cursor:pointer}
+body.boss2 #q .qq,body.boss2 #hint{display:none}
+#fb{position:fixed;left:50%;top:44%;transform:translate(-50%,0);pointer-events:none;font-size:20px;font-weight:900;padding:8px 16px;border-radius:14px;opacity:0;transition:opacity .25s,transform .25s;white-space:nowrap}
+#fb.on{opacity:1;transform:translate(-50%,-14px)}
+#fb.ok{background:#19d3c5;color:#04302b}
+#fb.no{background:#ff4b3e;color:#fff}
+</style>
+<div id="q" class="play"><div class="qq"><small>射中這個字的英文</small><div id="qw">—</div></div><div><div id="qp"></div></div><button id="hint" type="button">聽提示</button></div>
+<div id="fb"></div>
+
+<style>
+#joy{position:fixed;left:calc(26px + env(safe-area-inset-left));bottom:calc(34px + env(safe-area-inset-bottom));width:120px;height:120px;border-radius:50%;background:#ffffff18;border:2px solid #ffffff50;pointer-events:none}
+body.playing #joy{opacity:.55}
+body.playing #joy.on{opacity:1}
+#knob{position:absolute;left:31px;top:31px;width:54px;height:54px;border-radius:50%;background:#fffd;box-shadow:0 2px 8px #0006}
+.btn{position:fixed;border-radius:50%;display:grid;place-items:center;font-family:inherit;touch-action:none;cursor:pointer}
+body.playing .btn{pointer-events:auto}
+#fire{right:calc(20px + env(safe-area-inset-right));bottom:calc(36px + env(safe-area-inset-bottom));width:98px;height:98px;border:3px solid #fff;background:radial-gradient(circle at 35% 30%,#e8594b,#8f2318);color:#fff;font-size:19px;font-weight:900;box-shadow:0 4px 16px #0008}
+#fire.on{transform:scale(.92)}
+#aim{right:calc(128px + env(safe-area-inset-right));bottom:calc(112px + env(safe-area-inset-bottom));width:68px;height:68px;border:2px solid var(--cyan);background:#000b;color:var(--cyan);font-size:15px;font-weight:700}
+#aim.on{background:var(--cyan);color:#05302c}
+</style>
+<div id="joy" class="play"><div id="knob"></div></div>
+<button id="aim" class="btn play" type="button">瞄準</button>
+<button id="fire" class="btn play" type="button">射擊</button>
+
+<style>
+.screen{position:fixed;inset:0;display:flex;align-items:flex-end;justify-content:center;padding:20px calc(env(safe-area-inset-right) + 20px) calc(env(safe-area-inset-bottom) + 24px) calc(env(safe-area-inset-left) + 20px);background:linear-gradient(180deg,transparent 38%,#0b1216e6 66%,#0b1216 100%)}
+.card{width:100%;max-width:440px}
+.tag{font-size:13px;font-weight:700;color:var(--cyan)}
+.card h1,.card h2{font-size:48px;font-weight:900;line-height:1.05;text-shadow:0 3px 0 var(--brick);margin:4px 0 10px;text-wrap:balance}
+.card h2{font-size:38px}
+.lead{font-size:16px;color:#e4ecef}
+.how{list-style:none;padding:0;margin:14px 0 18px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+.how li{background:#ffffff12;border-radius:12px;padding:8px 10px;font-size:13px;color:#cfdadf}
+.how b{display:block;font-size:15px;color:#fff}
+.go{display:block;width:100%;height:58px;border:0;border-radius:16px;background:var(--brick);color:#fff;font:900 20px "Noto Sans TC",sans-serif;box-shadow:0 4px 0 #6d1f15;cursor:pointer}
+.go:disabled{opacity:.6}
+.go:focus-visible{outline:3px solid var(--cyan);outline-offset:3px}
+.kb{font-size:13px;color:#9fb0b7;margin-top:10px;text-align:center}
+#end .card{max-height:100%;overflow-y:auto;touch-action:pan-y}
+#wl h3{font-size:14px;color:var(--cyan);margin:14px 0 6px}
+#wl h3.r{color:#ffb4ab}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips span{background:#ffffff14;border-radius:10px;padding:4px 10px;font-size:14px;white-space:nowrap}
+.chips b{font-weight:900;margin-right:4px}
+</style>
+<section id="title" class="screen ov">
+  <div class="card">
+    <p class="tag">國立臺南大學 · 府城校區｜英文單字版</p>
+    <h1>紅樓保衛戰</h1>
+    <p class="lead">機器人身上掛著英文單字。看上方的中文，射中意思正確的那一架！射錯會被反擊。</p>
+    <ul class="how">
+      <li><b>左下拖曳</b>移動角色</li>
+      <li><b>右半邊拖曳</b>轉動視角</li>
+      <li><b>射擊</b>按住連發，可邊按邊瞄</li>
+      <li><b>瞄準</b>狙擊鏡，看清遠處單字</li>
+    </ul>
+    <button id="go" class="go" type="button" disabled>載入中…</button>
+    <p class="kb">電腦：WASD 移動・滑鼠按住拖曳射擊・Q 開狙擊鏡</p>
+  </div>
+</section>
+<section id="end" class="screen ov off">
+  <div class="card">
+    <p class="tag">任務結算</p>
+    <h2 id="endT"></h2>
+    <p class="lead" id="endS"></p>
+    <div id="wl"></div>
+    <button id="again" class="go" type="button" style="margin-top:18px">再玩一次</button>
+  </div>
+</section>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s);
+if(typeof THREE==='undefined'){$('#go').textContent='3D 引擎載入失敗，請重新整理';}
+else{
+const T=THREE,V3=T.Vector3;
+const R=(a,b)=>a+Math.random()*(b-a),clamp=(v,a,b)=>v<a?a:v>b?b:v;
+const MSM=o=>new T.MeshStandardMaterial(o),MB=c=>new T.MeshBasicMaterial({color:c});
+
+/* ---------- renderer / scene ---------- */
+const renderer=new T.WebGLRenderer({antialias:true,powerPreference:'high-performance'});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+renderer.setSize(innerWidth,innerHeight);
+renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;
+document.body.prepend(renderer.domElement);
+const scene=new T.Scene(),SKY=0xcfe3ea;
+scene.background=new T.Color(SKY);scene.fog=new T.Fog(SKY,42,150);
+const camera=new T.PerspectiveCamera(58,innerWidth/innerHeight,.1,400);
+scene.add(new T.HemisphereLight(0xeaf6ff,0x5a6a3a,.78));
+const sun=new T.DirectionalLight(0xfff0d8,.95);sun.position.set(28,50,26);sun.castShadow=true;
+sun.shadow.mapSize.set(1024,1024);Object.assign(sun.shadow.camera,{left:-50,right:50,top:50,bottom:-50,near:1,far:140});sun.shadow.bias=-.0008;scene.add(sun);
+addEventListener('resize',()=>{renderer.setSize(innerWidth,innerHeight);camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix()});
+
+function M(geo,mat,x=0,y=0,z=0,parent=scene){const m=new T.Mesh(geo,mat);m.position.set(x,y,z);m.castShadow=m.receiveShadow=true;parent.add(m);return m}
+function cv(w,h,draw){const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'),w,h);return c}
+function tex(c,rx=1,ry=1){const t=new T.CanvasTexture(c);t.wrapS=t.wrapT=T.RepeatWrapping;t.repeat.set(rx,ry);t.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());return t}
+
+/* ---------- textures ---------- */
+function bricks(g,w,h){g.fillStyle='#86311f';g.fillRect(0,0,w,h);for(let y=0,r=0;y<h;y+=8,r++)for(let x=r%2?-9:0;x<w;x+=18){g.fillStyle=`hsl(${8+R(0,6)},${48+R(0,10)}%,${36+R(0,10)}%)`;g.fillRect(x+1,y+1,16,6)}}
+const FC=cv(256,426,(g,w,h)=>{
+  bricks(g,w,h);
+  g.fillStyle='#efe9df';g.fillRect(0,0,w,18);g.fillRect(0,200,w,12);
+  g.fillStyle='#7d7f82';g.fillRect(0,h-26,w,26);
+  g.fillStyle='rgba(255,255,255,.07)';g.fillRect(0,0,16,h);g.fillRect(w-16,0,16,h);
+  const win=(y,ht)=>{const x=78,ww=100,r=ww/2;g.beginPath();g.moveTo(x,y+ht);g.lineTo(x,y+r);g.arc(x+r,y+r,r,Math.PI,0);g.lineTo(x+ww,y+ht);g.closePath();
+    const gr=g.createLinearGradient(0,y,0,y+ht);gr.addColorStop(0,'#46627d');gr.addColorStop(1,'#1a2633');g.fillStyle=gr;g.fill();
+    g.lineWidth=7;g.strokeStyle='#f2ede4';g.stroke();g.lineWidth=4;g.beginPath();g.moveTo(x+r,y+6);g.lineTo(x+r,y+ht);g.moveTo(x,y+r+10);g.lineTo(x+ww,y+r+10);g.moveTo(x,y+ht*.76);g.lineTo(x+ww,y+ht*.76);g.stroke();
+    g.fillStyle='#f2ede4';g.fillRect(x+r-8,y-6,16,14);g.fillRect(x-8,y+ht,ww+16,8)};
+  win(40,150);win(230,150);
+});
+const GC=cv(128,128,(g,w,h)=>{g.fillStyle='#6c9846';g.fillRect(0,0,w,h);for(let i=0;i<900;i++){g.fillStyle=`hsl(${85+R(-12,12)},${38+R(0,15)}%,${30+R(0,18)}%)`;g.fillRect(R(0,w),R(0,h),2,3)}});
+const PC=cv(128,128,(g,w,h)=>{g.fillStyle='#8f8b85';g.fillRect(0,0,w,h);for(let y=0;y<4;y++)for(let x=0;x<4;x++){g.fillStyle=`hsl(30,6%,${R(64,76)}%)`;g.fillRect(x*32+1,y*32+1,30,30)}});
+const CC=cv(128,128,(g,w,h)=>{g.fillStyle='#8a6a43';g.fillRect(0,0,w,h);g.strokeStyle='#5e4528';g.lineWidth=3;for(let y=0;y<h;y+=21){g.beginPath();g.moveTo(0,y);g.lineTo(w,y);g.stroke()}g.lineWidth=10;g.strokeStyle='#6e5233';g.strokeRect(5,5,w-10,h-10);g.beginPath();g.moveTo(8,8);g.lineTo(w-8,h-8);g.stroke()});
+const SC=cv(512,96,(g,w,h)=>{g.fillStyle='#f1ece2';g.fillRect(0,0,w,h);g.strokeStyle='#3b3b3b';g.lineWidth=6;g.strokeRect(6,6,w-12,h-12);g.fillStyle='#2a2a2a';g.font='900 54px "Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText('國立臺南大學',w/2,h/2+3)});
+
+/* ---------- world ---------- */
+const solids=[],boxes=[],circles=[];
+const box=(x0,x1,z0,z1)=>boxes.push({x0,x1,z0,z1});
+const ground=M(new T.PlaneGeometry(240,240),MSM({map:tex(GC,40,40),roughness:1}));ground.rotation.x=-Math.PI/2;solids.push(ground);
+const pav=MSM({map:tex(PC,6.5,11),roughness:.95});
+const p1=M(new T.PlaneGeometry(26,44),pav,0,.02,4);p1.rotation.x=-Math.PI/2;
+const p2=M(new T.PlaneGeometry(76,9),MSM({map:tex(PC,19,2.25),roughness:.95}),0,.03,-15.5);p2.rotation.x=-Math.PI/2;
+
+const roofM=MSM({color:0x4b5159,roughness:.8,flatShading:true}),plainB=MSM({color:0x86311f});
+function roof(w,d,h,y,z){const g=new T.ConeGeometry(1,1,4);g.rotateY(Math.PI/4);const m=M(g,roofM,0,y+h/2,z);m.scale.set(w/Math.SQRT2,h,d/Math.SQRT2);solids.push(m)}
+{ // 紅樓 main block
+  const W=64,H=10,D=12,cz=-31,fr=MSM({map:tex(FC,W/6,1),roughness:.9}),sd=MSM({map:tex(FC,D/6,1),roughness:.9});
+  solids.push(M(new T.BoxGeometry(W,H,D),[sd,sd,plainB,plainB,fr,fr],0,H/2,cz));box(-W/2,W/2,cz-D/2,cz+D/2);
+  roof(W+1.2,D+1.2,4,H,cz);
+  const PW=14,PH=12.5,PD=5,pz=-22.5,pf=MSM({map:tex(FC,2,1),roughness:.9}),ps=MSM({map:tex(FC,PD/6,1),roughness:.9});
+  solids.push(M(new T.BoxGeometry(PW,PH,PD),[ps,ps,plainB,plainB,pf,pf],0,PH/2,pz));box(-PW/2,PW/2,-25,-20);
+  roof(PW+1,PD+1.5,3.2,PH,pz);
+  const dm=MSM({color:0x1b232e,roughness:.6});
+  M(new T.BoxGeometry(3.2,3.6,.3),dm,0,1.8,-19.95);
+  const arch=M(new T.CylinderGeometry(1.6,1.6,.3,20,1,false,Math.PI/2,Math.PI),dm,0,3.6,-19.95);arch.rotation.x=Math.PI/2;
+  M(new T.PlaneGeometry(6,1.12),new T.MeshBasicMaterial({map:tex(SC)}),0,8.6,-19.93);
+}
+const trunkM=MSM({color:0x6b5240,roughness:1}),leafM=[MSM({color:0x3d7838,flatShading:true,roughness:.9}),MSM({color:0x52903f,flatShading:true,roughness:.9})];
+function banyan(x,z,s=1){const g=new T.Group();g.position.set(x,0,z);scene.add(g);solids.push(M(new T.CylinderGeometry(.5*s,.85*s,4.2*s,8),trunkM,0,2.1*s,0,g));
+  for(let i=0;i<5;i++)M(new T.IcosahedronGeometry(R(2.2,3.2)*s,0),leafM[i%2],R(-2.6,2.6)*s,R(4.6,6.6)*s,R(-2.6,2.6)*s,g);circles.push({x,z,r:.9*s})}
+function palm(x,z){const g=new T.Group();g.position.set(x,0,z);scene.add(g);solids.push(M(new T.CylinderGeometry(.18,.28,7,7),MSM({color:0x8a8172,roughness:1}),0,3.5,0,g));
+  for(let i=0;i<7;i++){const p=new T.Group();p.position.y=7;p.rotation.y=i/7*Math.PI*2;g.add(p);const l=M(new T.BoxGeometry(.55,.05,3.2),leafM[1],0,0,1.5,p);l.geometry.translate(0,0,0);p.rotation.x=0;l.rotation.x=.45;l.position.set(0,-.3,1.4)}circles.push({x,z,r:.45})}
+function lamp(x,z){M(new T.CylinderGeometry(.07,.09,4.2,6),MSM({color:0x2d3138}),x,2.1,z);M(new T.SphereGeometry(.24,10,8),MB(0xfff1c4),x,4.3,z);circles.push({x,z,r:.3})}
+const crateM=MSM({map:tex(CC),roughness:.9}),cg=new T.BoxGeometry(1.4,1.4,1.4);
+function crate(x,z,stack){solids.push(M(cg,crateM,x,.7,z));box(x-.7,x+.7,z-.7,z+.7);if(stack){const c=M(cg,crateM,x+.1,2.1,z);c.rotation.y=.4;solids.push(c)}}
+[[-17,-8,1.1],[17,-8,1.1],[-22,12,1],[22,12,1],[-31,-2,.9],[31,-2,.9],[-18,31,1],[18,31,1]].forEach(a=>banyan(...a));
+for(let x=-44;x<=44;x+=11)banyan(x+R(-2,2),-47+R(-3,3),R(.9,1.3));
+for(const z of[-8,2,12,22]){palm(-9.5,z);palm(9.5,z)}
+for(const z of[-12,4,20]){lamp(-13,z);lamp(13,z)}
+[[-4,8,1],[5,-3,0],[-7,-9,1],[3,15,0],[9,6,0],[-10,2,0],[6,-12,1]].forEach(a=>crate(...a));
+
+/* ---------- hero: 數位系吉祥物 ---------- */
+const hero=new T.Group();scene.add(hero);
+const red=MSM({color:0xd0342c,roughness:.55}),dark=MSM({color:0x2a2f3a,roughness:.7}),skin=MSM({color:0xffdcc2,roughness:.8}),white=MB(0xffffff),cyanM=MB(0x19d3c5),yel=MB(0xffd23f);
+function leg(x){const p=new T.Group();p.position.set(x,.72,0);hero.add(p);M(new T.CylinderGeometry(.12,.11,.7,10),dark,0,-.35,0,p);M(new T.BoxGeometry(.2,.12,.32),dark,0,-.68,-.05,p);return p}
+const legL=leg(-.15),legR=leg(.15);
+M(new T.CylinderGeometry(.33,.4,.78,18),red,0,1.08,0,hero);
+M(new T.SphereGeometry(.3,20,16),skin,0,1.68,0,hero);
+for(const x of[-.1,.1])M(new T.SphereGeometry(.045,8,8),dark,x,1.7,-.27,hero);
+M(new T.SphereGeometry(.37,24,16,1.5*Math.PI+.95,2*Math.PI-1.9,0,2.25),MSM({color:0xd0342c,roughness:.55,side:T.DoubleSide}),0,1.68,0,hero);
+M(new T.CylinderGeometry(.022,.022,.38,6),dark,0,2.18,0,hero);
+M(new T.SphereGeometry(.075,10,10),yel,0,2.4,0,hero);
+function power(z,ry){const g=new T.Group();g.position.set(0,1.12,z);g.rotation.y=ry;hero.add(g);const r=new T.Mesh(new T.TorusGeometry(.12,.026,8,28,Math.PI*2-1),white);r.rotation.z=Math.PI/2+.5;g.add(r);const b=new T.Mesh(new T.BoxGeometry(.05,.15,.03),white);b.position.y=.07;g.add(b)}
+power(-.385,0);power(.385,Math.PI);
+const armL=M(new T.CylinderGeometry(.08,.08,.5,8),red,-.3,1.15,-.25,hero);armL.rotation.set(-1.2,0,-.6);
+const arm=new T.Group();arm.position.set(.38,1.32,0);hero.add(arm);
+const ua=M(new T.CylinderGeometry(.09,.09,.5,8),red,0,-.1,-.25,arm);ua.rotation.x=-Math.PI/2;
+M(new T.BoxGeometry(.13,.16,.75),dark,0,-.08,-.55,arm);M(new T.BoxGeometry(.09,.09,.06),cyanM,0,-.06,-.94,arm);
+const gunTip=new T.Object3D();gunTip.position.set(0,-.06,-1);arm.add(gunTip);
+const flash=new T.Mesh(new T.SphereGeometry(.14,8,6),MB(0xb8fffb));flash.position.copy(gunTip.position);flash.visible=false;arm.add(flash);
+
+/* ---------- robots ---------- */
+const silver=MSM({color:0xc9d2dc,metalness:.8,roughness:.25}),eyeM=MB(0x5ff6ff),redB=MB(0xff3b30),shotM=MB(0xff4fd8);
+const hitGeo=new T.SphereGeometry(1,8,6),hitMat=new T.MeshBasicMaterial({visible:false});
+function robot(boss){
+  const g=new T.Group(),body=MSM({color:boss?0x36285e:0x5a48d0,metalness:.6,roughness:.35});
+  M(new T.SphereGeometry(.7,20,14),body,0,0,0,g).scale.y=.82;
+  M(new T.TorusGeometry(.72,.07,8,30),silver,0,0,0,g).rotation.x=Math.PI/2;
+  M(new T.SphereGeometry(.2,12,10),eyeM,0,.05,.6,g);
+  for(const s of[-1,1])M(new T.BoxGeometry(.55,.08,.4),silver,s*.85,0,0,g).rotation.z=s*.35;
+  M(new T.CylinderGeometry(.02,.02,.45,6),silver,0,.75,0,g);M(new T.SphereGeometry(.07,8,8),redB,0,1,0,g);
+  M(new T.ConeGeometry(.22,.4,10),eyeM,0,-.72,0,g).rotation.x=Math.PI;
+  const lc=document.createElement('canvas');lc.width=512;lc.height=128;const lt=new T.CanvasTexture(lc);
+  const mk=new T.Sprite(new T.SpriteMaterial({map:lt,depthWrite:false,fog:false}));
+  if(boss){mk.scale.set(2.4,.6,1);mk.position.y=1.3}else{mk.scale.set(4.8,1.2,1);mk.position.y=1.6}g.add(mk);
+  const hit=new T.Mesh(hitGeo,hitMat);hit.scale.setScalar(1.05);g.add(hit);
+  if(boss)g.scale.setScalar(3.2);scene.add(g);
+  const e={g,body,hit,mk,lc,lt,boss,hp:boss?12:1,flash:0,tgt:new V3(),fireT:R(2,3.5),spd:3,ph:R(0,6),retarget:0,word:null};hit.userData.en=e;return e;
+}
+function label(e,text,bg='#ffffff'){const g=e.lc.getContext('2d');g.clearRect(0,0,512,128);g.font='900 66px "Noto Sans TC",Arial,sans-serif';
+  const tw=Math.min(500,g.measureText(text).width+52),x=(512-tw)/2,y=12,h=104,r=24;
+  g.beginPath();g.moveTo(x+r,y);g.arcTo(x+tw,y,x+tw,y+h,r);g.arcTo(x+tw,y+h,x,y+h,r);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+tw,y,r);g.closePath();
+  g.fillStyle=bg;g.fill();g.lineWidth=7;g.strokeStyle='#14202a';g.stroke();g.fillStyle='#14202a';g.textAlign='center';g.textBaseline='middle';g.fillText(text,256,y+h/2+3,450);e.lt.needsUpdate=true}
+
+/* ---------- state ---------- */
+const pos=new V3(0,0,22);let yaw=0,pitch=.08,hp=100,score=0,scoped=false,firing=false,fireCd=0,state='title',sinceHit=9,tPlay=0,walk=0;
+const enemies=[],shots=[],parts=[],tracers=[];
+const BANK={
+  '動物':[['cat','貓'],['dog','狗'],['bird','鳥'],['fish','魚'],['pig','豬'],['cow','牛'],['horse','馬'],['monkey','猴子'],['rabbit','兔子'],['tiger','老虎'],['lion','獅子'],['bear','熊'],['duck','鴨子'],['elephant','大象'],['snake','蛇'],['frog','青蛙']],
+  '食物':[['apple','蘋果'],['banana','香蕉'],['bread','麵包'],['egg','蛋'],['milk','牛奶'],['rice','米飯'],['noodles','麵'],['cake','蛋糕'],['juice','果汁'],['water','水'],['candy','糖果'],['pizza','披薩'],['orange','柳橙'],['tea','茶'],['chicken','雞肉'],['hamburger','漢堡']],
+  '校園':[['book','書'],['pen','原子筆'],['pencil','鉛筆'],['eraser','橡皮擦'],['ruler','尺'],['bag','書包'],['desk','書桌'],['chair','椅子'],['teacher','老師'],['student','學生'],['classroom','教室'],['library','圖書館'],['map','地圖'],['door','門'],['window','窗戶'],['clock','時鐘']]
+};
+const WAVES=[{theme:'動物',need:6,count:4,spd:2.4,fire:[4.5,7.5],txt:'第 1 波・動物',sub:'看中文，射中正確的英文單字！'},
+  {theme:'食物',need:8,count:5,spd:3,fire:[3.5,6],txt:'第 2 波・食物',sub:'機器人變多了，射錯會被反擊'},
+  {theme:'校園',need:5,count:4,spd:2.8,fire:[4,6.5],boss:true,txt:'最終波・校園',sub:'答對 5 題，破除母艦護盾！'}];
+let wave=0,nextT=-1,target=null,progress=0,combo=0,shield=0,bossOpen=false,recent=[],fbT=0;
+const learned=new Map(),missed=new Map();
+
+/* ---------- audio ---------- */
+let ac=null,nb=null;
+function audio(){if(ac){ac.resume&&ac.resume();return}try{ac=new(window.AudioContext||window.webkitAudioContext)();nb=ac.createBuffer(1,ac.sampleRate,ac.sampleRate);const d=nb.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}catch(e){ac=null}}
+function nz(dur,f,type,vol){if(!ac)return;const s=ac.createBufferSource(),fl=ac.createBiquadFilter(),g=ac.createGain(),t=ac.currentTime;s.buffer=nb;fl.type=type;fl.frequency.value=f;g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+dur);s.connect(fl).connect(g).connect(ac.destination);s.start(t);s.stop(t+dur)}
+function tn(f1,f2,dur,vol,type='square'){if(!ac)return;const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime;o.type=type;o.frequency.setValueAtTime(f1,t);o.frequency.exponentialRampToValueAtTime(f2,t+dur);g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+dur);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+dur)}
+const sfx={shot(){tn(1300,300,.07,.045);nz(.05,3000,'bandpass',.12)},snipe(){nz(.3,900,'lowpass',.35);tn(420,60,.25,.08,'sawtooth')},boom(b){nz(b?1.2:.5,b?250:500,'lowpass',b?.6:.35)},hurt(){tn(220,70,.18,.12,'triangle')},zap(){tn(600,1200,.1,.03,'sine')},enemy(){tn(700,350,.12,.025,'sine')}};
+
+/* ---------- effects ---------- */
+const pGeo=new T.BoxGeometry(.16,.16,.16),boomM=[0x5a48d0,0xff8a3d,0xffd23f,0x5ff6ff].map(MB),dustM=[MB(0xb9b2a6)],sparkM=[MB(0x9ffcff),MB(0xffffff)];
+function burst(at,n,sp,mats,sc=1){for(let i=0;i<n;i++){const m=new T.Mesh(pGeo,mats[i%mats.length]);m.position.copy(at);m.scale.setScalar(sc*R(.6,1.4));scene.add(m);parts.push({m,v:new V3(R(-1,1),R(-.2,1.3),R(-1,1)).multiplyScalar(sp),life:R(.45,1)})}}
+const trG=new T.BoxGeometry(.05,.05,1);
+function tracer(a,b){const m=new T.Mesh(trG,new T.MeshBasicMaterial({color:scoped?0xffffff:0x7ffbff,transparent:true,opacity:.9}));m.position.copy(a).lerp(b,.5);m.lookAt(b);m.scale.z=a.distanceTo(b);scene.add(m);tracers.push({m,life:.08})}
+let bT=0,hitT=0,flashT=0;
+function banner(a,b){$('#mh').textContent=a;$('#ms').textContent=b;$('#msg').classList.add('on');bT=2.6}
+function hud(){const W=WAVES[wave];$('#wv').textContent=W.txt;$('#left').textContent=combo>1?'連擊 ×'+combo:'連擊 —';$('#sc').textContent=score.toLocaleString();
+  $('#qp').textContent=bossOpen?'狙擊母艦！':W.boss?`護盾 ${shield}`:`${progress} / ${W.need}`}
+function feedback(t,ok){const f=$('#fb');f.textContent=t;f.className=ok?'ok on':'no on';fbT=1.5}
+function say(w){try{const u=new SpeechSynthesisUtterance(w);u.lang='en-US';u.rate=.85;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
+
+/* ---------- combat ---------- */
+const ray=new T.Raycaster(),ctr=new T.Vector2(0,0),tmp=new V3();
+function shoot(){
+  ray.setFromCamera(ctr,camera);
+  const h=ray.intersectObjects(solids.concat(enemies.map(e=>e.hit)),false);
+  let hit=null;for(const x of h)if(x.distance>(scoped?.2:4.6)){hit=x;break}
+  const end=hit?hit.point.clone():ray.ray.at(120,new V3());
+  const from=scoped?camera.position.clone().add(new V3(0,-.3,0)):gunTip.getWorldPosition(new V3());
+  tracer(from,end);flashT=.05;
+  if(hit&&hit.object.userData.en)damage(hit.object.userData.en,scoped?3:1,end);else if(hit)burst(end,3,2,dustM,.6);
+  if(scoped){sfx.snipe();pitch=clamp(pitch+.025,-.55,.75)}else sfx.shot();
+}
+const drones=()=>enemies.filter(e=>!e.boss);
+function boom(e){burst(e.g.position,e.boss?60:18,e.boss?14:7,boomM,e.boss?3:1.2);scene.remove(e.g);enemies.splice(enemies.indexOf(e),1);e.word=null;sfx.boom(e.boss)}
+function newRound(){
+  const W=WAVES[wave],pool=BANK[W.theme],ds=drones();if(!ds.length)return;
+  let cand=pool.filter(w=>!recent.includes(w));if(!cand.length)cand=pool;
+  target=cand[Math.random()*cand.length|0];recent.push(target);if(recent.length>6)recent.shift();
+  const others=pool.filter(w=>w!==target).sort(()=>Math.random()-.5),ti=Math.random()*ds.length|0;
+  ds.forEach((e,i)=>{e.word=i===ti?target:others.pop();label(e,e.word[0]);e.flash=.5});
+  $('#qw').textContent=target[1];hud();
+}
+function damage(e,d,at){
+  e.flash=1;burst(at,4,3,sparkM,.5);hitT=.12;
+  if(e.boss){if(!bossOpen){if(fbT<=0)feedback('護盾擋住了！先答題',false);return}
+    e.hp-=d;if(e.hp<=0){boom(e);score+=1000;banner('母艦擊落！','紅樓安全了')}hud();return}
+  if(!target||!e.word||e.cd>0)return;
+  const W=WAVES[wave];
+  if(e.word===target){
+    boom(e);combo++;score+=100+(combo-1)*20+(scoped?30:0);progress++;learned.set(target[0],target[1]);say(target[0]);feedback(`${target[0]} ＝ ${target[1]}`,true);
+    if(W.boss){shield=W.need-progress;const b=enemies.find(x=>x.boss);if(shield<=0){openBoss();hud();return}if(b)label(b,'護盾 '+shield,'#bfeee9')}
+    else if(progress>=W.need){for(const x of drones())boom(x);target=null;$('#qw').textContent='—';nextT=2.6;banner('清除完畢','下一波即將抵達…');hud();return}
+    spawnDrone();newRound();
+  }else{
+    combo=0;missed.set(target[0],target[1]);e.cd=.9;feedback(`${e.word[0]} 是「${e.word[1]}」`,false);label(e,e.word[0],'#ffb4ab');
+    setTimeout(()=>{if(e.word)label(e,e.word[0])},900);hurt(5);e.fireT=.2;
+  }
+  hud();
+}
+function openBoss(){for(const x of drones())boom(x);target=null;bossOpen=true;document.body.classList.add('boss2');const b=enemies.find(x=>x.boss);if(b)label(b,'開火！','#ff6b5e');banner('護盾破了！','開狙擊鏡打母艦')}
+function pickTarget(e){const a=Math.PI+R(-1.9,1.9),d=R(6,15);e.tgt.set(clamp(pos.x+Math.sin(a)*d,-34,34),R(2.2,5),clamp(pos.z+Math.cos(a)*d,-19,32));e.retarget=R(3,6)}
+function spawnDrone(){const e=robot(false),W=WAVES[wave];e.g.position.set(R(-28,28),14,R(-24,-14));e.spd=W.spd;e.fireT=R(...W.fire);e.cd=0;pickTarget(e);enemies.push(e);return e}
+const shotGeo=new T.SphereGeometry(.2,10,8);
+function enemyShot(from,dir,spd,dmg){const m=new T.Mesh(shotGeo,shotM);m.position.copy(from);scene.add(m);shots.push({m,v:dir.multiplyScalar(spd),life:6,dmg})}
+function hurt(d){hp-=d;sinceHit=0;sfx.hurt();const v=$('#vig');v.classList.add('on');setTimeout(()=>v.classList.remove('on'),90);if(hp<=0){hp=0;finish(false)}}
+function startWave(i){wave=i;const W=WAVES[i];progress=0;bossOpen=false;document.body.classList.remove('boss2');shield=W.boss?W.need:0;recent=[];banner(W.txt,W.sub);
+  for(let k=0;k<W.count;k++)spawnDrone();
+  if(W.boss){const b=robot(true);b.fireT=4;enemies.push(b);label(b,'護盾 '+shield,'#bfeee9')}
+  newRound();hud()}
+function setScope(v){scoped=v;document.body.classList.toggle('scoped',v);$('#aim').classList.toggle('on',v)}
+function toggleScope(){if(state!=='play')return;setScope(!scoped);sfx.zap()}
+function finish(win){state='end';firing=false;setScope(false);looks.clear();document.body.classList.remove('playing');
+  $('#endT').textContent=win?'紅樓保衛成功！':'能量耗盡';
+  $('#endS').textContent=win?`三波單字機器人全數擊退，得分 ${score.toLocaleString()}，用時 ${Math.round(tPlay)} 秒。`:`你撐到了${WAVES[wave].txt}，得分 ${score.toLocaleString()}。看不清楚單字時，開狙擊鏡再射！`;
+  const chips=m=>[...m].map(([en,zh])=>`<span><b>${en}</b>${zh}</span>`).join('');
+  $('#wl').innerHTML=(learned.size?`<h3>答對的單字（${learned.size}）</h3><div class="chips">${chips(learned)}</div>`:'')+(missed.size?`<h3 class="r">要再複習（${missed.size}）</h3><div class="chips">${chips(missed)}</div>`:'');
+  setTimeout(()=>$('#end').classList.remove('off'),900)}
+function start(){audio();for(const e of enemies)scene.remove(e.g);enemies.length=0;for(const s of shots)scene.remove(s.m);shots.length=0;
+  pos.set(0,0,22);yaw=0;pitch=.08;hp=100;score=0;tPlay=0;sinceHit=9;nextT=-1;combo=0;target=null;learned.clear();missed.clear();setScope(false);looks.clear();
+  state='play';$('#title').classList.add('off');$('#end').classList.add('off');document.body.classList.add('playing');startWave(0)}
+
+/* ---------- input ---------- */
+const joy={x:0,y:0,id:null,sx:0,sy:0},looks=new Map(),keys={},base=$('#joy'),knob=$('#knob'),ui=$('#ui'),fb=$('#fire');
+function look(e){const l=looks.get(e.pointerId);if(!l)return;const k=scoped?.0011:.0045;yaw-=(e.clientX-l.x)*k;pitch=clamp(pitch-(e.clientY-l.y)*k,-.55,.75);l.x=e.clientX;l.y=e.clientY}
+ui.addEventListener('pointerdown',e=>{if(state!=='play')return;audio();ui.setPointerCapture(e.pointerId);
+  if(e.pointerType==='mouse'){if(e.button===2){toggleScope();return}firing=true;looks.set(e.pointerId,{x:e.clientX,y:e.clientY,fire:true});return}
+  if(joy.id===null&&e.clientX<innerWidth*.5&&e.clientY>innerHeight*.4){joy.id=e.pointerId;joy.sx=e.clientX;joy.sy=e.clientY;base.style.left=(e.clientX-60)+'px';base.style.top=(e.clientY-60)+'px';base.classList.add('on')}
+  else looks.set(e.pointerId,{x:e.clientX,y:e.clientY})});
+ui.addEventListener('pointermove',e=>{if(e.pointerId===joy.id){let dx=e.clientX-joy.sx,dy=e.clientY-joy.sy;const d=Math.hypot(dx,dy),m=50;if(d>m){dx*=m/d;dy*=m/d}joy.x=dx/m;joy.y=dy/m;knob.style.transform=`translate(${dx}px,${dy}px)`}else look(e)});
+const up=e=>{if(e.pointerId===joy.id){joy.id=null;joy.x=joy.y=0;knob.style.transform='';base.style.left=base.style.top='';base.classList.remove('on')}if(looks.get(e.pointerId)?.fire)firing=false;looks.delete(e.pointerId)};
+ui.addEventListener('pointerup',up);ui.addEventListener('pointercancel',up);
+fb.addEventListener('pointerdown',e=>{if(state!=='play')return;audio();fb.setPointerCapture(e.pointerId);firing=true;fb.classList.add('on');looks.set(e.pointerId,{x:e.clientX,y:e.clientY,fire:true})});
+fb.addEventListener('pointermove',look);
+const fu=e=>{firing=false;fb.classList.remove('on');looks.delete(e.pointerId)};fb.addEventListener('pointerup',fu);fb.addEventListener('pointercancel',fu);
+$('#aim').addEventListener('pointerdown',e=>{e.preventDefault();toggleScope()});
+addEventListener('contextmenu',e=>e.preventDefault());
+addEventListener('keydown',e=>{keys[e.code]=true;if(e.code==='KeyQ'&&!e.repeat)toggleScope();if(e.code==='Space'){firing=state==='play';e.preventDefault()}});
+addEventListener('keyup',e=>{keys[e.code]=false;if(e.code==='Space')firing=false});
+$('#go').addEventListener('click',start);$('#again').addEventListener('click',start);
+
+/* ---------- loop ---------- */
+function collide(p,r=.5){
+  p.x=clamp(p.x,-40,40);p.z=clamp(p.z,-26,34);
+  for(const b of boxes){const cx=clamp(p.x,b.x0,b.x1),cz=clamp(p.z,b.z0,b.z1),dx=p.x-cx,dz=p.z-cz,d=Math.hypot(dx,dz);
+    if(d<r){if(d>1e-4){p.x=cx+dx/d*r;p.z=cz+dz/d*r}else{const o=[[p.x-b.x0,-1,0],[b.x1-p.x,1,0],[p.z-b.z0,0,-1],[b.z1-p.z,0,1]].sort((a,c)=>a[0]-c[0])[0];p.x+=o[1]*(o[0]+r);p.z+=o[2]*(o[0]+r)}}}
+  for(const c of circles){const dx=p.x-c.x,dz=p.z-c.z,d=Math.hypot(dx,dz),m=c.r+r;if(d<m&&d>1e-4){p.x=c.x+dx/d*m;p.z=c.z+dz/d*m}}
+}
+const ptr=$('#ptr'),cross=$('#cross'),hpEl=$('#hp');
+let last=performance.now(),clock=0;
+function update(dt){
+  clock+=dt;
+  if(state==='title'){const a=Math.sin(clock*.35)*.7;hero.position.set(0,0,22);hero.rotation.y=Math.PI;hero.visible=true;arm.rotation.x=0;
+    camera.position.set(Math.sin(a)*4.4,1.8,22+Math.cos(a)*4.4);camera.lookAt(0,.55,22);camera.fov=55;camera.updateProjectionMatrix()}
+  else{
+    if(state==='play'){
+      tPlay+=dt;sinceHit+=dt;if(sinceHit>4)hp=Math.min(100,hp+3*dt);
+      let mx=joy.x+(keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLeft?1:0),mz=joy.y+(keys.KeyS||keys.ArrowDown?1:0)-(keys.KeyW||keys.ArrowUp?1:0);
+      const len=Math.hypot(mx,mz);if(len>1){mx/=len;mz/=len}
+      const fx=-Math.sin(yaw),fz=-Math.cos(yaw),rx=Math.cos(yaw),rz=-Math.sin(yaw),sp=scoped?2.5:6.5;
+      pos.x+=(rx*mx-fx*mz)*sp*dt;pos.z+=(rz*mx-fz*mz)*sp*dt;collide(pos);
+      walk+=Math.min(len,1)*dt*11;const sw=Math.sin(walk)*.6*Math.min(len,1);legL.rotation.x=sw;legR.rotation.x=-sw;
+      fireCd-=dt;if(firing&&fireCd<=0){shoot();fireCd=scoped?.55:.13}
+      if(nextT>0){nextT-=dt;if(nextT<=0){nextT=-1;startWave(wave+1)}}
+      if(bossOpen&&!enemies.some(e=>e.boss))finish(true);
+    }
+    hero.position.copy(pos);hero.rotation.y=yaw;arm.rotation.x=pitch;hero.visible=!scoped;
+    const cp=Math.cos(pitch),dir=new V3(-Math.sin(yaw)*cp,Math.sin(pitch),-Math.cos(yaw)*cp);
+    if(scoped)camera.position.set(pos.x,1.68,pos.z).addScaledVector(dir,.4);
+    else{camera.position.set(pos.x,1.75,pos.z).addScaledVector(dir,-4.8);camera.position.x+=Math.cos(yaw)*1.05;camera.position.z-=Math.sin(yaw)*1.05;camera.position.y=Math.max(.4,camera.position.y+.6)}
+    camera.lookAt(tmp.copy(camera.position).add(dir));
+    const tf=scoped?15:62;if(Math.abs(camera.fov-tf)>.05){camera.fov+=(tf-camera.fov)*Math.min(1,dt*14);camera.updateProjectionMatrix()}
+  }
+  // enemies
+  let near=null,nd=1e9;
+  for(const e of enemies){const p=e.g.position;e.ph+=dt;
+    if(e.boss)p.set(Math.sin(e.ph*.35)*16,17.5+Math.sin(e.ph*1.3)*.8,-34);
+    else{e.retarget-=dt;if(e.retarget<=0||p.distanceTo(e.tgt)<.8)pickTarget(e);tmp.copy(e.tgt).sub(p);const d=tmp.length();if(d>.01)p.addScaledVector(tmp,Math.min(1,e.spd*dt/d));p.y+=Math.sin(e.ph*3)*.006}
+    e.g.lookAt(pos.x,1.4,pos.z);if(e.cd>0)e.cd-=dt;e.flash=Math.max(0,e.flash-dt*6);e.body.emissive.setRGB(e.flash,e.flash*.35,e.flash*.35);
+    if(state==='play'){e.fireT-=dt;if(e.fireT<=0&&p.y<20){const to=new V3(pos.x,1.1,pos.z),d0=to.clone().sub(p).normalize();
+      if(e.boss){for(const s of[-.13,0,.13])enemyShot(p.clone(),d0.clone().applyAxisAngle(T.Object3D.DefaultUp,s),11,10);e.fireT=bossOpen?R(1.6,2.4):R(3,4.5)}
+      else{enemyShot(p.clone(),d0,8,6);e.fireT=R(...WAVES[wave].fire)}sfx.enemy()}}
+    const dd=p.distanceToSquared(pos);if(dd<nd){nd=dd;near=e}}
+  // enemy shots
+  for(let i=shots.length-1;i>=0;i--){const s=shots[i];s.m.position.addScaledVector(s.v,dt);s.life-=dt;
+    const hit=state==='play'&&s.m.position.distanceTo(tmp.set(pos.x,1.1,pos.z))<.75;if(hit)hurt(s.dmg);
+    if(hit||s.life<=0||s.m.position.y<0){scene.remove(s.m);shots.splice(i,1)}}
+  for(let i=parts.length-1;i>=0;i--){const p=parts[i];p.v.y-=14*dt;p.m.position.addScaledVector(p.v,dt);p.m.rotation.x+=dt*8;p.life-=dt;if(p.m.position.y<.05){p.m.position.y=.05;p.v.multiplyScalar(.5)}if(p.life<=0){scene.remove(p.m);parts.splice(i,1)}}
+  for(let i=tracers.length-1;i>=0;i--){const t=tracers[i];t.life-=dt;t.m.material.opacity=Math.max(0,t.life/.08);if(t.life<=0){scene.remove(t.m);t.m.material.dispose();tracers.splice(i,1)}}
+  flashT-=dt;flash.visible=flashT>0&&!scoped;
+  hitT-=dt;cross.classList.toggle('hit',hitT>0);
+  if(bT>0){bT-=dt;if(bT<=0)$('#msg').classList.remove('on')}
+  if(fbT>0){fbT-=dt;if(fbT<=0)$('#fb').classList.remove('on')}
+  hpEl.style.width=hp+'%';
+  // off-screen pointer to nearest robot
+  if(state==='play'&&near){const v=near.g.position.clone().project(camera),behind=v.z>1;let x=v.x,y=v.y;if(behind){x=-x;y=-y}
+    if(!behind&&Math.abs(x)<.92&&Math.abs(y)<.92)ptr.style.display='none';
+    else{const W=innerWidth,H=innerHeight,a=Math.atan2(-y,x||1e-4);ptr.style.display='block';ptr.style.transform=`translate(${W/2+Math.cos(a)*(W/2-38)-13}px,${H/2+Math.sin(a)*(H/2-90)-11}px) rotate(${a+Math.PI/2}rad)`}}
+  else ptr.style.display='none';
+}
+function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;update(dt);renderer.render(scene,camera);requestAnimationFrame(frame)}
+for(let i=0;i<3;i++){const w=BANK['動物'][i*5];label(spawnDrone(),w[0])}
+$('#hint').addEventListener('click',()=>{if(state!=='play'||!target)return;say(target[0]);score=Math.max(0,score-30);combo=0;hud()});
+requestAnimationFrame(frame);
+const go=$('#go');go.disabled=false;go.textContent='開始任務';
+}
+}
+</script>
+</body>
+</html>

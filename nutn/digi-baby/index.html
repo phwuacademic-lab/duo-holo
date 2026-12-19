@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#b5473a">
+<title>南大數位寶寶</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 輕快、可愛的校園冒險，像一張府城的手繪導覽圖活了過來
+   IDEA: 臺南大學府城校區的 Q 版 3D 模型，旁邊跟著一隻會進化的數位寶寶
+   PICTURE: 全螢幕 Three.js 場景：紅樓為中心、鳳凰木沿路、操場與體育館
+   COLOUR and TYPE: 紅樓磚紅 #b5473a、鳳凰花橘 #ff6b35、數位青 #3cc8d8；Noto Sans TC 900/700
+   LAYOUT: 左上位置與小地圖、右上寶寶面板、下方提示與觸控按鈕 */
+:root{--brick:#b5473a;--flame:#ff6b35;--ink:#2b1d1a;--cream:#fff7ec;--cyan:#2bb3c8;color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;overflow:hidden;background:#9fd6f0;font:16px/1.5 "Noto Sans TC",system-ui,sans-serif;color:var(--ink);touch-action:none;user-select:none;-webkit-user-select:none}
+#c{position:fixed;inset:0;width:100%;height:100%;display:block}
+.hud{position:fixed;z-index:5}
+.pill{background:var(--cream);border:3px solid var(--ink);border-radius:999px;padding:4px 14px;font-weight:900;font-size:14px;box-shadow:0 3px 0 var(--ink)}
+#loc{top:12px;left:12px}
+#map{top:52px;left:12px;width:150px;height:150px;border-radius:50%;border:3px solid var(--ink);background:#bfe3a0;box-shadow:0 3px 0 var(--ink);cursor:pointer}
+#map.big{width:min(86vw,420px);height:min(86vw,420px);left:50%;top:50%;transform:translate(-50%,-50%);border-radius:24px;z-index:20}
+#pet{top:12px;right:12px;width:220px;background:var(--cream);border:3px solid var(--ink);border-radius:18px;padding:10px 12px;box-shadow:0 3px 0 var(--ink)}
+#pet b{font-size:20px;font-weight:900;color:var(--brick)}
+#pet small{display:block;font-size:13px;color:#6b5a52}
+.bar{height:10px;border-radius:6px;background:#e9dccb;overflow:hidden;margin:6px 0 4px;border:2px solid var(--ink)}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--cyan),#7ee3ea);transition:width .5s}
+#heart{color:var(--flame);letter-spacing:2px;font-size:15px}
+#petBtn{margin-top:6px;width:100%;min-height:40px;border:3px solid var(--ink);border-radius:12px;background:var(--flame);color:#fff;font:900 15px "Noto Sans TC",sans-serif;box-shadow:0 3px 0 var(--ink);cursor:pointer}
+#prompt{left:50%;bottom:110px;transform:translateX(-50%);display:none;white-space:nowrap}
+#bubble{position:fixed;z-index:4;transform:translate(-50%,-100%);background:#fff;border:3px solid var(--ink);border-radius:14px;padding:6px 12px;font-weight:700;font-size:14px;max-width:240px;display:none;pointer-events:none}
+#bubble:after{content:"";position:absolute;left:50%;bottom:-10px;margin-left:-8px;border:8px solid transparent;border-top-color:var(--ink);border-bottom:0}
+#card{left:50%;bottom:24px;transform:translateX(-50%);width:min(92vw,460px);background:var(--cream);border:3px solid var(--ink);border-radius:20px;padding:16px 18px;box-shadow:0 4px 0 var(--ink);display:none;z-index:15}
+#card h3{margin:0 0 4px;font-size:22px;font-weight:900;color:var(--brick)}
+#card p{margin:0 0 10px}
+#card .gain{color:var(--cyan);font-weight:900}
+#card button{min-height:44px;padding:0 22px;border:3px solid var(--ink);border-radius:12px;background:var(--ink);color:#fff;font:900 15px "Noto Sans TC",sans-serif;cursor:pointer}
+#toast{left:50%;top:18%;transform:translateX(-50%) scale(.8);opacity:0;transition:.35s;background:var(--flame);color:#fff;border:3px solid var(--ink);border-radius:16px;padding:10px 22px;font-weight:900;font-size:22px;white-space:nowrap;pointer-events:none;box-shadow:0 4px 0 var(--ink)}
+#toast.on{opacity:1;transform:translateX(-50%) scale(1)}
+#keys{left:12px;bottom:12px;font-size:13px;font-weight:700;background:rgba(255,247,236,.9);border-radius:12px;padding:6px 10px}
+#keys kbd{display:inline-block;background:var(--ink);color:#fff;border-radius:5px;padding:0 6px;margin-right:3px;font:700 12px system-ui}
+#touch{display:none}
+.touch #touch{display:block}.touch #keys{display:none}
+#joy{position:fixed;left:28px;bottom:36px;width:120px;height:120px;border-radius:50%;background:rgba(255,247,236,.45);border:3px solid rgba(43,29,26,.5);z-index:5;pointer-events:none}
+#knob{position:absolute;left:35px;top:35px;width:44px;height:44px;border-radius:50%;background:var(--cream);border:3px solid var(--ink)}
+.tb{position:fixed;z-index:6;width:68px;height:68px;border-radius:50%;border:3px solid var(--ink);background:var(--cream);font:900 16px "Noto Sans TC",sans-serif;box-shadow:0 3px 0 var(--ink)}
+#bJump{right:24px;bottom:40px}#bAct{right:104px;bottom:70px;background:var(--flame);color:#fff}
+#start{position:fixed;inset:0;z-index:30;display:grid;place-items:center;background:radial-gradient(circle at 50% 40%,rgba(255,247,236,.55),rgba(181,71,58,.55));padding:20px;text-align:center}
+#start h1{margin:0;font-size:clamp(40px,11vw,76px);line-height:1.05;font-weight:900;color:#fff;-webkit-text-stroke:3px var(--ink);paint-order:stroke fill;text-shadow:0 6px 0 var(--ink)}
+#start .rib{display:inline-block;margin:14px 0 10px;background:var(--brick);color:#fff;font-weight:900;padding:4px 18px;border-radius:8px;border:3px solid var(--ink)}
+#start p{margin:6px auto 18px;max-width:420px;font-weight:700;background:rgba(255,247,236,.92);border-radius:12px;padding:8px 12px;font-size:15px}
+#go{min-height:56px;padding:0 40px;border:3px solid var(--ink);border-radius:999px;background:#ffc53d;font:900 20px "Noto Sans TC",sans-serif;box-shadow:0 5px 0 var(--ink);cursor:pointer}
+#go:focus-visible,#petBtn:focus-visible,#card button:focus-visible{outline:3px solid var(--cyan);outline-offset:3px}
+#start small{display:block;margin-top:16px;color:#fff;font-weight:700;text-shadow:0 1px 2px #000}
+@media(max-width:600px){#pet{width:170px;padding:8px 10px}#pet b{font-size:17px}#map{width:110px;height:110px}#prompt{bottom:150px}}
+@media(prefers-reduced-motion:reduce){#toast{transition:none}}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="start"><div>
+  <h1>南大數位寶寶</h1>
+  <div class="rib">府城校區冒險・原型</div>
+  <p>你是數位系寶寶，帶著一顆數位蛋來到臺南大學。逛遍校園、收集數位碎片，讓牠孵化並一路進化。</p>
+  <button id="go">開始冒險</button>
+  <small>建築位置、外觀與比例為示意，依公開資料手工建模</small>
+</div></div>
+<div id="loc" class="hud pill">正門</div>
+<canvas id="map" class="hud" width="300" height="300" title="點一下放大地圖（M）"></canvas>
+<div id="pet" class="hud">
+  <b id="pName">數位蛋</b> <small id="pStage">等待孵化</small>
+  <div class="bar"><i id="pBar"></i></div>
+  <small id="pChip">數位碎片 0 / 17</small>
+  <div id="heart"></div>
+  <button id="petBtn">摸摸牠</button>
+</div>
+<div id="prompt" class="hud pill"></div>
+<div id="bubble"></div>
+<div id="toast" class="hud"></div>
+<div id="card" class="hud"><h3 id="cT"></h3><p id="cP"></p><p class="gain" id="cG"></p><button id="cX">繼續探索</button></div>
+<div id="keys" class="hud"><kbd>WASD</kbd>移動 <kbd>Shift</kbd>跑 <kbd>Space</kbd>跳 <kbd>E</kbd>查看 <kbd>F</kbd>摸摸 <kbd>M</kbd>地圖・拖曳轉視角</div>
+<div id="touch"><div id="joy"><div id="knob"></div></div><button class="tb" id="bAct">查看</button><button class="tb" id="bJump">跳</button></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const isTouch=matchMedia('(pointer:coarse)').matches||'ontouchstart' in window;
+if(isTouch)document.body.classList.add('touch');
+
+/* ---------- 存檔 ---------- */
+let store={};try{store=JSON.parse(localStorage.getItem('nutn-digi')||'{}')}catch(e){}
+const got=new Set(store.got||[]);let mood=store.mood??3;
+const save=()=>{try{localStorage.setItem('nutn-digi',JSON.stringify({got:[...got],mood}))}catch(e){}};
+
+/* ---------- 場景 ---------- */
+const renderer=new THREE.WebGLRenderer({canvas:$('c'),antialias:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+const scene=new THREE.Scene();
+scene.background=new THREE.Color(0x9fd6f0);scene.fog=new THREE.Fog(0x9fd6f0,110,260);
+const camera=new THREE.PerspectiveCamera(55,1,0.1,600);
+scene.add(new THREE.HemisphereLight(0xffffff,0x8a7a5a,0.75));
+const sun=new THREE.DirectionalLight(0xfff1d6,0.85);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);
+Object.assign(sun.shadow.camera,{left:-50,right:50,top:50,bottom:-50,near:1,far:220});sun.shadow.bias=-0.0008;
+scene.add(sun,sun.target);
+const M=c=>new THREE.MeshToonMaterial({color:c});
+const B=c=>new THREE.MeshBasicMaterial({color:c});
+function mesh(geo,mat,x=0,y=0,z=0,parent=scene){const m=new THREE.Mesh(geo,mat);m.position.set(x,y,z);m.castShadow=m.receiveShadow=true;parent.add(m);return m}
+function flat(w,d,color,x,z,y=0.02){const m=new THREE.Mesh(new THREE.PlaneGeometry(w,d),M(color));m.rotation.x=-Math.PI/2;m.position.set(x,y,z);m.receiveShadow=true;scene.add(m);return m}
+
+/* 地面、道路 */
+flat(600,600,0x8ccf62,0,0,0);
+flat(196,232,0xa9d97a,0,15,0.01);
+flat(14,226,0xe9dfcc,0,15);                 // 南北主軸
+flat(170,10,0xe9dfcc,0,-32);flat(170,10,0xe9dfcc,0,52);
+flat(64,26,0xf1e7d4,0,-36,0.03);            // 紅樓前廣場
+flat(240,16,0x6d7177,0,-112,0.02);          // 樹林街二段
+for(let x=-110;x<=110;x+=8)flat(4,0.5,0xffffff,x,-112,0.04);
+
+/* 立面貼圖 */
+function rr(g,x,y,w,h,r){g.beginPath();g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.closePath()}
+function facade(base,win,rows,o={}){
+  const c=document.createElement('canvas');c.width=c.height=256;const g=c.getContext('2d');
+  g.fillStyle=base;g.fillRect(0,0,256,256);const cols=2,cw=128,rh=256/rows;
+  for(let j=0;j<rows;j++){
+    if(o.band){g.fillStyle=o.band;g.fillRect(0,j*rh,256,rh*.1)}
+    for(let i=0;i<cols;i++){const x=i*cw+cw*.24,y=j*rh+rh*.28,w=cw*.52,h=rh*.56;g.fillStyle=win;
+      if(o.arch){g.beginPath();g.moveTo(x,y+h);g.lineTo(x,y+w/2);g.arc(x+w/2,y+w/2,w/2,Math.PI,0);g.lineTo(x+w,y+h);g.closePath();g.fill();g.strokeStyle=o.band||'#fff';g.lineWidth=5;g.stroke()}
+      else{g.fillRect(x,y,w,h);g.fillStyle='rgba(255,255,255,.35)';g.fillRect(x,y,w,h*.2)}}}
+  return c}
+const solids=[],spots=[];
+function building(o){
+  const cv=facade(o.color,o.win||'#3f5b74',o.floors||3,o);
+  const side=n=>{const t=new THREE.CanvasTexture(cv);t.wrapS=THREE.RepeatWrapping;t.repeat.set(Math.max(1,Math.round(n/7)),1);return new THREE.MeshToonMaterial({map:t})};
+  const roof=M(o.roof||0xd9d2c5);
+  const m=mesh(new THREE.BoxGeometry(o.w,o.h,o.d),[side(o.d),side(o.d),roof,roof,side(o.w),side(o.w)],o.x,o.h/2,o.z);
+  mesh(new THREE.BoxGeometry(o.w+.6,.6,o.d+.6),M(o.trim||0xf4efe6),o.x,o.h+.3,o.z);
+  solids.push({x:o.x,z:o.z,w:o.w,d:o.d});
+  return m}
+function label(txt,x,y,z,col='#b5473a'){
+  const c=document.createElement('canvas'),g=c.getContext('2d'),f='900 44px "Noto Sans TC",sans-serif';
+  g.font=f;const w=Math.ceil(g.measureText(txt).width)+56;c.width=w;c.height=76;
+  g.font=f;g.fillStyle='#2b1d1a';rr(g,0,0,w,76,38);g.fill();g.fillStyle='#fff7ec';rr(g,4,4,w-8,68,34);g.fill();
+  g.fillStyle=col;g.textAlign='center';g.textBaseline='middle';g.fillText(txt,w/2,40);
+  const s=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c),depthTest:false}));
+  s.scale.set(w/76*2.2,2.2,1);s.position.set(x,y,z);s.renderOrder=10;scene.add(s);return s}
+
+/* ---------- 地點資料（資訊點會給數位碎片） ---------- */
+const PLACES=[
+ {id:'gate',name:'正門・樹林街',x:0,z:-100,r:9,text:'府城校區的北側校門在樹林街二段上，一旁就是南大附小。歡迎來到臺南大學！'},
+ {id:'red',name:'紅樓',x:0,z:-55,w:52,d:12,h:11,floors:2,color:'#b5473a',win:'#4a3434',band:'#efe6d6',arch:true,roof:0x6f6a66,
+  text:'日治時期臺南師範學校的本館，紅磚、拱窗和白色飾帶是府城校區最有代表性的畫面。學校最早借用三山國王廟上課，後來遷到赤崁樓，再搬到樹林街現址。'},
+ {id:'cz',name:'誠正大樓',x:-50,z:-12,w:22,d:18,h:27,floors:7,color:'#e6e2da',roof:0xbdb6aa,text:'校內的高樓之一，五樓有副校長室和孔子學廊。'},
+ {id:'gz',name:'格致樓',x:50,z:-12,w:26,d:14,h:17,floors:5,color:'#efe0c4',text:'電算中心的機房設在這棟，整個校園網路從這裡連出去。數位蛋好像對這裡特別有感覺……'},
+ {id:'qm',name:'啟明苑',x:-50,z:30,w:28,d:16,h:13,floors:3,color:'#f1d9bb',text:'特殊教育學系的辦公室、特教中心和輔導中心都在這裡。'},
+ {id:'sc',name:'思誠樓',x:50,z:30,w:20,d:14,h:12,floors:3,color:'#dce6e8',text:'數位學習科技學系的教室和實驗室在這棟。這裡就是數位系寶寶（也就是你）的老家！'},
+ {id:'ya',name:'雅音樓',x:-68,z:-72,w:20,d:12,h:10,floors:3,color:'#f5efe4',text:'靠近正門的系館，裡面傳出練琴的聲音。'},
+ {id:'art',name:'美術館',x:68,z:-72,w:18,d:14,h:9,floors:2,color:'#ffffff',win:'#7aa0b8',text:'校內的展覽空間，常有學生作品展。'},
+ {id:'gym',name:'體育館',x:50,z:90,w:30,d:24,h:12,floors:2,color:'#d6dde4',text:'室內球場和體育課的據點，下雨天大家都往這裡跑。'},
+ {id:'track',name:'操場',x:-38,z:90,r:16,text:'繞一圈跑道吧！數位寶寶最喜歡追著你跑。'},
+ {id:'south',name:'南側校門',x:0,z:126,r:9,text:'南側校門接健康路一段 170 巷，附近的「體育公園（臺南大學）」站可以搭 5 路、0 左公車。'}
+];
+const TOTAL=PLACES.length+6;
+
+/* ---------- 建築 ---------- */
+for(const p of PLACES){if(p.w){building(p);label(p.name,p.x,p.h+(p.id==='red'?11:3.5),p.z)}else label(p.name,p.x,p.id==='track'?5:9,p.z,'#2b1d1a');spots.push(p)}
+// 紅樓中央塔、屋頂、門廊
+building({x:0,z:-55,w:12,d:15,h:17,floors:3,color:'#b5473a',win:'#4a3434',band:'#efe6d6',arch:true,roof:0x6f6a66});
+const hip=()=>new THREE.ConeGeometry(Math.SQRT1_2,1,4).rotateY(Math.PI/4);
+mesh(hip(),M(0x6f6a66),0,13.1,-55).scale.set(53,3.4,13);
+mesh(hip(),M(0x5d6f66),0,20.1,-55).scale.set(13,5,16);
+building({x:0,z:-46.5,w:9,d:4,h:6,floors:1,color:'#b5473a',win:'#4a3434',band:'#efe6d6',arch:true});
+// 體育館弧形屋頂
+const dome=mesh(new THREE.CylinderGeometry(15.5,15.5,24.6,24,1,false,Math.PI/2,Math.PI),M(0x8aa3b5),50,12.6,90);dome.rotation.x=Math.PI/2;dome.scale.z=.35;
+// 正門
+const gateM=M(0xb5473a);
+mesh(new THREE.BoxGeometry(2.4,6,2.4),gateM,-9,3,-98);mesh(new THREE.BoxGeometry(2.4,6,2.4),gateM,9,3,-98);
+solids.push({x:-9,z:-98,w:2.4,d:2.4},{x:9,z:-98,w:2.4,d:2.4});
+{const c=document.createElement('canvas');c.width=512;c.height=96;const g=c.getContext('2d');g.fillStyle='#fff7ec';g.fillRect(0,0,512,96);g.fillStyle='#b5473a';g.font='900 58px "Noto Sans TC",serif';g.textAlign='center';g.textBaseline='middle';g.fillText('國立臺南大學',256,52);
+ const sm=new THREE.MeshToonMaterial({map:new THREE.CanvasTexture(c)});mesh(new THREE.BoxGeometry(20.4,2.6,1.2),[gateM,gateM,gateM,gateM,sm,sm],0,7.2,-98)}
+// 圍牆
+for(const [x1,x2,z] of [[-98,-10.5,-98],[10.5,98,-98],[-98,-6,128],[6,98,128]]){const w=x2-x1;mesh(new THREE.BoxGeometry(w,1.8,1),M(0xd9b49a),(x1+x2)/2,.9,z);solids.push({x:(x1+x2)/2,z,w,d:1})}
+for(const x of [-98,98]){mesh(new THREE.BoxGeometry(1,1.8,226),M(0xd9b49a),x,.9,15);solids.push({x,z:15,w:1,d:226})}
+mesh(new THREE.BoxGeometry(1.4,3.4,1.4),gateM,-6,1.7,128);mesh(new THREE.BoxGeometry(1.4,3.4,1.4),gateM,6,1.7,128);
+// 操場
+{const tk=new THREE.Mesh(new THREE.RingGeometry(.78,1,64),M(0xc8553d));tk.rotation.x=-Math.PI/2;tk.scale.set(22,15,1);tk.position.set(-38,.05,90);tk.receiveShadow=true;scene.add(tk);
+ const fd=new THREE.Mesh(new THREE.CircleGeometry(.78,64),M(0x6fbf4f));fd.rotation.x=-Math.PI/2;fd.scale.set(22,15,1);fd.position.set(-38,.06,90);fd.receiveShadow=true;scene.add(fd)}
+
+/* 樹（鳳凰木＋一般樹） */
+const inSolid=(x,z,m)=>solids.some(s=>Math.abs(x-s.x)<s.w/2+m&&Math.abs(z-s.z)<s.d/2+m);
+const treePos=[];
+for(let z=-92;z<=122;z+=9)for(const x of [-10,10])if(!inSolid(x,z,3)&&Math.abs(z+36)>14)treePos.push([x,z]);
+for(let x=-90;x<=90;x+=10)for(const z of [-40,-24,44,60])if(Math.abs(x)>14&&!inSolid(x,z,3))treePos.push([x,z]);
+for(let i=0;i<70;i++){const x=(Math.random()*2-1)*90,z=-90+Math.random()*212;if(!inSolid(x,z,4)&&Math.abs(x)>12&&Math.abs(z+32)>8&&Math.abs(z-52)>8&&!(Math.hypot((x+38)/24,(z-90)/17)<1))treePos.push([x,z])}
+{const n=treePos.length,trunk=new THREE.InstancedMesh(new THREE.CylinderGeometry(.3,.45,2.6,6),M(0x7a5236),n),crown=new THREE.InstancedMesh(new THREE.SphereGeometry(2.2,8,6),M(0xffffff),n);
+ const d=new THREE.Object3D(),col=new THREE.Color();
+ treePos.forEach(([x,z],i)=>{const s=.8+Math.random()*.5;d.position.set(x,1.3*s,z);d.scale.set(s,s,s);d.updateMatrix();trunk.setMatrixAt(i,d.matrix);
+  d.position.set(x,3.6*s,z);d.scale.set(s*1.25,s*.8,s*1.25);d.updateMatrix();crown.setMatrixAt(i,d.matrix);
+  col.set(Math.random()<.35?0xff6b35:(Math.random()<.5?0x5aa846:0x4b9a3c));crown.setColorAt(i,col)});
+ trunk.castShadow=crown.castShadow=true;scene.add(trunk,crown);
+ for(const [x,z] of treePos)solids.push({x,z,w:.9,d:.9})}
+
+/* 數位碎片 */
+const CHIPS=[[-20,-80],[30,-38],[-75,0],[75,45],[-12,70],[80,115]].map(([x,z],i)=>({id:'c'+i,x,z}));
+const chipMat=new THREE.MeshBasicMaterial({color:0x3cc8d8}),chipGeo=new THREE.OctahedronGeometry(.75);
+for(const c of CHIPS){c.m=mesh(chipGeo,chipMat,c.x,1.6,c.z);c.m.castShadow=false;c.ring=new THREE.Mesh(new THREE.RingGeometry(.9,1.15,24),new THREE.MeshBasicMaterial({color:0x3cc8d8,transparent:true,opacity:.5}));c.ring.rotation.x=-Math.PI/2;c.ring.position.set(c.x,.08,c.z);scene.add(c.ring);if(got.has(c.id))c.m.visible=c.ring.visible=false}
+
+/* ---------- 玩家 ---------- */
+const RED=0xd9352a,RED2=0xb82a20,glows=[],balls=[];
+function rod(g,x1,y1,x2,y2,r,mat){const l=Math.hypot(x2-x1,y2-y1);const c=mesh(new THREE.CylinderGeometry(r,r,l,8),mat,(x1+x2)/2,(y1+y2)/2,0,g);c.rotation.z=-Math.atan2(x2-x1,y2-y1);
+  mesh(new THREE.SphereGeometry(r,8,6),mat,x1,y1,0,g);mesh(new THREE.SphereGeometry(r,8,6),mat,x2,y2,0,g);return c}
+function powerIcon(g,y,z,r){
+  const disc=mesh(new THREE.CylinderGeometry(r,r,.06,24),B(0x111318),0,y,z,g);disc.rotation.x=Math.PI/2;
+  const mat=new THREE.MeshBasicMaterial({color:0x3d7df0});glows.push({mat});
+  const ring=new THREE.Mesh(new THREE.TorusGeometry(r*.58,r*.11,6,24,Math.PI*2-.9),mat);ring.rotation.z=Math.PI/2+.45;ring.position.set(0,y,z+.04);g.add(ring);
+  const bar=new THREE.Mesh(new THREE.BoxGeometry(r*.2,r*.6,.03),mat);bar.position.set(0,y+r*.32,z+.05);g.add(bar)}
+/* 玩家：數位系寶寶 */
+const player=new THREE.Group();scene.add(player);
+const body=new THREE.Group();body.position.y=1.75;player.add(body);
+{const red=M(RED),red2=M(RED2),g=body;
+  mesh(new THREE.SphereGeometry(.85,24,18),red,0,0,0,g);
+  const rim=mesh(new THREE.SphereGeometry(.66,24,16),M(0xe9b57c),0,-.05,.6,g);rim.scale.z=.42;
+  const face=mesh(new THREE.SphereGeometry(.64,24,16),M(0xf8d39a),0,.02,.65,g);face.scale.z=.42;
+  for(const s of [-1,1]){mesh(new THREE.SphereGeometry(.075,10,8),B(0x111111),s*.29,.07,.9,g);
+    const bl=mesh(new THREE.SphereGeometry(.09,10,8),B(0xf59a90),s*.35,-.1,.88,g);bl.scale.set(1.3,.6,.4)}
+  const mouth=new THREE.Mesh(new THREE.TorusGeometry(.13,.022,6,14,1.3),B(0x111111));mouth.position.set(.02,-.04,.92);mouth.rotation.z=Math.PI+1.05;g.add(mouth);
+  rod(g,0,.82,.06,1.12,.055,red);rod(g,.06,1.12,.3,1.2,.06,red);rod(g,.06,1.12,.02,1.38,.055,red);rod(g,.02,1.38,-.26,1.46,.06,red);
+  const ball=mesh(new THREE.SphereGeometry(.12,12,10),B(0xf5cf2e),-.32,1.78,0,g);ball.castShadow=false;balls.push(ball);
+  mesh(new THREE.CylinderGeometry(.3,.42,.62,16),red,0,-1.12,0,g);
+  powerIcon(g,-1.1,.4,.21)}
+const limb=(x,y)=>{const p=new THREE.Group();p.position.set(x,y,0);body.add(p);return p};
+const armL=limb(-.25,-.9),armR=limb(.25,-.9),legL=limb(-.16,-1.38),legR=limb(.16,-1.38);
+for(const [a,s] of [[armL,-1],[armR,1]]){rod(a,0,0,s*.55,.3,.13,M(RED));mesh(new THREE.SphereGeometry(.16,10,8),M(RED2),s*.6,.33,0,a)}
+for(const [l,s] of [[legL,-1],[legR,1]])rod(l,0,0,s*.08,-.24,.13,M(RED));
+player.position.set(0,0,-82);
+
+/* ---------- 數位寶寶（原創角色） ---------- */
+const STAGES=[{n:'數位蛋',d:'等待孵化',need:0},{n:'小南',d:'嫩芽期',need:1},{n:'南光',d:'成長期',need:6},{n:'鳳凰木靈',d:'完全期',need:12}];
+const pet=new THREE.Group();scene.add(pet);
+const forms=[];
+function eyes(g,r,y,z,sp){for(const s of [-1,1]){mesh(new THREE.SphereGeometry(r,10,8),B(0x1b1b1b),s*sp,y,z,g);mesh(new THREE.SphereGeometry(r*.38,8,6),B(0xffffff),s*sp+r*.3,y+r*.35,z+r*.75,g)}}
+{const g=new THREE.Group();const e=mesh(new THREE.SphereGeometry(.7,18,14),M(0xf6f1e7),0,0,0,g);e.scale.y=1.3;
+ for(let i=0;i<9;i++){const a=i*2.4,b=.3+(i%3)*.45;const s=mesh(new THREE.BoxGeometry(.18,.18,.06),B(0x3cc8d8),Math.cos(a)*Math.sin(b+.6)*.7,Math.cos(b+.6)*.85-.1,Math.sin(a)*Math.sin(b+.6)*.7,g);s.lookAt(0,0,0)}
+ forms.push(g)}
+{const g=new THREE.Group();mesh(new THREE.SphereGeometry(.6,18,14),M(0x4fd1d9),0,0,0,g);const be=mesh(new THREE.SphereGeometry(.42,14,10),M(0xfff1d6),0,-.12,.28,g);be.scale.z=.6;
+ eyes(g,.11,.12,.5,.2);mesh(new THREE.CylinderGeometry(.03,.03,.4),M(0x2b1d1a),0,.75,0,g);mesh(new THREE.SphereGeometry(.12,10,8),B(0xffd23f),0,.98,0,g);forms.push(g)}
+{const g=new THREE.Group();mesh(new THREE.SphereGeometry(.8,20,16),M(0x2bb3c8),0,0,0,g);const be=mesh(new THREE.SphereGeometry(.56,14,10),M(0xffb36b),0,-.18,.38,g);be.scale.z=.6;
+ eyes(g,.14,.15,.68,.27);for(const s of [-1,1]){const ear=mesh(new THREE.ConeGeometry(.24,.7,8),M(0x2bb3c8),s*.45,.8,0,g);ear.rotation.z=-s*.4;mesh(new THREE.SphereGeometry(.1,8,6),B(0xffd23f),s*.62,1.18,0,g)}
+ const tail=mesh(new THREE.ConeGeometry(.2,.8,8),M(0xffb36b),0,-.2,-.85,g);tail.rotation.x=-1.9;forms.push(g)}
+{const g=new THREE.Group();mesh(new THREE.SphereGeometry(1,22,18),M(0xff6b35),0,0,0,g);const be=mesh(new THREE.SphereGeometry(.7,16,12),M(0xfff1d6),0,-.22,.48,g);be.scale.z=.6;
+ eyes(g,.16,.2,.85,.32);for(let i=0;i<5;i++){const a=(i-2)*.42;const p=mesh(new THREE.ConeGeometry(.2,.9,8),M(0xe83f2c),Math.sin(a)*.6,1.05,Math.cos(a)*.1-.1,g);p.rotation.z=-a*.9}
+ for(const s of [-1,1]){const w=mesh(new THREE.SphereGeometry(.6,12,8),M(0x5aa846),s*1.15,.2,-.2,g);w.scale.set(.25,.7,1.1);w.rotation.z=s*.5}
+ const halo=new THREE.Mesh(new THREE.TorusGeometry(1.4,.05,6,40),B(0xffd23f));halo.rotation.x=Math.PI/2;halo.position.y=-.9;g.add(halo);forms.push(g)}
+forms.forEach(f=>{f.visible=false;pet.add(f)});
+let stage=-1,petPop=0;
+const stageOf=n=>STAGES.reduce((a,s,i)=>n>=s.need?i:a,0);
+pet.position.set(1.6,1.2,-84);
+
+/* ---------- UI ---------- */
+let bubbleT=0;
+function say(t,sec=4){const b=$('bubble');b.textContent=t;b.style.display='block';bubbleT=sec}
+let toastT;function toast(t){const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>e.classList.remove('on'),2200)}
+function refresh(announce){
+  const n=got.size,s=stageOf(n);
+  if(s!==stage){const prev=stage;stage=s;forms.forEach((f,i)=>f.visible=i===s);
+    if(announce&&prev>=0){petPop=1;burst();toast(prev===0?'數位蛋孵化了！':'進化！'+STAGES[prev].n+' → '+STAGES[s].n);
+      say(['嗨！我叫小南，謝謝你把我孵出來！','我變成南光了！感覺跑得更快了！','鳳凰木靈！我長出鳳凰花冠了！'][s-1],5)}}
+  $('pName').textContent=STAGES[stage].n;$('pStage').textContent=STAGES[stage].d;
+  const nx=STAGES[stage+1];
+  $('pChip').textContent='數位碎片 '+n+' / '+TOTAL+(nx?'・再 '+(nx.need-n)+' 片'+(stage?'進化':'孵化'):'・全部收集完成');
+  $('pBar').style.width=(n/TOTAL*100)+'%';
+  $('heart').textContent='心情 '+'♥'.repeat(mood)+'♡'.repeat(5-mood)}
+function refreshLabel(){$('pName').textContent=STAGES[stage].n;$('pStage').textContent=STAGES[stage].d+'（示範）'}
+function gain(id){if(got.has(id))return false;got.add(id);save();refresh(true);return true}
+
+let cardOpen=false;
+function openCard(p){const isNew=gain(p.id);$('cT').textContent=p.name;$('cP').textContent=p.text;
+  $('cG').textContent=isNew?'＋1 數位碎片':'已經來過了';$('card').style.display='block';cardOpen=true;
+  if(p.id==='gz'&&stage>0)setTimeout(()=>say('這裡的訊號好熟悉……我是不是從這裡的網路誕生的？',5),300);if(p.id==='sc'&&stage>0)setTimeout(()=>say('這裡就是你的系館耶！',5),300)}
+function closeCard(){$('card').style.display='none';cardOpen=false}
+$('cX').onclick=closeCard;
+
+function petIt(){if(stage===0){say('（蛋輕輕晃了一下）');petPop=.6;return}
+  mood=Math.min(5,mood+1);save();refresh();petPop=1;petJump=1;
+  say(['嘿嘿，好癢！','再摸一下嘛～','最喜歡你了！','我們去下一棟樓吧！'][Math.floor(Math.random()*4)])}
+$('petBtn').onclick=petIt;
+
+/* 進化粒子 */
+const bursts=[];
+function burst(){const n=60,pos=new Float32Array(n*3),vel=[];for(let i=0;i<n;i++){vel.push(new THREE.Vector3(Math.random()-.5,Math.random()*.8+.2,Math.random()-.5).multiplyScalar(8))}
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(pos,3));
+  const p=new THREE.Points(g,new THREE.PointsMaterial({color:0xffd23f,size:.35,transparent:true}));p.position.copy(pet.position);scene.add(p);bursts.push({p,vel,t:0})}
+
+/* ---------- 輸入 ---------- */
+const keys={};let yaw=Math.PI,pitch=.5,dist=13,vy=0,petJump=0;
+addEventListener('keydown',e=>{keys[e.code]=true;
+  if(e.code==='KeyE'){cardOpen?closeCard():tryAct()}
+  if(e.code==='Space'){jump();e.preventDefault()}
+  if(e.code==='KeyF')petIt();
+  if(e.code==='KeyM')$('map').classList.toggle('big');
+  if(e.code==='Escape')closeCard();
+  if(location.hash==='#demo'&&/^Digit[0-3]$/.test(e.code)){stage=+e.code[5];forms.forEach((f,i)=>f.visible=i===stage);petPop=1;refreshLabel()}});
+addEventListener('keyup',e=>keys[e.code]=false);
+function jump(){if(player.position.y<=0.001)vy=9}
+$('map').onclick=()=>$('map').classList.toggle('big');
+const joy={id:null,x:0,y:0,ox:0,oy:0},drag={id:null,x:0,y:0};
+const cv=$('c');
+cv.addEventListener('pointerdown',e=>{
+  if(isTouch&&e.clientX<innerWidth*.45&&e.clientY>innerHeight*.4&&joy.id===null){joy.id=e.pointerId;joy.ox=e.clientX;joy.oy=e.clientY;joy.x=joy.y=0}
+  else if(drag.id===null){drag.id=e.pointerId;drag.x=e.clientX;drag.y=e.clientY}});
+addEventListener('pointermove',e=>{
+  if(e.pointerId===joy.id){let dx=e.clientX-joy.ox,dy=e.clientY-joy.oy;const l=Math.hypot(dx,dy),m=45;if(l>m){dx*=m/l;dy*=m/l}joy.x=dx/m;joy.y=dy/m;$('knob').style.transform=`translate(${dx}px,${dy}px)`}
+  if(e.pointerId===drag.id){yaw-=(e.clientX-drag.x)*.006;pitch=Math.min(1.2,Math.max(.12,pitch+(e.clientY-drag.y)*.004));drag.x=e.clientX;drag.y=e.clientY}});
+const up=e=>{if(e.pointerId===joy.id){joy.id=null;joy.x=joy.y=0;$('knob').style.transform=''}if(e.pointerId===drag.id)drag.id=null};
+addEventListener('pointerup',up);addEventListener('pointercancel',up);
+cv.addEventListener('wheel',e=>{dist=Math.min(26,Math.max(7,dist+e.deltaY*.01))},{passive:true});
+$('bJump').addEventListener('pointerdown',e=>{e.stopPropagation();jump()});
+$('bAct').addEventListener('pointerdown',e=>{e.stopPropagation();cardOpen?closeCard():tryAct()});
+
+/* ---------- 互動判定 ---------- */
+function spotDist(p){const P=player.position;if(p.w){const dx=Math.max(Math.abs(P.x-p.x)-p.w/2,0),dz=Math.max(Math.abs(P.z-p.z)-p.d/2,0);return Math.hypot(dx,dz)}return Math.max(0,Math.hypot(P.x-p.x,P.z-p.z)-p.r)}
+let near=null;
+function tryAct(){if(near)openCard(near)}
+
+/* ---------- 小地圖 ---------- */
+const mc=$('map').getContext('2d');
+function drawMap(){const s=300/240,X=x=>150+x*s,Z=z=>150+(z-15)*s;
+  mc.fillStyle='#bfe3a0';mc.fillRect(0,0,300,300);mc.fillStyle='#efe5d2';
+  mc.fillRect(X(-7),Z(-98),14*s,226*s);mc.fillRect(X(-85),Z(-37),170*s,10*s);mc.fillRect(X(-85),Z(47),170*s,10*s);
+  mc.fillStyle='#c8553d';mc.beginPath();mc.ellipse(X(-38),Z(90),22*s,15*s,0,0,Math.PI*2);mc.fill();
+  for(const p of PLACES)if(p.w){mc.fillStyle=p.id==='red'?'#b5473a':'#8b7f74';mc.fillRect(X(p.x-p.w/2),Z(p.z-p.d/2),p.w*s,p.d*s)}
+  for(const p of PLACES)if(!got.has(p.id)){mc.fillStyle='#ff6b35';mc.beginPath();mc.arc(X(p.x),Z(p.z),5,0,7);mc.fill()}
+  for(const c of CHIPS)if(!got.has(c.id)){mc.fillStyle='#2bb3c8';mc.beginPath();mc.arc(X(c.x),Z(c.z),4,0,7);mc.fill()}
+  mc.save();mc.translate(X(player.position.x),Z(player.position.z));mc.rotate(-player.rotation.y+Math.PI);
+  mc.fillStyle='#2b1d1a';mc.beginPath();mc.moveTo(0,-9);mc.lineTo(6,7);mc.lineTo(-6,7);mc.closePath();mc.fill();mc.restore();
+  mc.fillStyle='#2b1d1a';mc.font='900 18px "Noto Sans TC",sans-serif';mc.fillText('N',143,22)}
+
+/* ---------- 主迴圈 ---------- */
+const clock=new THREE.Clock(),tmp=new THREE.Vector3();let walkT=0,idleT=8,started=false,mapT=0;
+function collide(P,r){for(const s of solids){const cx=Math.max(s.x-s.w/2,Math.min(P.x,s.x+s.w/2)),cz=Math.max(s.z-s.d/2,Math.min(P.z,s.z+s.d/2));
+  let dx=P.x-cx,dz=P.z-cz,l=Math.hypot(dx,dz);
+  if(l<r){if(l<1e-4){const ox=s.w/2-Math.abs(P.x-s.x),oz=s.d/2-Math.abs(P.z-s.z);if(ox<oz)P.x+=Math.sign(P.x-s.x||1)*(ox+r);else P.z+=Math.sign(P.z-s.z||1)*(oz+r)}
+   else{P.x=cx+dx/l*r;P.z=cz+dz/l*r}}}}
+function loop(){
+  requestAnimationFrame(loop);const dt=Math.min(clock.getDelta(),.05),t=clock.elapsedTime;const P=player.position;
+  // 移動
+  let ix=0,iz=0;if(started&&!cardOpen){ix=(keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLeft?1:0)+joy.x;iz=(keys.KeyS||keys.ArrowDown?1:0)-(keys.KeyW||keys.ArrowUp?1:0)+joy.y}
+  const il=Math.min(1,Math.hypot(ix,iz));
+  if(il>.08){const a=Math.atan2(ix,iz)+yaw;const run=keys.ShiftLeft||keys.ShiftRight||il>.95&&isTouch&&Math.hypot(joy.x,joy.y)>.98;const sp=(run?12:7)*il;
+    P.x+=Math.sin(a)*sp*dt;P.z+=Math.cos(a)*sp*dt;let d=a-player.rotation.y;d=Math.atan2(Math.sin(d),Math.cos(d));player.rotation.y+=d*Math.min(1,dt*12);walkT+=dt*sp*1.4}
+  else walkT*=.85;
+  collide(P,.8);
+  vy-=24*dt;P.y=Math.max(0,P.y+vy*dt);if(P.y===0)vy=0;
+  const sw=Math.sin(walkT)*.7*Math.min(1,il*2);legL.rotation.x=sw;legR.rotation.x=-sw;armL.rotation.x=-sw;armR.rotation.x=sw;
+  // 寶寶跟隨
+  const ry=player.rotation.y;tmp.set(P.x+Math.cos(ry)*1.8-Math.sin(ry)*1.6,0,P.z-Math.sin(ry)*1.8-Math.cos(ry)*1.6);
+  pet.position.x+=(tmp.x-pet.position.x)*Math.min(1,dt*4);pet.position.z+=(tmp.z-pet.position.z)*Math.min(1,dt*4);
+  petJump=Math.max(0,petJump-dt*2);
+  const baseY=stage===0?0.95:1.3+stage*.15;pet.position.y=baseY+Math.sin(t*3)*(stage===0?.03:.15)+Math.sin(petJump*Math.PI)*1.2+P.y*.5;
+  pet.lookAt(P.x,pet.position.y,P.z);
+  if(stage===0)pet.rotation.z=Math.sin(t*5)*.12;
+  petPop=Math.max(0,petPop-dt*1.5);const sc=1+Math.sin(petPop*Math.PI)*.45;pet.scale.set(sc,sc,sc);
+  for(const b of balls)b.position.y+=Math.sin(t*4+b.position.x)*.004;
+  for(const gl of glows)gl.mat.color.setHSL(.6,.85,.55+Math.sin(t*3)*.08);
+  const rg=forms[stage]&&forms[stage].userData.ring;if(rg){rg.rotation.z=t;rg.scale.setScalar(1+Math.sin(t*3)*.06)}
+  // 碎片
+  for(const c of CHIPS)if(c.m.visible){c.m.rotation.y=t*2;c.m.position.y=1.6+Math.sin(t*3+c.x)*.3;
+    if(Math.hypot(P.x-c.x,P.z-c.z)<1.8&&P.y<2.5){c.m.visible=c.ring.visible=false;gain(c.id);toast('＋1 數位碎片');}}
+  // 粒子
+  for(let i=bursts.length-1;i>=0;i--){const b=bursts[i];b.t+=dt;const a=b.p.geometry.attributes.position;
+    b.vel.forEach((v,k)=>{v.y-=9*dt;a.setXYZ(k,a.getX(k)+v.x*dt,a.getY(k)+v.y*dt,a.getZ(k)+v.z*dt)});a.needsUpdate=true;b.p.material.opacity=1-b.t;if(b.t>1){scene.remove(b.p);bursts.splice(i,1)}}
+  // 地點
+  near=null;let best=1e9,locName='校園步道';
+  for(const p of spots){const d=spotDist(p);if(d<4&&d<best){best=d;near=p}if(d<14)locName=p.name}
+  $('loc').textContent=near?near.name:locName;
+  const pr=$('prompt');if(near&&!cardOpen&&started){pr.style.display='block';pr.textContent=(isTouch?'點「查看」':'按 E 查看')+'・'+near.name+(got.has(near.id)?'':'（有碎片）')}else pr.style.display='none';
+  // 閒聊
+  if(started&&stage>0){idleT-=dt;if(idleT<0){idleT=16+Math.random()*10;const left=PLACES.filter(p=>!got.has(p.id));
+    say(left.length?'還沒去過「'+left[Math.floor(Math.random()*left.length)].name+'」耶，要去看看嗎？':(CHIPS.some(c=>!got.has(c.id))?'地圖上還有藍色的數位碎片！':'我們把府城校區都逛完了！'))}}
+  // 對話泡泡
+  const bb=$('bubble');if(bubbleT>0){bubbleT-=dt;tmp.copy(pet.position);tmp.y+=1.6+stage*.3;tmp.project(camera);
+    if(tmp.z<1){bb.style.left=((tmp.x+1)/2*innerWidth)+'px';bb.style.top=((1-tmp.y)/2*innerHeight)+'px'}if(bubbleT<=0)bb.style.display='none'}
+  // 相機與陰影
+  const cp=Math.cos(pitch);camera.position.set(P.x+Math.sin(yaw)*cp*dist,P.y+2+Math.sin(pitch)*dist,P.z+Math.cos(yaw)*cp*dist);
+  if(!started){const a=t*.12;camera.position.set(Math.sin(a)*70,38,-55+Math.cos(a)*70);camera.lookAt(0,6,-40)}else camera.lookAt(P.x,P.y+2,P.z);
+  sun.position.set(P.x+40,80,P.z+30);sun.target.position.set(P.x,0,P.z);
+  mapT-=dt;if(mapT<0){drawMap();mapT=.1}
+  renderer.render(scene,camera)}
+function resize(){renderer.setSize(innerWidth,innerHeight,false);camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix()}
+addEventListener('resize',resize);resize();
+refresh(false);loop();
+
+$('go').onclick=()=>{$('start').style.display='none';started=true;yaw=Math.PI;
+  say(stage===0?'（數位蛋在背包旁邊晃呀晃）收集數位碎片就能孵化喔！':'我們繼續探索吧！',5);
+  if(stage===0)setTimeout(()=>toast('提示：走到建築旁按 E，或撿藍色碎片'),2600)};
+}
+</script>
+</body>
+</html>

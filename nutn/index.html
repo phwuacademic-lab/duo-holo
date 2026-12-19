@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>把校園做成會玩的網頁｜臺南大學 Vibe Coding 實作課</title>
+<meta name="claude:search" content="以國立臺南大學府城校區為題材的 vibe coding 手把手實作課程網站。五個案例由簡入繁：紙雕校門、走得動的 3D 校園與數位寶寶、新生的一天與迷霧探險地圖、紅樓保衛戰與南大末日遊戲、擴增實境導覽與開放街圖 3D 街廓。每個案例有可複製的逐步提示詞與能直接操作的體驗區，作品展廳內嵌九件完整作品，另有 3D 校園一天之內的版本演進。紅樓磚紅主色、米白紙感的研習講義風格。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Noto+Serif+TC:wght@700;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fbf6ee,#17130f);--ink:light-dark(#2a1d17,#f4ece2);--soft:light-dark(#6b5a50,#bcae9f);--card:light-dark(#fff,#241d18);--line:light-dark(#eadbc8,#3b3129);--brick:#b5473a;--cream:#f6ead6;--c1:#c8782e;--c2:#2f8f5b;--c3:#2a7fb8;--c4:#6a43c2;--c5:#a8842a}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.75 "Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;overflow-x:clip}
+h1,h2,h3{line-height:1.18;margin:0 0 .4em;font-weight:900}h2{font-size:clamp(28px,5vw,42px);font-family:"Noto Serif TC",serif}h3{font-size:20px;font-weight:700}
+.w{max-width:1180px;margin:0 auto;padding:0 18px}section{padding:56px 0}
+html{scroll-padding-top:64px;scroll-behavior:smooth}
+button,.btn{font:inherit;font-weight:700;border:0;border-radius:12px;padding:10px 18px;min-height:44px;cursor:pointer;background:var(--ink);color:var(--bg);text-decoration:none;display:inline-flex;align-items:center;gap:6px}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(--brick);outline-offset:2px}
+button.ghost{background:transparent;color:var(--ink);border:2px solid var(--line)}
+input{font:inherit;font-size:16px;border:2px solid var(--line);border-radius:12px;padding:8px 12px;min-height:44px;background:var(--card);color:var(--ink);width:100%}
+.muted{color:var(--soft)}.tag{font-size:13px;color:var(--soft)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+
+nav.top{position:sticky;top:0;z-index:5;background:var(--brick);color:var(--cream);border-bottom:3px solid #7c2a20}
+nav.top .w{display:flex;gap:4px;overflow-x:auto;white-space:nowrap;padding-block:6px}
+nav.top a{color:var(--cream);text-decoration:none;font-weight:700;padding:8px 12px;border-radius:10px;flex:none}
+nav.top a:hover{background:var(--cream);color:var(--brick)}
+.hero{background:var(--brick) repeating-linear-gradient(0deg,transparent 0 22px,rgba(0,0,0,.06) 22px 24px);color:var(--cream);padding:40px 0 56px}
+.hero .w{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:36px;align-items:center}
+.hero h1{font-size:clamp(34px,6vw,54px);line-height:1.1;font-family:"Noto Serif TC",serif}
+.hero p{font-size:18px;max-width:34em}
+.hero .meta{display:flex;flex-wrap:wrap;gap:8px 18px;font-weight:700;margin:18px 0 22px}
+.hero .btn{background:var(--cream);color:var(--brick)}
+.hero .btn.o{background:transparent;color:var(--cream);border:2px solid var(--cream)}
+.tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.tile{display:block;background:#fffaf2;color:#2a1d17;text-decoration:none;border:2px solid #2a1d17;border-radius:18px;padding:12px;box-shadow:6px 6px 0 #5e2219;transition:transform .15s}
+.tile:hover{transform:translate(-2px,-2px)}
+.tile:last-child{grid-column:1/-1}
+.tile svg{width:100%;height:auto;display:block;border-radius:10px}
+.tile:last-child svg{aspect-ratio:auto;max-height:92px}
+.tile b{display:block;font-size:17px;margin-top:6px}.tile span{font-size:14px;color:#6b5a50}
+@media(max-width:820px){.hero .w{grid-template-columns:minmax(0,1fr)}}
+
+#hall{background:#241712;color:#f4ece2}
+#hall .muted{color:#d2c2b2}
+.htabs{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 14px}
+.htabs button{background:transparent;color:#f4ece2;border:2px solid #5a4337;border-radius:999px;min-height:40px;padding:6px 14px}
+.htabs button[aria-pressed=true]{background:var(--hc);border-color:var(--hc);color:#fff}
+.frame{position:relative;border-radius:18px;overflow:hidden;border:3px solid var(--hc,var(--brick));background:#000;height:min(78vh,720px)}
+.frame iframe{width:100%;height:100%;border:0;display:block;background:#fff}
+.frame .alt{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:20px;color:#f4ece2}
+.hbar{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;justify-content:space-between;margin-top:12px}
+.hbar .btn{background:var(--hc);color:#fff}
+
+.plan{display:grid;gap:10px;margin-top:22px}
+.row{display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:14px;align-items:center}
+.row .t{font-weight:700;font-variant-numeric:tabular-nums}
+.bar{border-radius:12px;padding:10px 14px;color:#fff;font-weight:700}
+.bar small{display:block;font-weight:400;opacity:.92;font-size:14px}
+.order{margin-top:26px;background:var(--card);border:2px solid var(--line);border-radius:16px;padding:16px 20px}
+@media(max-width:560px){.row{grid-template-columns:minmax(0,1fr);gap:4px}.bar{width:100%!important}}
+
+#method{background:var(--card);border-block:2px solid var(--line)}
+.four{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin:24px 0}
+.four div{border-top:6px solid var(--brick);padding-top:12px}
+.four b{font-size:40px;line-height:1;display:block;color:var(--brick);font-weight:900;font-family:"Noto Serif TC",serif}
+.formula{background:var(--brick);color:var(--cream);border-radius:16px;padding:18px 22px;font-size:17px}
+.formula code{background:var(--cream);color:#2a1d17;border-radius:6px;padding:1px 6px;font-family:inherit}
+@media(max-width:760px){.four{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+.tl{list-style:none;margin:22px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px}
+.tl li{background:var(--card);border:2px solid var(--line);border-radius:14px;padding:12px 14px;position:relative}
+.tl li .tm{font-weight:900;color:var(--brick);font-variant-numeric:tabular-nums}
+.tl li b{display:block}.tl li a{font-size:14px;font-weight:700;color:var(--brick)}
+.tl li p{margin:4px 0 6px;font-size:14px;color:var(--soft)}
+.lesson{margin-top:18px;border-left:5px solid var(--brick);padding-left:14px}
+
+.case{border-top:2px solid var(--line)}
+.band{color:#fff;border-radius:22px;padding:24px 26px;margin-bottom:26px}
+.band h2{margin-bottom:.2em}.band p{margin:0;max-width:52em;opacity:.95}
+.band .k{display:inline-block;background:rgba(0,0,0,.2);border-radius:999px;padding:2px 12px;font-size:14px;font-weight:700;margin-bottom:10px}
+.band a{color:#fff;font-weight:700;display:inline-block;margin:10px 18px 0 0}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:30px;align-items:start}
+@media(max-width:900px){.cols{grid-template-columns:minmax(0,1fr)}}
+ol.steps{list-style:none;padding:0;margin:0;counter-reset:s}
+ol.steps li{counter-increment:s;position:relative;padding:0 0 22px 52px}
+ol.steps li::before{content:counter(s);position:absolute;left:0;top:0;width:38px;height:38px;border-radius:50%;background:var(--c);color:#fff;font-weight:900;display:grid;place-items:center}
+ol.steps li::after{content:"";position:absolute;left:18px;top:42px;bottom:4px;width:2px;background:var(--line)}
+ol.steps li:last-child::after{display:none}
+ol.steps b{font-size:17px}
+.p{position:relative;background:var(--card);border:2px dashed var(--c);border-radius:12px;padding:12px 14px;margin:8px 0 0;white-space:pre-wrap;font:15px/1.65 "Noto Sans TC",sans-serif}
+.p .cp{position:absolute;top:6px;right:6px;min-height:34px;padding:4px 10px;font-size:13px;background:var(--c);color:#fff;border-radius:8px}
+.p::before{content:"提示詞";display:block;font-size:13px;font-weight:700;color:var(--c);margin-bottom:2px}
+.demo{background:var(--card);border:3px solid var(--c);border-radius:20px;padding:18px}
+.demo>h3{color:var(--c)}
+@media(min-width:901px){.demo{position:sticky;top:70px}}
+details.trap{margin-top:8px;background:var(--card);border-radius:12px;border:2px solid var(--line);padding:10px 14px}
+details.trap summary{font-weight:700;cursor:pointer}
+.actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;align-items:center}
+.cbtn{background:var(--c);color:#fff}
+.msg{font-size:15px;margin:10px 0 0;padding:8px 12px;border-radius:10px;background:light-dark(#fbefe2,#33271f);min-height:2.6em}
+canvas.cv{width:100%;display:block;border-radius:14px;touch-action:none}
+
+/* 案例一：紙雕 */
+#case-1{--c:var(--c1)}
+.pop{perspective:900px;height:250px;display:grid;place-items:end center;background:linear-gradient(#cfe7f3,#f3e6cf);border-radius:14px;overflow:hidden;user-select:none}
+.base{position:relative;width:92%;height:70px;background:#e9d3a8;border-top:3px solid #c49a5a;transform-style:preserve-3d;transform:rotateX(28deg);transform-origin:bottom}
+.pc{position:absolute;bottom:62px;transform-origin:bottom center;transform:rotateX(-92deg);transition:transform .7s cubic-bezier(.3,1.5,.5,1);cursor:pointer;filter:drop-shadow(3px 4px 0 rgba(60,30,10,.22))}
+.pop.open .pc{transform:rotateX(0)}
+.pc.bounce{animation:bn .45s}
+@keyframes bn{30%{transform:rotateX(-24deg)}70%{transform:rotateX(6deg)}}
+.pc svg{display:block;width:100%;height:auto}
+[hidden]{display:none!important}
+
+/* 案例二：走校園 */
+#case-2{--c:var(--c2)}
+.pad{display:grid;grid-template-columns:repeat(3,48px);grid-template-rows:repeat(2,48px);gap:6px;justify-content:center;margin-top:10px}
+.pad button{padding:0;min-height:0;border-radius:12px;background:var(--c);color:#fff;font-size:20px;touch-action:none}
+.pad .u{grid-column:2}.pad .l{grid-column:1;grid-row:2}.pad .d{grid-column:2;grid-row:2}.pad .r{grid-column:3;grid-row:2}
+.egg{display:flex;gap:12px;align-items:center;margin-top:10px}
+.egg .e{font-size:40px;line-height:1}
+.meter{flex:1;height:12px;border-radius:99px;background:var(--line);overflow:hidden}.meter i{display:block;height:100%;background:var(--c);width:0;transition:width .3s}
+
+/* 案例三：迷霧 */
+#case-3{--c:var(--c3)}
+
+/* 案例四：單字射擊 */
+#case-4{--c:var(--c4)}
+.sky{position:relative;height:260px;border-radius:14px;overflow:hidden;background:linear-gradient(#2a1f5c,#7a4fb8 60%,#c66a4f);}
+.sky .rh{position:absolute;left:0;right:0;bottom:0;height:60px;background:repeating-linear-gradient(90deg,#9b3b30 0 30px,#b5473a 30px 60px);border-top:4px solid #6e241b}
+.sky .zh{position:absolute;top:10px;left:0;right:0;text-align:center;color:#fff;font-size:24px;font-weight:900;text-shadow:0 2px 0 #000}
+.drone{position:absolute;min-height:0;padding:8px 14px;border-radius:14px;background:#fff;color:#2a1d17;border:3px solid #1d1440;font-size:18px;animation:fl 3s ease-in-out infinite alternate;box-shadow:0 6px 0 #1d1440}
+.drone::before{content:"";position:absolute;left:50%;top:-14px;width:36px;height:8px;margin-left:-18px;border-radius:9px;background:#c9c3e8;border:2px solid #1d1440}
+.drone.hit{background:#6bd18a}.drone.miss{background:#f08a7a}
+@keyframes fl{to{transform:translateY(16px)}}
+.hud{display:flex;gap:18px;font-weight:700;margin-top:10px;flex-wrap:wrap}
+
+/* 案例五：座標 */
+#case-5{--c:var(--c5)}
+.out{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 14px;margin-top:12px;font-variant-numeric:tabular-nums}
+.out dt{color:var(--soft)}.out dd{margin:0;font-weight:700}
+.comp{display:flex;gap:16px;align-items:center;margin-top:12px}
+.comp svg{width:110px;height:110px;flex:none}
+
+#more{background:var(--card);border-block:2px solid var(--line)}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:18px;--c:var(--brick)}
+.grid3>div{border:2px solid var(--line);border-radius:16px;padding:16px;background:var(--bg)}
+@media(max-width:860px){.grid3{grid-template-columns:minmax(0,1fr)}}
+.tips{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 30px;margin-top:16px}
+.tips div{border-left:5px solid var(--brick);padding-left:14px}
+@media(max-width:700px){.tips{grid-template-columns:minmax(0,1fr)}}
+footer{background:var(--brick);color:var(--cream);padding:28px 0;font-weight:700}
+footer a{color:var(--cream)}
+</style>
+</head>
+<body>
+
+<nav class="top" aria-label="章節"><div class="w">
+<a href="#hall">作品展廳</a><a href="#plan">課程規劃</a><a href="#method">四步心法</a><a href="#evolve">一天七個版本</a><a href="#case-1">紙雕校門</a><a href="#case-2">走得動的校園</a><a href="#case-3">任務與探險</a><a href="#case-4">遊戲化學習</a><a href="#case-5">真實地圖與 AR</a><a href="#more">延伸題目</a><a href="#tips">注意事項</a>
+</div></nav>
+
+<header class="hero"><div class="w">
+<div>
+<h1>把校園做成<br>會玩的網頁</h1>
+<p>這是一套以國立臺南大學府城校區為題材的 vibe coding 實作課：不用先學程式，用說話的方式請 AI 把紅樓、思誠樓、啓明苑變成可以走、可以闖關、可以拿手機導覽的網頁。五個案例都是在 Claude 上實際做出來的作品，附上照著貼就能做的提示詞，以及在本頁就能玩的體驗區。</p>
+<div class="meta"><span>對象：師資生、數位系學生、中小學教師</span><span>時數：4 小時（可拆兩次）</span><span>工具：Claude</span><span>先備：會打字、手機拍得了照片</span></div>
+<a class="btn" href="#hall">先玩作品</a> <a class="btn o" href="#plan">看課程規劃</a>
+</div>
+<div class="tiles">
+<a class="tile" href="#case-1"><svg viewBox="0 0 160 80" aria-hidden="true"><rect width="160" height="80" fill="#fdf0dc"/><rect y="62" width="160" height="18" fill="#e9d3a8"/><path d="M30 62V30h100v32" fill="#b5473a"/><path d="M24 30h112l-8-12H32z" fill="#7c2a20"/><rect x="66" y="42" width="28" height="20" fill="#f6ead6"/><g fill="#f6ead6"><rect x="38" y="38" width="10" height="10"/><rect x="112" y="38" width="10" height="10"/></g><circle cx="14" cy="48" r="10" fill="#2f8f5b"/><rect x="13" y="52" width="3" height="10" fill="#7a5230"/></svg><b>案例一　紙雕校門</b><span>一個場景，點了會彈</span></a>
+<a class="tile" href="#case-2"><svg viewBox="0 0 160 80" aria-hidden="true"><rect width="160" height="80" fill="#e2f2e6"/><rect x="14" y="12" width="44" height="26" fill="#b5473a"/><rect x="96" y="10" width="50" height="22" fill="#d8cfc0"/><rect x="92" y="48" width="44" height="22" fill="#e8c9a0"/><path d="M36 66C60 50 80 60 104 38" stroke="#f2c94c" stroke-width="4" fill="none" stroke-dasharray="6 5"/><circle cx="36" cy="66" r="8" fill="#d23b2f"/><circle cx="36" cy="64" r="4" fill="#fde2cc"/><ellipse cx="60" cy="58" rx="7" ry="9" fill="#fff" stroke="#2f8f5b" stroke-width="2"/></svg><b>案例二　走得動的校園</b><span>3D 校園、搖桿、數位寶寶</span></a>
+<a class="tile" href="#case-3"><svg viewBox="0 0 160 80" aria-hidden="true"><rect width="160" height="80" fill="#dcebf6"/><rect x="18" y="14" width="34" height="22" fill="#b5473a"/><rect x="94" y="40" width="44" height="26" fill="#d8cfc0"/><rect width="160" height="80" fill="#5b6a7d" opacity=".8" style="mask:radial-gradient(circle at 46px 34px,transparent 26px,#000 27px)"/><circle cx="46" cy="34" r="27" fill="none" stroke="#fff" stroke-width="2" stroke-dasharray="4 4"/><text x="118" y="34" font-size="20" font-weight="900" fill="#fff" text-anchor="middle">?</text></svg><b>案例三　任務與探險</b><span>新生的一天、迷霧地圖</span></a>
+<a class="tile" href="#case-4"><svg viewBox="0 0 160 80" aria-hidden="true"><rect width="160" height="80" fill="#5a3aa8"/><rect y="62" width="160" height="18" fill="#b5473a"/><g fill="#fff" stroke="#1d1440" stroke-width="2"><rect x="16" y="20" width="40" height="18" rx="5"/><rect x="96" y="12" width="46" height="18" rx="5"/></g><text x="36" y="33" font-size="10" text-anchor="middle" font-weight="700">apple</text><text x="119" y="25" font-size="10" text-anchor="middle" font-weight="700">library</text><circle cx="80" cy="48" r="9" fill="none" stroke="#ffd23f" stroke-width="2.5"/><path d="M80 36v24M68 48h24" stroke="#ffd23f" stroke-width="2"/></svg><b>案例四　遊戲化學習</b><span>紅樓保衛戰、南大末日</span></a>
+<a class="tile" href="#case-5"><svg viewBox="0 0 320 80" aria-hidden="true"><rect width="320" height="80" fill="#f6ecd2"/><g fill="#d6c7a5"><rect x="20" y="30" width="30" height="30"/><rect x="60" y="20" width="40" height="40"/><rect x="110" y="34" width="26" height="26"/><rect x="146" y="14" width="36" height="46"/></g><path d="M0 64h200" stroke="#a8842a" stroke-width="4"/><rect x="226" y="8" width="44" height="66" rx="8" fill="#2a1d17"/><rect x="230" y="14" width="36" height="52" rx="3" fill="#cfe7f3"/><path d="M248 60l0-30m0 0l-7 8m7-8l7 8" stroke="#c8962e" stroke-width="4" fill="none"/><text x="290" y="46" font-size="12" font-weight="700" fill="#a8842a" text-anchor="middle">GPS</text></svg><b>案例五　真實地圖與擴增實境</b><span>開放街圖 3D 街廓、手機 AR 導覽</span></a>
+</div>
+</div></header>
+
+<section id="hall"><div class="w">
+<h2>作品展廳：九件完整作品，直接在這裡玩</h2>
+<p class="muted">下面每個分頁都是課程案例的完整成品，不用另開網頁就能操作。3D 作品在手機上比較吃效能，想要更大的畫面或要用相機、定位，請按「全螢幕開啟」。</p>
+<div class="htabs" id="htabs"></div>
+<div class="frame" id="hframe"></div>
+<div class="hbar"><span id="hdesc"></span><a class="btn" id="hopen" href="#">全螢幕開啟 →</a></div>
+</div></section>
+
+<section id="plan"><div class="w">
+<h2>4 小時，從一張紙雕走到整座校園</h2>
+<p class="muted">順序刻意從「一個點了會動的場景」開始，再讓角色在校園裡走起來，接著加上任務和遊戲規則，最後接上真實地圖與手機相機。每一段都是：先玩成品 5 分鐘 → 跟著提示詞做 → 換成自己學校或自己系館的版本。</p>
+<div class="plan">
+<div class="row"><span class="t">0:00–0:20</span><div class="bar" style="background:#2a1d17;width:30%">暖身<small>什麼是 vibe coding、四步心法、看 3D 校園一天七個版本</small></div></div>
+<div class="row"><span class="t">0:20–0:55</span><div class="bar" style="background:var(--c1);width:55%">案例一：紙雕校門<small>學會：用程式畫立體場景、點擊互動、音效</small></div></div>
+<div class="row"><span class="t">0:55–1:40</span><div class="bar" style="background:var(--c2);width:65%">案例二：走得動的校園<small>學會：鍵盤與搖桿移動、靠近建築跳介紹、養成角色</small></div></div>
+<div class="row"><span class="t">1:40–1:50</span><div class="bar" style="background:#8a7d72;width:16%">休息</div></div>
+<div class="row"><span class="t">1:50–2:35</span><div class="bar" style="background:var(--c3);width:65%">案例三：任務與探險<small>學會：章節任務、導引路線、迷霧與探索進度</small></div></div>
+<div class="row"><span class="t">2:35–3:15</span><div class="bar" style="background:var(--c4);width:60%">案例四：遊戲化學習<small>學會：把單字題目放進射擊遊戲、計分、發音</small></div></div>
+<div class="row"><span class="t">3:15–3:45</span><div class="bar" style="background:var(--c5);width:50%">案例五：真實地圖與擴增實境<small>學會：開放街圖、座標換算、相機與定位權限</small></div></div>
+<div class="row"><span class="t">3:45–4:00</span><div class="bar" style="background:#2a1d17;width:22%">成果分享<small>互掃 QR Code 試玩</small></div></div>
+</div>
+<div class="order"><b>拆成兩次上課的建議：</b>第一次做案例一到三（在電腦教室就能完成，重點是場景與任務設計）；第二次做案例四、五（需要手機、要出門走一趟校園，最好安排在白天）。</div>
+</div></section>
+
+<section id="method"><div class="w">
+<h2>四步心法：找、說、走、改</h2>
+<div class="four">
+<div><b>找</b><h3>先蒐集素材</h3>校園平面圖、建築照片、教室配置圖、要介紹的文字。AI 只看得到你給它的東西，素材越完整，蓋出來越像。</div>
+<div><b>說</b><h3>把情境講清楚</h3>誰要玩、用什麼裝置、玩完要學會什麼。說「大一新生用手機找到思誠樓 F302」比說「做一個 3D 校園」有用十倍。</div>
+<div><b>走</b><h3>親自走一遍</h3>當玩家玩第一版：走得順不順、建築方位對不對、手機卡不卡，記下來。做 AR 的話一定要真的到現場。</div>
+<div><b>改</b><h3>一次改一件事</h3>「鐘樓加高」「把角色換成數位系吉祥物」，小步修改最不容易壞掉，每一版都保留下來。</div>
+</div>
+<div class="formula"><b>校園網頁萬用提示詞公式：</b> <code>我要做給＿＿玩</code> ＋ <code>場景是＿＿校區的＿＿、＿＿</code> ＋ <code>玩家可以＿＿（走、點、射、拍）</code> ＋ <code>達成＿＿就會＿＿</code> ＋ <code>使用裝置是＿＿</code> ＋ <code>附上平面圖／照片</code></div>
+</div></section>
+
+<section id="evolve"><div class="w">
+<h2>一天七個版本：3D 校園是這樣長出來的</h2>
+<p class="muted">12 月 1 日這一天，臺南大學 3D 校園從第一版一路改到街景版，接著長出紙雕校門與數位寶寶。每一版只多做一件事，這正是 vibe coding 最好用的節奏。點連結可以打開當時的版本（時間為最後修改時間）。</p>
+<ol class="tl">
+<li><span class="tm">09:37</span><b>第一版</b><p>府城校區立體地圖，數位系吉祥物可以走動。</p><a href="https://claude.ai/artifact/9xUdUkPxhVf7WCbizch2Sv">打開這一版 →</a></li>
+<li><span class="tm">09:47</span><b>鐘樓更新版</b><p>依照片把百年鐘樓改得更像。</p><a href="https://claude.ai/artifact/92L4NhVWC9TZq3LEZAwjQf">打開這一版 →</a></li>
+<li><span class="tm">09:55</span><b>人物選擇版</b><p>出發前可以挑選角色。</p><a href="https://claude.ai/artifact/DuFzC4nzYCMauMAAgj9FtG">打開這一版 →</a></li>
+<li><span class="tm">10:02</span><b>文薈・文萃・中山館版</b><p>補上更多系館。</p><a href="https://claude.ai/artifact/1zYEENdtZwHpTqUKktZfHH">打開這一版 →</a></li>
+<li><span class="tm">10:16</span><b>操場・宿舍區版</b><p>校園往後延伸到操場與宿舍。</p><a href="https://claude.ai/artifact/CpMAREjz4qHV5MLzhfHkwZ">打開這一版 →</a></li>
+<li><span class="tm">10:43</span><b>整合版</b><p>把前面幾版的建築合在一起。</p><a href="https://claude.ai/artifact/9PoDFvenLjm6pr4YYw6STK">打開這一版 →</a></li>
+<li><span class="tm">12:58</span><b>街景版</b><p>換成人眼高度的街景視角。</p><a href="https://claude.ai/artifact/Qbdeo84ZzFDepqHWzdoZuQ">打開這一版 →</a></li>
+<li><span class="tm">15:14</span><b>紙雕校門</b><p>換個風格：同一座校門做成立體紙雕卡。</p><a href="https://claude.ai/artifact/5ab9ugDT4KDBHXfjvQyceH">打開這一版 →</a></li>
+<li><span class="tm">15:55</span><b>南大數位寶寶</b><p>加入會孵化、會進化的數位寶寶。</p><a href="https://claude.ai/artifact/Lg5TfuAqGuX3vWDoExStwx">打開這一版 →</a></li>
+</ol>
+<p class="lesson"><b>給學員的提醒：</b>不要一開口就要「全校區、有劇情、有遊戲、能 AR」。先讓一棟樓站起來、一個人走起來，滿意了再說下一句。每一版都留著，改壞了隨時回得去。</p>
+</div></section>
+
+<!-- 案例一 -->
+<section class="case" id="case-1"><div class="w">
+<div class="band" style="background:var(--c1)"><span class="k">案例一｜最容易上手</span><h2>紙雕校門：一張會立起來的卡片</h2><p>只做一個場景：校門、紅樓、樹和人像立體賀卡一樣從紙上立起來，拖曳可以轉角度，點任何一個物件它會再彈一次。不需要地圖、不需要角色控制，最適合第一次體驗「用說的就做出 3D」。</p><a href="https://phwuacademic-lab.github.io/duo-holo/nutn/paper-gate/">開啟完整作品 →</a></div>
+<div class="cols">
+<div>
+<ol class="steps">
+<li><b>說清楚風格，做出第一版</b><pre class="p">請用 three.js 做一個網頁：國立臺南大學的校門做成立體紙雕卡片，像打開賀卡時紙片一片片立起來。顏色用紅磚、米白、樹綠，紙片邊緣要有薄薄的白邊和柔和的陰影。拖曳畫面可以轉角度。</pre></li>
+<li><b>給它照片，讓它更像</b><pre class="p">附上兩張校門和紅樓的照片。請依照片調整造型：校門的柱子與招牌文字「國立臺南大學」、紅樓的拱窗和屋頂。比例可以示意，但要一眼認得出來。</pre></li>
+<li><b>加上互動</b><pre class="p">點建築、樹或人的時候，那一片紙要像彈簧一樣再彈一次。右下角加「重新展開」按鈕，讓整張卡片收起來再立一次。</pre></li>
+<li><b>加上聲音</b><pre class="p">加上翻紙和紙片立起來的音效，用 Web Audio 直接合成，不要載入音檔。預設關閉，按「音效：開／關」切換。</pre></li>
+<li><b>收尾發布</b><pre class="p">在畫面下方加一行小字「造型是示意，不是實際比例」。手機上也要能用手指拖曳旋轉。然後發布這個網頁。</pre></li>
+</ol>
+<details class="trap"><summary>常見卡關</summary><p>畫面一片黑：可能是裝置不支援 WebGL，請 AI「開不了 3D 時顯示一段說明文字」。<br>中文招牌變成方塊：請 AI「等字型載入完成後才畫招牌文字」。<br>手機很燙：請 AI「降低陰影品質、沒有互動時暫停重畫」。</p></details>
+</div>
+<div class="demo">
+<h3>體驗區：把卡片打開</h3>
+<p class="tag">按「展開」讓紙片立起來；點任何一片，它會再彈一次。</p>
+<div class="pop" id="pop"><div class="base" id="popBase"></div></div>
+<div class="actions"><button class="cbtn" id="popBtn">展開</button><button class="ghost" id="popSnd" aria-pressed="false">音效：關</button></div>
+</div>
+</div>
+</div></section>
+
+<!-- 案例二 -->
+<section class="case" id="case-2"><div class="w">
+<div class="band" style="background:var(--c2)"><span class="k">案例二｜讓角色走起來</span><h2>走得動的校園：3D 校園與數位寶寶</h2><p>玩家化身數位系吉祥物（紅帽子、天線、胸口是電源鍵），用鍵盤或手機搖桿在府城校區走動，走到建築門口就跳出介紹。南大數位寶寶再加一層養成：帶著一顆數位蛋逛校園、收集碎片，讓牠孵化並一路進化。</p><a href="https://phwuacademic-lab.github.io/duo-holo/nutn/campus-3d/">開啟 3D 校園 →</a><a href="https://phwuacademic-lab.github.io/duo-holo/nutn/digi-baby/">開啟數位寶寶 →</a></div>
+<div class="cols">
+<div>
+<ol class="steps">
+<li><b>先蓋三棟樓</b><pre class="p">請用 three.js 做一個可以走動的 3D 校園網頁，地點是國立臺南大學府城校區。第一版只要三棟建築：紅樓、思誠樓、啓明苑，位置依我附上的校園平面圖擺放。畫風是明亮可愛的 Q 版，紅磚紅、校園綠、天空藍。</pre></li>
+<li><b>放進主角</b><pre class="p">主角是數位系吉祥物：紅色帽兜、頭上一根天線、胸口有電源鍵圖案。電腦用 WASD 或方向鍵走路、按住 Shift 跑步；手機在左下角出現虛擬搖桿。拖曳畫面可以轉鏡頭，鏡頭跟在主角後面。</pre></li>
+<li><b>靠近就介紹</b><pre class="p">主角走到建築門口時，下方跳出一張介紹卡：建築名稱、一句話介紹、裡面有哪些系（思誠樓是數位學習科技學系，啓明苑有特教系和幼教系）。介紹文字集中放在程式最上面，方便我之後自己改。</pre></li>
+<li><b>加上數位寶寶</b><pre class="p">加一個養成系統：玩家一開始帶著一顆數位蛋，校園各處藏著數位碎片，收集越多蛋就會裂開、孵化、進化。右上角顯示寶寶的樣子和碎片數量，可以按「摸摸牠」互動。進度要存在瀏覽器裡，下次打開還在。</pre></li>
+<li><b>一次加一區</b><pre class="p">請在原本的校園再加上百年鐘樓、文薈樓、文萃樓、中山館、操場與宿舍區，其他功能都不要動。</pre></li>
+</ol>
+<details class="trap"><summary>常見卡關</summary><p>主角穿牆：請 AI「建築加上碰撞範圍，不能穿過去」。<br>方位整個顛倒：在提示詞裡講清楚「平面圖上方是北邊，正門朝＿＿」。<br>手機搖桿和轉鏡頭打架：請 AI「左半邊螢幕給搖桿、右半邊拖曳轉鏡頭」。</p></details>
+</div>
+<div class="demo">
+<h3>體驗區：帶數位蛋逛校園</h3>
+<p class="tag">方向鍵、WASD 或下方按鈕移動。走到建築旁就會看到介紹，逛完五個地點蛋就會孵化。</p>
+<canvas class="cv" id="walk" width="640" height="380" aria-label="校園俯視圖，角色可以移動" tabindex="0"></canvas>
+<div class="pad" id="pad"><button class="u" data-d="0,-1" aria-label="往上">▲</button><button class="l" data-d="-1,0" aria-label="往左">◀</button><button class="d" data-d="0,1" aria-label="往下">▼</button><button class="r" data-d="1,0" aria-label="往右">▶</button></div>
+<div class="egg"><span class="e" id="eggE" aria-hidden="true">🥚</span><div style="flex:1"><b id="eggT">數位蛋：等待孵化</b><div class="meter"><i id="eggM"></i></div></div></div>
+<p class="msg" id="walkMsg" aria-live="polite">從正門出發，先去紅樓看看吧。</p>
+</div>
+</div>
+</div></section>
+
+<!-- 案例三 -->
+<section class="case" id="case-3"><div class="w">
+<div class="band" style="background:var(--c3)"><span class="k">案例三｜加上任務</span><h2>新生的一天與南大探險地圖</h2><p>能走之後，給玩家一個理由走。「新生的一天」從 07:50 報到走到 17:40 夕陽，黃色路線把新生從大門帶到思誠樓 F302，七章闖關收集寶物；「南大探險地圖」反過來，整張地圖蓋滿迷霧，走過的地方才會亮起來，靠近問號解開地標，迷霧裡還藏著寶箱。</p><a href="https://phwuacademic-lab.github.io/duo-holo/nutn/freshman-day/">開啟新生的一天 →</a><a href="https://phwuacademic-lab.github.io/duo-holo/nutn/explore-map/">開啟探險地圖 →</a></div>
+<div class="cols">
+<div>
+<ol class="steps">
+<li><b>先寫動線，再寫程式</b><pre class="p">我要做一個給大一新生的校園導覽遊戲「新生的一天」。請先不要寫程式，幫我列一張表：從 07:50 到 17:40 分成 7 章，每章的時間、地點、要完成的小關卡、過關得到的寶物。地點只能用府城校區真的有的建築。</pre></li>
+<li><b>用路線帶路</b><pre class="p">照剛剛的表做成 3D 網頁：地上畫一條黃色路線，從大門通到這一章的目的地，目的地的教室透視發亮。畫面左上顯示「沿黃色路線前往 F302 思誠樓 3F」和剩幾公尺，旁邊有「在 Google 地圖開啟此地點」連結。</pre></li>
+<li><b>換視角</b><pre class="p">加上視角切換：跟隨、鳥瞰、街景。街景模式可以拖曳環顧 360 度，點地上的白色箭頭前進或後退，還有「自動前進」會一路走到目的地。</pre></li>
+<li><b>另做一個迷霧版</b><pre class="p">再做一個「南大探險地圖」：府城校區平面地圖一開始被迷霧蓋住，玩家操控數位系吉祥物到處走，走過的地方會亮起來。地標先顯示成問號，靠近才解開名字和介紹；迷霧裡藏三個寶箱。畫面顯示探索百分比和等級。</pre></li>
+<li><b>加上路人與彩蛋</b><pre class="p">在路上放幾個可以點擊聊天的路人，所有角色都是虛構的，名字不要用真實人物。紅樓附近藏一隻小貓當彩蛋。</pre></li>
+</ol>
+<details class="trap"><summary>常見卡關</summary><p>AI 亂編建築：第一步就說「只能用我列出的建築」，並附上平面圖。<br>樓層房間不對：把學校的教室配置圖拍照給它，並說明哪些是推估。<br>迷霧一直重新蓋回來：請 AI「探索紀錄存在瀏覽器裡」。</p></details>
+</div>
+<div class="demo">
+<h3>體驗區：撥開迷霧</h3>
+<p class="tag">用手指或滑鼠在地圖上拖曳，走過的地方會亮起來，找出三個地標和一個寶箱。</p>
+<canvas class="cv" id="fog" width="640" height="400" aria-label="被迷霧覆蓋的校園地圖，拖曳可以撥開"></canvas>
+<div class="actions"><b id="fogPct">已探索 0%</b><button class="ghost" id="fogReset">重新蓋上迷霧</button></div>
+<p class="msg" id="fogMsg" aria-live="polite">地圖上藏著三個問號……</p>
+</div>
+</div>
+</div></section>
+
+<!-- 案例四 -->
+<section class="case" id="case-4"><div class="w">
+<div class="band" style="background:var(--c4)"><span class="k">案例四｜把學習放進遊戲</span><h2>紅樓保衛戰與南大末日</h2><p>「紅樓保衛戰」是手機上玩的越肩射擊：畫面上方出現中文，飛行機器人掛著英文單字牌，射中正確的那架得分並唸出發音，三波主題是動物、食物、校園，最後破除母艦護盾。「南大末日」把府城校區重繪成俯視生存戰，選系所角色、自動攻擊、升級武器、完成任務後撤離校園。</p><a href="https://phwuacademic-lab.github.io/duo-holo/nutn/redhouse-defense/">開啟紅樓保衛戰 →</a><a href="https://phwuacademic-lab.github.io/duo-holo/nutn/doomsday/">開啟南大末日 →</a></div>
+<div class="cols">
+<div>
+<ol class="steps">
+<li><b>題目先準備好</b><pre class="p">我要做一個國小五年級的英文單字遊戲。請先列出三組單字：動物、食物、校園，每組 8 個，附中文意思。我確認之後再做遊戲。</pre></li>
+<li><b>做成射擊遊戲</b><pre class="p">用這三組單字做一個手機瀏覽器可以玩的 3D 越肩射擊遊戲，場景在紅樓前的廣場。畫面上方出現中文，幾架飛行機器人身上掛英文單字牌，射中正確的得分並唸出英文發音；射錯扣能量，並顯示那個字的意思。</pre></li>
+<li><b>設計關卡</b><pre class="p">分三波：動物、食物、校園。第三波結束後出現母艦，要連續答對三題才能破除護盾，再狙擊它。最後顯示答對率和答錯的單字清單。</pre></li>
+<li><b>換一種玩法</b><pre class="p">另做一個「南大末日：府城校區生存戰」：俯視角，地圖依府城校區重繪（紅樓、思誠樓、啓明苑、操場）。玩家選一個系所當角色，會自動攻擊，撿經驗升級武器，依序完成任務後到校門撤離。支援鍵盤和手機搖桿。畫面不要血腥，敵人用 Q 版。</pre></li>
+<li><b>讓老師可以換題目</b><pre class="p">把單字表集中放在程式最上面，並在開始畫面加一個「老師換題」：貼上「英文,中文」一行一組的文字就能換成自己班上的單字。</pre></li>
+</ol>
+<details class="trap"><summary>常見卡關</summary><p>沒有唸出聲音：網頁發音要使用者先點一下畫面；有些平板要另外下載英文語音。<br>遊戲太難：請 AI「第一波機器人飛慢一點、只出兩架」。<br>手機卡頓：請 AI「減少粒子特效、降低畫面解析度」。</p></details>
+</div>
+<div class="demo">
+<h3>體驗區：射中正確的單字</h3>
+<p class="tag">看上方的中文，點掛著正確英文單字的機器人。答對會唸出發音。</p>
+<div class="sky" id="sky"><div class="zh" id="zh">準備開始</div><div class="rh"></div></div>
+<div class="hud"><span id="wScore">得分 0</span><span id="wEnergy">能量 ■■■■■</span><span id="wWave">第一波：動物</span></div>
+<div class="actions"><button class="cbtn" id="wStart">開始</button></div>
+<p class="msg" id="wMsg" aria-live="polite">共三波，每波五題。</p>
+</div>
+</div>
+</div></section>
+
+<!-- 案例五 -->
+<section class="case" id="case-5"><div class="w">
+<div class="band" style="background:var(--c5)"><span class="k">案例五｜接上真實世界</span><h2>開放街圖 3D 街廓與擴增實境導覽</h2><p>前面的校園都是「依照片示意」；這一段改用真實資料。「3D 街廓」用開放街圖的建物與道路資料，以校區為圓心建出半徑 300 公尺的立體街區，可拖時間軸看日照陰影、輸入經緯度或 TWD97 定位，還能匯出 PNG、PDF、3D 列印 STL、GLB 和 KML。「擴增實境導覽」則在手機鏡頭上畫出金色導引線，帶人走訪紅樓、思誠樓、啓明苑。</p><a href="https://phwuacademic-lab.github.io/duo-holo/nutn/street-blocks/">開啟 3D 街廓 →</a><a href="https://phwuacademic-lab.github.io/duo-holo/nutn-ar/">開啟 AR 導覽（請用手機）→</a></div>
+<div class="cols">
+<div>
+<ol class="steps">
+<li><b>用真實圖資建街廓</b><pre class="p">請用開放街圖（OpenStreetMap）的建物和道路資料，做一個國立臺南大學府城校區的 3D 街廓網頁，以校區中心為圓心、半徑 300 公尺。沒有樓層資料的建築依面積和用途推估高度，並在頁面上註明「大部分樓高為推估」與資料來源。</pre></li>
+<li><b>加上日照與圖層</b><pre class="p">加一條日期與時間軸，依天文公式算太陽高度和方位，畫出建築陰影，可以「播放一天」。圖層可以開關：建物、道路（依分級上色）、校園範圍、村里界線、名稱標籤。</pre></li>
+<li><b>座標與匯出</b><pre class="p">加一個座標定位欄，可以輸入經緯度、TWD97 或 Plus Code，三種格式互相換算顯示。再加匯出：PNG、PDF、3D 列印 STL（自動縮放到 Bambu Lab A1 的列印範圍）、GLB 模型、KML。</pre></li>
+<li><b>做手機 AR 導覽</b><pre class="p">做一個手機網頁的擴增實境導覽，古蹟典雅風，主題「百年師範・府城漫步」。開啟相機後，畫面上用金色導引線指向下一站（紅樓、思誠樓、啓明苑），依手機定位和方向感測器計算方位，顯示距離和介紹卷軸。要有「不開鏡頭，先看預覽」的選項。</pre></li>
+<li><b>到現場校正</b><pre class="p">定位在校園裡會有幾公尺誤差。請加一個「校正站點」功能：我站在建築正門前按「設為此處」，就記住這個位置，並可以「複製座標設定」貼回給你寫進程式。</pre></li>
+</ol>
+<details class="trap"><summary>常見卡關</summary><p>相機或定位打不開：網頁一定要是 https 網址，並由使用者按按鈕後才要求權限；iPhone 的方向感測器要另外允許。<br>AR 方向偏掉：先在空曠處把手機畫 8 字校正指北針，再用「校正站點」。<br>開放街圖資料：一定要標註「© OpenStreetMap contributors」。</p></details>
+</div>
+<div class="demo">
+<h3>體驗區：座標換算與導航方位</h3>
+<p class="tag">輸入一個經緯度（或按「用我的位置」），算出 TWD97 座標，以及離府城校區中心多遠、要往哪個方向走。</p>
+<div class="actions" style="margin-top:0"><input id="ll" value="22.99710, 120.21260" aria-label="經緯度，緯度在前"></div>
+<div class="actions"><button class="cbtn" id="llGo">換算</button><button class="ghost" id="llMe">用我的位置</button><button class="ghost" data-ll="22.99710, 120.21260">臺南火車站（約略）</button><button class="ghost" data-ll="22.99750, 120.20250">赤崁樓（約略）</button></div>
+<div class="comp">
+<svg viewBox="0 0 110 110" aria-hidden="true"><circle cx="55" cy="55" r="50" fill="none" stroke="currentColor" stroke-opacity=".25" stroke-width="3"/><text x="55" y="18" text-anchor="middle" font-size="12" font-weight="700" fill="currentColor">北</text><g id="arrow" style="transform-origin:55px 55px;transition:transform .5s"><path d="M55 20l12 40H43z" fill="#c8962e"/><path d="M55 90l-8-30h16z" fill="currentColor" opacity=".3"/></g></svg>
+<dl class="out" id="llOut"><dt>TWD97</dt><dd>—</dd><dt>距離校區中心</dt><dd>—</dd><dt>方向</dt><dd>—</dd></dl>
+</div>
+<p class="msg" id="llMsg" aria-live="polite">校區中心以 3D 街廓作品使用的座標 22.98371, 120.20740 計算。</p>
+</div>
+</div>
+</div></section>
+
+<section id="more"><div class="w">
+<h2>延伸題目：同樣的方法還能做的校園作品</h2>
+<p class="muted">把南大換成你自己的學校，或換成同一個校園的另一個故事，下面的提示詞可以直接開始。</p>
+<div class="grid3">
+<div><h3>校史時光機</h3>同一個地點，切換不同年代。<pre class="p">做一個校史時光機網頁：同一張校園平面圖，下方有時間軸（1898、1950、2000、今天），拖動時間軸時建築一棟棟出現或改變外觀，點建築看那個年代的小故事。年代與故事先列給我確認。</pre></div>
+<div><h3>社團招生尋寶</h3>開學週掃 QR Code 集章。<pre class="p">做一個社團博覽會集章網頁：每個社團攤位貼一張 QR Code，掃到就在手機上蓋一個章並顯示社團介紹，集滿 8 個章出現兌換畫面。不需要登入，紀錄存在手機瀏覽器裡。</pre></div>
+<div><h3>無障礙路線導覽</h3>避開樓梯的校園路線。<pre class="p">依我附上的校園平面圖，做一個無障礙路線導覽網頁：選起點和終點，畫出避開樓梯、走坡道和電梯的路線，標示無障礙廁所位置。我會再標註哪裡有坡道與電梯。</pre></div>
+</div>
+</div></section>
+
+<section id="tips"><div class="w">
+<h2>上課前後，要記得的六件事</h2>
+<div class="tips">
+<div><b>示意要標清楚</b><br>依照片手工建模的校園只是示意，頁面上要寫明「位置與比例為示意」，真實資料（開放街圖）則要標註來源與推估的部分。</div>
+<div><b>角色一律虛構</b><br>遊戲裡的路人、老師、同學都用虛構名字和外觀，不放真實師生的照片和姓名。</div>
+<div><b>校名、校徽與吉祥物</b><br>公開發布前先確認學校對校徽、吉祥物使用的規定，教學示範可以註明非官方作品。</div>
+<div><b>定位與相機要先問</b><br>AR 導覽由使用者按按鈕後才開相機與定位，網頁不上傳任何位置資料；也要給一個不開鏡頭的預覽模式。</div>
+<div><b>手機效能先測</b><br>3D 作品在舊手機會卡，上課前用學生最常用的手機試一次，必要時請 AI 降低畫質。</div>
+<div><b>每一版都留著</b><br>改壞了就回上一版。把好用的提示詞存起來，換一個校區只要改幾句話。</div>
+</div>
+</div></section>
+<footer><div class="w">把校園做成會玩的網頁｜臺南大學 Vibe Coding 實作課　·　姊妹課程：<a href="../music/">老師的 Vibe Coding 音樂課</a></div></footer>
+
+<script>
+{
+const $=i=>document.getElementById(i);
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* 複製提示詞 */
+document.querySelectorAll('pre.p').forEach(p=>{const b=document.createElement('button');b.className='cp';b.type='button';b.textContent='複製';const txt=p.textContent;p.appendChild(b);b.addEventListener('click',async()=>{try{await navigator.clipboard.writeText(txt);b.textContent='已複製'}catch(e){const r=document.createRange();r.selectNodeContents(p);const s=getSelection();s.removeAllRanges();s.addRange(r);b.textContent='請長按複製'}setTimeout(()=>b.textContent='複製',1800)})});
+
+/* 音效 */
+let ac=null;const audio=()=>{try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume()}catch(e){}return ac};
+function swish(t0=0,dur=.18,f=1800){const a=audio();if(!a)return;const n=a.createBufferSource(),len=a.sampleRate*dur,buf=a.createBuffer(1,len,a.sampleRate),d=buf.getChannelData(0);for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*(1-i/len);n.buffer=buf;const bp=a.createBiquadFilter();bp.type='bandpass';bp.frequency.value=f;bp.Q.value=.8;const g=a.createGain();g.gain.value=.35;n.connect(bp).connect(g).connect(a.destination);n.start(a.currentTime+t0)}
+function beep(fr=660,dur=.12,type='triangle',v=.15){const a=audio();if(!a)return;const o=a.createOscillator(),g=a.createGain();o.type=type;o.frequency.value=fr;g.gain.setValueAtTime(v,a.currentTime);g.gain.exponentialRampToValueAtTime(.001,a.currentTime+dur);o.connect(g).connect(a.destination);o.start();o.stop(a.currentTime+dur)}
+
+/* 案例一：紙雕 */
+const PIECES=[
+{x:2,w:70,h:80,svg:'<svg width="70" height="80" viewBox="0 0 70 80"><rect x="32" y="40" width="7" height="40" fill="#7a5230"/><circle cx="35" cy="32" r="28" fill="#2f8f5b" stroke="#fff" stroke-width="2"/><circle cx="24" cy="24" r="6" fill="#ff6b35"/><circle cx="44" cy="34" r="5" fill="#ff6b35"/></svg>'},
+{x:16,w:150,h:120,svg:'<svg width="150" height="120" viewBox="0 0 150 120"><path d="M10 120V46h130v74z" fill="#b5473a" stroke="#fff" stroke-width="2"/><path d="M2 46h146L128 18H22z" fill="#7c2a20" stroke="#fff" stroke-width="2"/><g fill="#f6ead6"><path d="M24 88v-22a8 8 0 0 1 16 0v22z"/><path d="M110 88v-22a8 8 0 0 1 16 0v22z"/><path d="M60 120V78a15 15 0 0 1 30 0v42z"/></g><rect x="68" y="4" width="14" height="16" fill="#7c2a20"/></svg>'},
+{x:54,w:140,h:90,svg:'<svg width="140" height="90" viewBox="0 0 140 90"><rect x="6" y="20" width="18" height="70" fill="#d8cfc0" stroke="#fff" stroke-width="2"/><rect x="116" y="20" width="18" height="70" fill="#d8cfc0" stroke="#fff" stroke-width="2"/><rect x="0" y="6" width="140" height="22" rx="3" fill="#f6ead6" stroke="#7c2a20" stroke-width="2"/><text x="70" y="22" font-size="13" font-weight="900" text-anchor="middle" fill="#2a1d17" font-family="Noto Serif TC,serif">國立臺南大學</text></svg>'},
+{x:46,w:30,h:46,svg:'<svg width="30" height="46" viewBox="0 0 30 46"><circle cx="15" cy="9" r="8" fill="#fde2cc" stroke="#fff" stroke-width="2"/><path d="M6 8a9 9 0 0 1 18 0" fill="#d23b2f"/><path d="M15 0v-6" stroke="#2a1d17"/><rect x="6" y="18" width="18" height="20" rx="5" fill="#d23b2f" stroke="#fff" stroke-width="2"/><circle cx="15" cy="27" r="4" fill="none" stroke="#fff" stroke-width="2"/><rect x="8" y="38" width="5" height="8" fill="#2a1d17"/><rect x="17" y="38" width="5" height="8" fill="#2a1d17"/></svg>'},
+{x:88,w:60,h:70,svg:'<svg width="60" height="70" viewBox="0 0 60 70"><rect x="27" y="36" width="6" height="34" fill="#7a5230"/><path d="M30 2L56 46H4z" fill="#3f7d4a" stroke="#fff" stroke-width="2"/></svg>'}];
+const base=$('popBase');let sndOn=false;
+PIECES.forEach((p,i)=>{const d=document.createElement('div');d.className='pc';d.style.left=p.x+'%';d.style.width=(p.w/5.2)+'%';d.style.transitionDelay=(i*.12)+'s';d.style.zIndex=i===2?3:1;d.innerHTML=p.svg;d.addEventListener('click',()=>{if(!$('pop').classList.contains('open'))return;d.classList.remove('bounce');void d.offsetWidth;d.classList.add('bounce');if(sndOn)swish(0,.15,2400)});base.appendChild(d)});
+$('popBtn').addEventListener('click',()=>{const pop=$('pop'),o=!pop.classList.contains('open');pop.classList.toggle('open',o);$('popBtn').textContent=o?'收起來':'展開';if(sndOn)PIECES.forEach((_,i)=>swish(i*.12,.2,o?1500+i*200:900))});
+$('popSnd').addEventListener('click',e=>{sndOn=!sndOn;e.currentTarget.textContent='音效：'+(sndOn?'開':'關');e.currentTarget.setAttribute('aria-pressed',sndOn);if(sndOn)audio()});
+
+/* 共用：校園平面（640x380 座標） */
+const BLD=[
+{n:'紅樓',x:250,y:150,w:140,h:60,c:'#b5473a',t:'百年紅磚建築，臺南大學最具代表性的地標。'},
+{n:'思誠樓',x:470,y:60,w:120,h:56,c:'#c9bfae',t:'數位學習科技學系所在地，F302 就在三樓。'},
+{n:'啓明苑',x:460,y:250,w:130,h:60,c:'#e1c597',t:'特殊教育學系與幼兒教育學系的家。'},
+{n:'鐘樓',x:120,y:60,w:44,h:44,c:'#a24a3d',t:'百年鐘樓，校園裡的時間守護者。'},
+{n:'操場',x:60,y:230,w:150,h:100,c:'#6fae6a',t:'跑道與司令台，運動會的主場。'}];
+function drawCampus(g,W,H,labels=true){g.fillStyle='#e9dfc9';g.fillRect(0,0,W,H);g.strokeStyle='#d6c7a5';g.lineWidth=22;g.lineCap='round';g.beginPath();g.moveTo(320,H);g.lineTo(320,230);g.lineTo(530,230);g.moveTo(320,230);g.lineTo(320,120);g.lineTo(530,120);g.moveTo(320,230);g.lineTo(140,230);g.lineTo(140,110);g.stroke();
+g.fillStyle='#7c2a20';g.fillRect(290,H-14,60,14);g.fillStyle='#f6ead6';g.font='700 12px "Noto Sans TC",sans-serif';g.textAlign='center';g.fillText('正門',320,H-3);
+for(const b of BLD){g.fillStyle=b.c;if(b.n==='操場'){g.beginPath();g.roundRect(b.x,b.y,b.w,b.h,40);g.fill();g.strokeStyle='#fff';g.lineWidth=2;g.beginPath();g.roundRect(b.x+12,b.y+12,b.w-24,b.h-24,28);g.stroke()}else{g.fillRect(b.x,b.y,b.w,b.h);g.fillStyle='rgba(0,0,0,.15)';g.fillRect(b.x,b.y+b.h-6,b.w,6)}
+if(labels){g.fillStyle='#2a1d17';g.font='900 15px "Noto Sans TC",sans-serif';g.fillText(b.n,b.x+b.w/2,b.y+b.h/2+5)}}
+g.fillStyle='#3f7d4a';for(const[tx,ty]of[[230,300],[250,320],[400,330],[420,90],[90,160],[600,180],[380,40]]){g.beginPath();g.arc(tx,ty,11,0,7);g.fill()}}
+const fit=c=>{const r=c.getBoundingClientRect();return{sx:c.width/r.width,sy:c.height/r.height,r}};
+
+/* 案例二：走校園 */
+{const c=$('walk'),g=c.getContext('2d'),W=c.width,H=c.height;let px=320,py=H-30,keys={},seen=new Set(),last=null,dir=[0,0],faceL=false;
+const STAGES=[['🥚','數位蛋：等待孵化'],['🥚','蛋殼動了一下'],['🐣','蛋裂開了！'],['🐥','數位寶寶孵化了'],['🤖','寶寶進化成小幫手'],['🦾','進化完成：數位系超級寶寶']];
+function blocked(x,y){return BLD.some(b=>b.n!=='操場'&&x>b.x-6&&x<b.x+b.w+6&&y>b.y-6&&y<b.y+b.h+6)||x<10||x>W-10||y<10||y>H-10}
+function near(){return BLD.find(b=>px>b.x-26&&px<b.x+b.w+26&&py>b.y-26&&py<b.y+b.h+26)}
+function step(dt){let vx=(keys.r?1:0)-(keys.l?1:0)+dir[0],vy=(keys.d?1:0)-(keys.u?1:0)+dir[1];const m=Math.hypot(vx,vy);if(m){vx/=m;vy/=m;if(vx)faceL=vx<0;const s=150*dt;if(!blocked(px+vx*s,py))px+=vx*s;if(!blocked(px,py+vy*s))py+=vy*s}
+const b=near();if(b!==last){last=b;if(b){const f=!seen.has(b.n);seen.add(b.n);$('walkMsg').textContent=`${b.n}：${b.t}${f?'（取得數位碎片！）':''}`;if(f){beep(880,.12);setTimeout(()=>beep(1320,.15),110)}const k=seen.size;$('eggE').textContent=STAGES[k][0];$('eggT').textContent=STAGES[k][1];$('eggM').style.width=(k/5*100)+'%';if(k===5)$('walkMsg').textContent+=' 五個地點都逛完了，寶寶進化完成！'}}}
+function draw(){drawCampus(g,W,H);for(const b of BLD)if(seen.has(b.n)){g.fillStyle='#2f8f5b';g.beginPath();g.arc(b.x+b.w-4,b.y+4,9,0,7);g.fill();g.fillStyle='#fff';g.font='900 12px sans-serif';g.fillText('✓',b.x+b.w-4,b.y+8)}
+g.save();g.translate(px,py);if(faceL)g.scale(-1,1);g.fillStyle='rgba(0,0,0,.2)';g.beginPath();g.ellipse(0,12,11,4,0,0,7);g.fill();g.fillStyle='#d23b2f';g.beginPath();g.roundRect(-9,-4,18,16,5);g.fill();g.fillStyle='#fff';g.beginPath();g.arc(0,4,3.5,0,7);g.strokeStyle='#fff';g.lineWidth=1.6;g.stroke();g.fillStyle='#d23b2f';g.beginPath();g.arc(0,-11,10,0,7);g.fill();g.fillStyle='#fde2cc';g.beginPath();g.arc(2,-10,6.5,0,7);g.fill();g.fillStyle='#2a1d17';g.fillRect(3,-12,2,3);g.strokeStyle='#2a1d17';g.lineWidth=1.5;g.beginPath();g.moveTo(-2,-21);g.lineTo(-4,-29);g.stroke();g.fillStyle='#3cc8d8';g.beginPath();g.arc(-4,-30,3,0,7);g.fill();g.restore()}
+let t0=performance.now(),run=false;function loop(t){const dt=Math.min(.05,(t-t0)/1000);t0=t;step(dt);draw();if(run)requestAnimationFrame(loop)}
+new IntersectionObserver(es=>{const v=es[0].isIntersecting;if(v&&!run){run=true;t0=performance.now();requestAnimationFrame(loop)}else if(!v)run=false}).observe(c);draw();
+const KM={ArrowUp:'u',KeyW:'u',ArrowDown:'d',KeyS:'d',ArrowLeft:'l',KeyA:'l',ArrowRight:'r',KeyD:'r'};
+c.addEventListener('keydown',e=>{if(KM[e.code]){keys[KM[e.code]]=1;e.preventDefault()}});c.addEventListener('keyup',e=>{if(KM[e.code])keys[KM[e.code]]=0});c.addEventListener('blur',()=>keys={});
+c.addEventListener('pointerdown',()=>c.focus());
+$('pad').querySelectorAll('button').forEach(b=>{const d=b.dataset.d.split(',').map(Number);const on=e=>{e.preventDefault();dir=d;audio()},off=()=>dir=[0,0];b.addEventListener('pointerdown',on);b.addEventListener('pointerup',off);b.addEventListener('pointerleave',off);b.addEventListener('pointercancel',off)});}
+
+/* 案例三：迷霧 */
+{const c=$('fog'),g=c.getContext('2d'),W=c.width,H=c.height,f=document.createElement('canvas');f.width=W;f.height=H;const fg=f.getContext('2d');
+const SPOTS=[{x:320,y:180,n:'紅樓',k:'地標'},{x:530,y:88,n:'思誠樓',k:'地標'},{x:525,y:280,n:'啓明苑',k:'地標'},{x:110,y:300,n:'寶箱：數位碎片 ×3',k:'寶箱'}];let found=new Set(),drag=false,lastP=null;
+function cover(){fg.globalCompositeOperation='source-over';fg.fillStyle='#4e5d70';fg.fillRect(0,0,W,H);fg.fillStyle='rgba(255,255,255,.06)';for(let i=0;i<90;i++){fg.beginPath();fg.arc(Math.random()*W,Math.random()*H,10+Math.random()*30,0,7);fg.fill()}found=new Set();$('fogMsg').textContent='地圖上藏著三個問號……';render()}
+function render(){drawCampus(g,W,H,false);for(const s of SPOTS){const ok=found.has(s.n);g.fillStyle=ok?(s.k==='寶箱'?'#c8962e':'#2a7fb8'):'#fff';g.beginPath();g.arc(s.x,s.y,15,0,7);g.fill();g.fillStyle=ok?'#fff':'#2a1d17';g.font='900 16px "Noto Sans TC",sans-serif';g.textAlign='center';g.fillText(ok?(s.k==='寶箱'?'★':'!'):'?',s.x,s.y+6);if(ok){g.fillStyle='#2a1d17';g.font='900 14px "Noto Sans TC",sans-serif';g.fillText(s.n,s.x,s.y+34)}}g.drawImage(f,0,0)}
+function pct(){const d=fg.getImageData(0,0,W,H).data;let n=0,t=0;for(let i=3;i<d.length;i+=4*97){t++;if(d[i]<40)n++}return Math.round(n/t*100)}
+function reveal(x,y){fg.globalCompositeOperation='destination-out';const gr=fg.createRadialGradient(x,y,10,x,y,46);gr.addColorStop(0,'rgba(0,0,0,1)');gr.addColorStop(1,'rgba(0,0,0,0)');fg.fillStyle=gr;fg.beginPath();fg.arc(x,y,46,0,7);fg.fill();
+for(const s of SPOTS)if(!found.has(s.n)&&Math.hypot(s.x-x,s.y-y)<34){found.add(s.n);$('fogMsg').textContent=s.k==='寶箱'?`找到${s.n}！`:`解開地標：${s.n}`;beep(s.k==='寶箱'?1046:784,.15)}}
+function at(e){const{sx,sy,r}=fit(c);return[(e.clientX-r.left)*sx,(e.clientY-r.top)*sy]}
+let pend=false;function upd(){if(pend)return;pend=true;requestAnimationFrame(()=>{pend=false;render();const p=pct();$('fogPct').textContent=`已探索 ${p}%`;if(found.size===SPOTS.length&&!/全部/.test($('fogMsg').textContent))$('fogMsg').textContent+=' 全部找到了！'})}
+c.addEventListener('pointerdown',e=>{drag=true;c.setPointerCapture(e.pointerId);lastP=at(e);reveal(...lastP);upd()});
+c.addEventListener('pointermove',e=>{if(!drag)return;const p=at(e),d=Math.hypot(p[0]-lastP[0],p[1]-lastP[1]),n=Math.ceil(d/14);for(let i=1;i<=n;i++)reveal(lastP[0]+(p[0]-lastP[0])*i/n,lastP[1]+(p[1]-lastP[1])*i/n);lastP=p;upd()});
+const end=()=>drag=false;c.addEventListener('pointerup',end);c.addEventListener('pointercancel',end);
+$('fogReset').addEventListener('click',()=>{cover();$('fogPct').textContent='已探索 0%'});
+cover();document.fonts.ready.then(render);}
+
+/* 案例四：單字射擊 */
+{const WAVES=[['動物',[['cat','貓'],['dog','狗'],['rabbit','兔子'],['bird','鳥'],['tiger','老虎'],['monkey','猴子'],['elephant','大象'],['fish','魚']]],['食物',[['apple','蘋果'],['bread','麵包'],['egg','蛋'],['noodles','麵'],['rice','飯'],['milk','牛奶'],['banana','香蕉'],['cake','蛋糕']]],['校園',[['library','圖書館'],['classroom','教室'],['teacher','老師'],['student','學生'],['playground','操場'],['desk','書桌'],['clock','時鐘'],['gate','校門']]]];
+const sky=$('sky');let w=0,q=0,score=0,energy=5,lock=false,used=[];
+const shuffle=a=>a.map(v=>[Math.random(),v]).sort((x,y)=>x[0]-y[0]).map(v=>v[1]);
+function hud(){$('wScore').textContent='得分 '+score;$('wEnergy').textContent='能量 '+'■'.repeat(energy)+'□'.repeat(5-energy);$('wWave').textContent=w<3?`第${'一二三'[w]}波：${WAVES[w][0]}`:'任務完成'}
+function speak(t){try{const u=new SpeechSynthesisUtterance(t);u.lang='en-US';u.rate=.85;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
+function clear(){sky.querySelectorAll('.drone').forEach(d=>d.remove())}
+function ask(){clear();lock=false;if(energy<=0){$('zh').textContent='能量用完了';$('wMsg').textContent=`得分 ${score}。再挑戰一次吧！`;$('wStart').hidden=false;$('wStart').textContent='再玩一次';return}
+if(q>=5){w++;q=0;used=[];if(w>=3){hud();$('zh').textContent='紅樓守住了！';$('wMsg').textContent=`三波全部完成，得分 ${score}。`;$('wStart').hidden=false;$('wStart').textContent='再玩一次';return}$('wMsg').textContent=`第${'一二三'[w]}波來了：${WAVES[w][0]}`}
+hud();const list=WAVES[w][1].filter(x=>!used.includes(x[0])),ans=list[Math.floor(Math.random()*list.length)];used.push(ans[0]);
+const opts=shuffle([ans,...shuffle(WAVES[w][1].filter(x=>x!==ans)).slice(0,2)]);$('zh').textContent=ans[1];
+const pos=shuffle([[8,32],[38,52],[66,30],[20,58],[56,62]]).slice(0,3);
+opts.forEach((o,i)=>{const b=document.createElement('button');b.className='drone';b.type='button';b.textContent=o[0];b.style.left=pos[i][0]+'%';b.style.top=pos[i][1]+'%';b.style.animationDelay=(-i*.9)+'s';
+b.addEventListener('click',()=>{if(lock)return;lock=true;if(o===ans){b.classList.add('hit');score+=10;speak(o[0]);beep(988,.1,'square',.08);$('wMsg').textContent=`答對！${o[0]} 是「${o[1]}」。`}else{b.classList.add('miss');energy--;beep(180,.25,'sawtooth',.08);$('wMsg').textContent=`${o[0]} 是「${o[1]}」，正確答案是 ${ans[0]}。`;sky.querySelectorAll('.drone').forEach(d=>{if(d.textContent===ans[0])d.classList.add('hit')})}q++;hud();setTimeout(ask,1300)});sky.appendChild(b)})}
+$('wStart').addEventListener('click',()=>{audio();w=0;q=0;score=0;energy=5;used=[];$('wStart').hidden=true;$('wMsg').textContent='第一波來了：動物';ask()});hud();}
+
+/* 案例五：座標換算 */
+{const C=[22.98371,120.20740];
+function twd97(lat,lon){const a=6378137,f=1/298.257222101,b=a*(1-f),k0=.9999,lon0=121*Math.PI/180,e2=1-b*b/(a*a),ep2=e2/(1-e2),p=lat*Math.PI/180,l=lon*Math.PI/180-lon0;
+const N=a/Math.sqrt(1-e2*Math.sin(p)**2),T=Math.tan(p)**2,Cc=ep2*Math.cos(p)**2,A=l*Math.cos(p);
+const M=a*((1-e2/4-3*e2*e2/64-5*e2**3/256)*p-(3*e2/8+3*e2*e2/32+45*e2**3/1024)*Math.sin(2*p)+(15*e2*e2/256+45*e2**3/1024)*Math.sin(4*p)-(35*e2**3/3072)*Math.sin(6*p));
+const x=250000+k0*N*(A+(1-T+Cc)*A**3/6+(5-18*T+T*T+72*Cc-58*ep2)*A**5/120);
+const y=k0*(M+N*Math.tan(p)*(A*A/2+(5-T+9*Cc+4*Cc*Cc)*A**4/24+(61-58*T+T*T+600*Cc-330*ep2)*A**6/720));return[x,y]}
+function dist(a,b){const R=6371000,r=Math.PI/180,dl=(b[0]-a[0])*r,dn=(b[1]-a[1])*r,h=Math.sin(dl/2)**2+Math.cos(a[0]*r)*Math.cos(b[0]*r)*Math.sin(dn/2)**2;return 2*R*Math.asin(Math.sqrt(h))}
+function bear(a,b){const r=Math.PI/180,y=Math.sin((b[1]-a[1])*r)*Math.cos(b[0]*r),x=Math.cos(a[0]*r)*Math.sin(b[0]*r)-Math.sin(a[0]*r)*Math.cos(b[0]*r)*Math.cos((b[1]-a[1])*r);return(Math.atan2(y,x)/r+360)%360}
+const DIR=['北','東北','東','東南','南','西南','西','西北'];
+function go(){const m=$('ll').value.match(/(-?\d+(?:\.\d+)?)\s*[,，\s]\s*(-?\d+(?:\.\d+)?)/);if(!m){$('llMsg').textContent='請輸入「緯度, 經度」，例如 22.99710, 120.21260。';return}
+let lat=+m[1],lon=+m[2];if(Math.abs(lat)>90){[lat,lon]=[lon,lat]}if(lat<21||lat>26.5||lon<118||lon>122.5){$('llMsg').textContent='TWD97 二度分帶適用於臺灣本島附近，這個座標超出範圍了。';return}
+const[x,y]=twd97(lat,lon),d=dist([lat,lon],C),br=bear([lat,lon],C),dd=$('llOut').querySelectorAll('dd');
+dd[0].textContent=`X ${x.toFixed(1)}　Y ${y.toFixed(1)}`;dd[1].textContent=d<1000?`${Math.round(d)} 公尺`:`${(d/1000).toFixed(2)} 公里`;dd[2].textContent=d<15?'你就在校區中心':`往${DIR[Math.round(br/45)%8]}（方位角 ${Math.round(br)}°）`;
+$('arrow').style.transform=`rotate(${br}deg)`;$('llMsg').textContent=`步行約 ${Math.max(1,Math.round(d/75))} 分鐘（以每分鐘 75 公尺估算，實際依道路而定）。`}
+$('llGo').addEventListener('click',go);$('ll').addEventListener('keydown',e=>{if(e.key==='Enter')go()});
+document.querySelectorAll('[data-ll]').forEach(b=>b.addEventListener('click',()=>{$('ll').value=b.dataset.ll;go()}));
+$('llMe').addEventListener('click',()=>{if(!navigator.geolocation){$('llMsg').textContent='這個瀏覽器不支援定位。';return}$('llMsg').textContent='正在取得位置……';navigator.geolocation.getCurrentPosition(p=>{$('ll').value=p.coords.latitude.toFixed(5)+', '+p.coords.longitude.toFixed(5);go()},()=>$('llMsg').textContent='沒有取得定位權限，請改用手動輸入。',{enableHighAccuracy:true,timeout:10000})});
+go();}
+
+/* 作品展廳 */
+const HALL=[
+{n:'紙雕校門',p:'paper-gate/',c:'var(--c1)',d:'校門、紅樓、樹和人像立體賀卡一樣立起來，點一下會再彈一次。'},
+{n:'臺南大學 3D 校園',p:'campus-3d/',c:'var(--c2)',d:'化身數位系吉祥物在府城校區走動，走到門口跳出建築介紹。'},
+{n:'南大數位寶寶',p:'digi-baby/',c:'var(--c2)',d:'帶著數位蛋逛校園、收集碎片，讓寶寶孵化並一路進化。'},
+{n:'新生的一天',p:'freshman-day/',c:'var(--c3)',d:'從 07:50 報到走到 17:40 夕陽，沿黃色路線完成七章闖關。'},
+{n:'南大探險地圖',p:'explore-map/',c:'var(--c3)',d:'迷霧蓋住整張地圖，走過才會亮，解開地標、找出寶箱。'},
+{n:'紅樓保衛戰',p:'redhouse-defense/',c:'var(--c4)',d:'越肩射擊英文單字：射中掛著正確單字的機器人，最後打倒母艦。'},
+{n:'南大末日',p:'doomsday/',c:'var(--c4)',d:'府城校區俯視生存戰：選系所角色、升級武器、完成任務撤離。'},
+{n:'3D 街廓',p:'street-blocks/',c:'var(--c5)',d:'開放街圖資料建成的立體街區，看日照陰影、換算座標、匯出模型。'},
+{n:'擴增實境導覽',p:'../nutn-ar/',c:'var(--c5)',d:'用手機鏡頭跟著金色導引線走訪紅樓、思誠樓、啓明苑（建議用手機全螢幕開啟）。'}];
+const BASE='https://phwuacademic-lab.github.io/duo-holo/nutn/',onPages=/github\.io$/.test(location.hostname);
+$('htabs').innerHTML=HALL.map((h,i)=>`<button type="button" data-i="${i}" aria-pressed="${i===0}" style="--hc:${h.c}">${h.n}</button>`).join('');
+function hall(i){const h=HALL[i],u=new URL(h.p,BASE).href;$('hall').style.setProperty('--hc',h.c);$('htabs').querySelectorAll('button').forEach((b,k)=>b.setAttribute('aria-pressed',k===i));
+$('hdesc').textContent=h.d;$('hopen').href=u;
+$('hframe').innerHTML=onPages?`<iframe src="${h.p}" title="${h.n}" allow="autoplay; fullscreen; camera; geolocation; accelerometer; gyroscope; magnetometer" loading="lazy"></iframe>`:`<div class="alt"><div><b style="font-size:22px">${h.n}</b><p>這個檢視無法內嵌外部網頁，請按下方「全螢幕開啟」。</p></div></div>`}
+$('htabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b)hall(+b.dataset.i)});
+hall(0);
+}
+</script>
+</body>
+</html>
