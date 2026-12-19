@@ -89,8 +89,9 @@ button:disabled{opacity:.45;cursor:default}
         </ol>
       </div>
       <div class="card">
+        <div class="row"><b>板型</b><div class="seg" id="sgBoard" style="flex:1;max-width:300px"><button type="button" data-v="auto" aria-pressed="true">自動判斷</button><button type="button" data-v="ski" aria-pressed="false">雙板</button><button type="button" data-v="sb" aria-pressed="false">單板</button></div></div>
         <div class="row"><b>分析精細度</b><div class="seg" id="sgQ" style="flex:1;max-width:300px"><button type="button" data-v="std" aria-pressed="true">標準</button><button type="button" data-v="fast" aria-pressed="false">快速</button></div></div>
-        <p style="margin:10px 0 0"><button type="button" id="bDemo" style="width:100%">先看範例結果（不用影片）</button></p>
+        <div class="acts" style="margin-top:10px"><button type="button" id="bDemo">雙板範例結果</button><button type="button" id="bDemoSb">單板範例結果</button></div>
         <p class="mute small" style="margin:6px 0 0">所有分析都在你的手機上進行，影片不會上傳。第一次使用需下載約 20 MB 的模型，建議用 Wi-Fi。</p>
       </div>
     </div>
@@ -185,6 +186,7 @@ th:first-child,td:first-child{text-align:left;white-space:normal}
 </style>
 <section id="vRes" class="view"><div class="wrap step">
   <p id="demoNote" class="mute small" style="margin:0 0 8px" hidden>這是範例資料，用來示範分析結果長什麼樣子。</p>
+  <div class="row" style="margin:0 0 10px"><span id="kindNote" class="small"></span><button type="button" id="bKind" style="min-height:38px;padding:4px 12px;font-size:14px"></button></div>
   <div class="board" id="board"></div>
   <div class="dots" id="dots" aria-label="每一個轉彎的結果"></div>
   <p class="mute small" style="margin:0">綠＝姿勢良好　黃＝有 1 個問題　紅＝2 個以上問題（點一下看 3D）</p>
@@ -211,13 +213,13 @@ th:first-child,td:first-child{text-align:left;white-space:normal}
   <div class="fb" id="fb"></div>
   <p id="good" class="small" style="margin:4px 0 0"></p>
 
-  <h2 class="sec">左轉 vs 右轉</h2>
-  <div class="card" style="padding:6px 12px"><table><thead><tr><th>平均（彎中）</th><th>左轉</th><th>右轉</th></tr></thead><tbody id="cmp"></tbody></table></div>
+  <h2 class="sec" id="cmpTitle">左轉 vs 右轉</h2>
+  <div class="card" style="padding:6px 12px"><table><thead><tr><th>平均（彎中）</th><th id="cmpA">左轉</th><th id="cmpB">右轉</th></tr></thead><tbody id="cmp"></tbody></table></div>
 
   <h2 class="sec">逐彎紀錄</h2>
   <p class="mute small" style="margin:-4px 0 10px">如果某一段不是真的轉彎（例如停下來、跌倒），點標籤改成「不算」，回饋會重新計算。</p>
   <div class="shots" id="shots"></div>
-  <p class="mute small">角度由單一鏡頭估計，坡度與鏡頭角度都會影響絕對數字；拿來比較自己每一彎、每一次練習的變化最有意義。「左轉／右轉」指滑雪者自己的左右。</p>
+  <p class="mute small">角度由單一鏡頭估計，坡度與鏡頭角度都會影響絕對數字；拿來比較自己每一彎、每一次練習的變化最有意義。雙板的「左轉／右轉」指滑雪者自己的左右；單板的「前刃彎」是腳尖那一側的刃，「後刃彎」是腳跟那一側。</p>
   <div class="acts" style="margin-top:16px"><button type="button" id="bAgain" class="pri">再分析一支影片</button></div>
 </div></section>
 
@@ -236,13 +238,13 @@ th:first-child,td:first-child{text-align:left;white-space:normal}
 const $ = s => document.querySelector(s);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const V = $('#src');
-const S = {q:'std', start:null, frames:[], turns:[], name:'', vw:0, vh:0, dur:0, url:null, demo:false};
+const S = {q:'std', board:'auto', kind:'ski', sgn:1, start:null, frames:[], turns:[], name:'', vw:0, vh:0, dur:0, url:null, demo:false};
 const RAD = Math.PI/180;
 
 /* ---------- views ---------- */
 function show(id){ if(id!=='vRes'){ cancelAnimationFrame(ST.raf); V.pause(); } document.querySelectorAll('.view').forEach(v=>v.classList.toggle('on', v.id===id)); scrollTo(0,0); }
 function seg(id,key){ const g=$(id); g.addEventListener('click',e=>{const b=e.target.closest('button'); if(!b)return; S[key]=b.dataset.v; g.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed', x===b));}); }
-seg('#sgQ','q');
+seg('#sgQ','q'); seg('#sgBoard','board');
 
 /* ---------- vector helpers ---------- */
 const vsub=(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]], vadd=(a,b)=>[a[0]+b[0],a[1]+b[1],a[2]+b[2]], vmul=(a,s)=>[a[0]*s,a[1]*s,a[2]*s], vdot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2], vlen=a=>Math.hypot(a[0],a[1],a[2]), vn=a=>{const l=vlen(a)||1; return [a[0]/l,a[1]/l,a[2]/l];};
@@ -367,10 +369,25 @@ function fm(P){
   const shinA=(k,a)=>{ const v=vsub(P[k],P[a]); return Math.atan2(vdot(v,f),v[1])/RAD; };
   const hw=Math.hypot(hv[0],hv[2])||0.2;
   const aw=Math.abs(vdot(vsub(P[28],P[27]),lat)), kw=Math.abs(vdot(vsub(P[26],P[25]),lat));
+  // snowboard frame: board axis = ankle line, td = toe-edge direction (sign fixed later by S.sgn)
+  const av=vsub(P[28],P[27]), axis=vn([av[0],0,av[2]]), td=vn(cross([0,1,0],axis));
+  const tv=vsub(mid(31,32),mid(29,30)); const incT=a=>Math.atan2(vdot(a,td),a[1])/RAD;
+  const sv=vsub(P[12],P[11]), sx=vn([sv[0],0,sv[2]]);
   return {f, lat, inc:inc(vsub(sh,an)), leg:inc(vsub(hip,an)), tor:inc(vsub(sh,hip)),
     knee:mean([ang(P[23],P[25],P[27]),ang(P[24],P[26],P[28])]), shin:mean([shinA(25,27),shinA(26,28)]),
-    hand:vdot(vsub(mid(15,16),sh),f)*100, width:aw/hw, af:aw>0.06?kw/aw:1};
+    hand:vdot(vsub(mid(15,16),sh),f)*100, width:aw/hw, af:aw>0.06?kw/aw:1,
+    axis, td, tdot:vdot(td,[tv[0],0,tv[2]]), incB:incT(vsub(sh,an)), legB:incT(vsub(hip,an)), torB:incT(vsub(sh,hip)),
+    rot:Math.acos(Math.min(1,Math.abs(vdot(sx,axis))))/RAD, ad:Math.hypot(av[0],av[2])/hw};
 }
+/* single board vs two skis: on a snowboard the feet are bound far apart at a fixed distance */
+function detectKind(F){
+  const ok=F.filter(f=>f.ok&&f.m&&Number.isFinite(f.m.ad)); if(!ok.length) return 'ski';
+  const r=ok.map(f=>f.m.ad).sort((a,b)=>a-b), med=r[r.length>>1], cv=sd(r)/mean(r);
+  S.sgn=Math.sign(ok.reduce((s,f)=>s+Math.sign(f.m.tdot),0))||1;
+  return med>1.85&&cv<0.25?'sb':'ski';
+}
+const SB=()=>S.kind==='sb';
+const sval=m=>SB()?S.sgn*m.legB:m.inc; // snowboard: legs carry the edge even when the rider bends at the waist
 
 /* ---------- analysis ---------- */
 async function analyze(){
@@ -390,21 +407,30 @@ async function analyze(){
         pg.strokeStyle=p.ok?'rgba(86,214,255,.8)':'rgba(255,90,82,.8)'; pg.lineWidth=2; pg.setLineDash([6,5]); pg.strokeRect((trk.x-trk.side/2)*pk,(trk.y-trk.side/2)*pk,trk.side*pk,trk.side*pk); pg.setLineDash([]); }
       set('追蹤滑雪者（'+Math.round(t-t0)+' / '+Math.round(span)+' 秒）', 0.9*i/n);
     }
-    S.frames=frames; const turns=findTurns(frames);
+    S.frames=frames; const auto=detectKind(frames); S.autoKind=auto; S.kind=S.board==='auto'?auto:S.board;
+    const turns=findTurns(frames);
     if(!turns.length) throw new Error('沒有找到完整的轉彎。請確認滑雪者全身入鏡、人在畫面裡不要太小，而且影片裡至少有 2 個連續轉彎。');
     S.turns=turns;
-    for(let i=0;i<turns.length;i++){ set('擷取第 '+(i+1)+' 彎的畫面',0.9+0.1*i/turns.length); await seek(turns[i].apex); const tc=document.createElement('canvas'); tc.width=240; tc.height=Math.round(240*S.vh/S.vw); const tg=tc.getContext('2d'); tg.drawImage(V,0,0,tc.width,tc.height); drawOverlay(tg,240/S.vw,nearest(turns[i].apex)); turns[i].thumb=tc.toDataURL('image/jpeg',0.7); }
+    await makeThumbs((i,n)=>set('擷取第 '+(i+1)+' 彎的畫面',0.9+0.1*i/n));
     set('完成',1); saveHist(); ST.i=-1; show('vRes'); renderRes();
   }catch(e){ console.error(e); const d=$('#procErr'); d.hidden=false; d.innerHTML='<b>分析沒有完成</b><p style="margin:4px 0 10px"></p><button type="button" id="bErrBack">回到上一步</button>'; const em=e.message||String(e); d.querySelector('p').textContent=/activeTexture|WebGL|kGpuService/i.test(em)?'這個瀏覽器無法使用圖形加速（WebGL），分析無法執行。請改用最新版的 Safari 或 Chrome 開啟。':em; $('#bErrBack').onclick=()=>show('vMark'); }
 }
 $('#bRun').addEventListener('click',analyze);
+async function makeThumbs(onp){
+  if(S.demo||!S.url) return; const turns=S.turns;
+  for(let i=0;i<turns.length;i++){ onp&&onp(i,turns.length); await seek(turns[i].apex); const tc=document.createElement('canvas'); tc.width=240; tc.height=Math.round(240*S.vh/S.vw); const tg=tc.getContext('2d'); tg.drawImage(V,0,0,tc.width,tc.height); drawOverlay(tg,240/S.vw,nearest(turns[i].apex)); turns[i].thumb=tc.toDataURL('image/jpeg',0.7); }
+}
+$('#bKind').addEventListener('click',async()=>{
+  S.kind=SB()?'ski':'sb'; ST.i=-1; S.turns=findTurns(S.frames); renderRes(); saveHist(true);
+  if(S.url&&!S.demo){ await makeThumbs(); renderRes(); }
+});
 function nearest(t){ let b=null,bd=1; for(const f of S.frames){ const d=Math.abs(f.t-t); if(f.ok&&d<bd){bd=d;b=f;} } return bd<0.15?b:null; }
 
 /* ---------- turn segmentation ---------- */
 function findTurns(F){
   const ok=F.filter(f=>f.ok&&f.m&&Number.isFinite(f.m.inc));
   if(ok.length<8) return [];
-  const sm=ok.map((f,i)=>{ const w=ok.filter(g=>Math.abs(g.t-f.t)<=0.2); return {t:f.t,v:mean(w.map(g=>g.m.inc))}; });
+  const sm=ok.map((f,i)=>{ const w=ok.filter(g=>Math.abs(g.t-f.t)<=0.2); return {t:f.t,v:mean(w.map(g=>sval(g.m)))}; });
   const H=5, segs=[]; let s=0, start=null, lastZ=sm[0].t, prevV=sm[0].v, prevT=sm[0].t, pk=null;
   const close=t1=>{ if(s&&start!=null) segs.push({dir:s,t0:start,t1,apex:pk.t,peak:pk.v}); };
   for(const p of sm){
@@ -424,9 +450,11 @@ function turnMetrics(tn){
   const g=k=>mean(W.map(f=>f.m[k]));
   tn.knee=g('knee'); tn.shin=g('shin'); tn.hand=g('hand'); tn.width=g('width'); tn.af=g('af');
   tn.inc=d*g('inc'); tn.bank=d*(g('tor')-g('leg'));
+  if(SB()){ tn.inc=d*S.sgn*g('legB'); tn.waist=d*S.sgn*(g('torB')-g('legB')); tn.rot=g('rot'); }
   return tn;
 }
-const LR=d=>d>0?'右':'左';
+const LR=d=>SB()?(d>0?'前':'後'):(d>0?'右':'左');
+const LN=d=>SB()?(d>0?'前刃彎':'後刃彎'):(d>0?'右轉':'左轉');
 
 /* ---------- checks ---------- */
 const M=[
@@ -445,7 +473,19 @@ const M=[
   {id:'af',key:'af',name:'膝蓋往內夾（A 字）',ok:'膝蓋沒有內夾',lab:'膝寬／腳寬',u:' 倍',axis:'兩膝間距÷兩腳踝間距（越小夾越緊），虛線＝目標 1.0',target:1,mn:0,mx:1.6,bad:v=>v<0.7,dec:2,
    why:'膝蓋往內夾時，內側雪板的刃立不起來，兩塊板角度不同，轉彎會卡卡的。',fix:'讓兩個膝蓋保持平行，像有兩根平行的軌道，一起往彎內倒。',drill:'在膝蓋之間想像夾一個紙杯不能壓扁，緩坡上做 6 個大彎。'},
 ];
-function issuesOf(tn){ return M.filter(m=>Number.isFinite(tn[m.key])&&m.bad(tn[m.key])).map(m=>m.id); }
+const MSKI=M;
+const MSB=[
+  {id:'knee',key:'knee',name:'膝蓋太直，重心太高',ok:'膝蓋有彎',lab:'膝蓋角度',u:'°',axis:'彎中的膝蓋角度（越小彎越多），虛線＝目標 135°',target:135,mn:90,mx:180,bad:v=>v>158,
+   why:'雙腿打直時重心高、反應慢，板刃壓不住雪，遇到不平的雪面就容易被彈起來或摔倒。',fix:'兩腳膝蓋和腳踝一起彎，像隨時準備跳起來的姿勢，膝蓋大約 120–145°。',drill:'原地綁好板子做 10 次「蹲低 → 站起」，再滑落葉飄時整趟保持蹲低。'},
+  {id:'waist',key:'waist',name:'用彎腰代替彎膝',ok:'上身保持直立',lab:'彎腰程度',u:'°',axis:'上身往反方向折的角度（越負越彎腰），虛線＝目標 0°',target:0,mn:-50,mx:20,bad:v=>v<-18,
+   why:'屁股往後翹、上身往前彎去找平衡，重量就壓不到板刃上，後刃彎最常見，板子會一直滑掉。',fix:'上身保持直立，靠膝蓋和腳踝往下蹲。後刃彎像坐在椅子上，前刃彎把膝蓋往雪面方向推。',drill:'雙手扠腰滑落葉飄（後刃、前刃各一趟），全程保持胸口挺起、不准彎腰。'},
+  {id:'rot',key:'rot',name:'上身扭轉太多（開肩）',ok:'肩膀跟板子平行',lab:'肩膀扭轉',u:'°',axis:'肩膀連線和板子方向的夾角，虛線＝目標 15°',target:15,mn:0,mx:90,bad:v=>v>35,
+   why:'肩膀轉離板子方向時，上身會把板尾甩出去，常見的結果是轉過頭、甩尾打滑。',fix:'肩膀大致跟板子平行，用頭和視線帶方向，前手輕輕指向板頭。',drill:'雙手在胸前抱一顆想像中的大球，球的方向跟板子平行，連續做 6 個彎。'},
+  {id:'inc',key:'inc',name:'立刃不足',ok:'有立刃',lab:'身體傾斜',u:'°',axis:'彎中身體往刃的方向傾斜的角度，虛線＝目標 25°',target:25,mn:0,mx:50,bad:v=>v<12,
+   why:'身體沒有往彎內傾，板子幾乎是平的，只能用搓雪的方式轉彎，速度一快就控制不住。',fix:'彎中把膝蓋和髖部往彎內推，讓板刃立起來咬住雪面。',drill:'在緩坡上做大彎，彎中刻意把前手往雪面方向伸，感覺板刃切進雪裡。'},
+];
+const K=()=>SB()?MSB:MSKI;
+function issuesOf(tn){ return K().filter(m=>Number.isFinite(tn[m.key])&&m.bad(tn[m.key])).map(m=>m.id); }
 function scoreOf(tn){ return Math.max(40,100-15*issuesOf(tn).length); }
 const tq=tn=>!tn.use?'skip':issuesOf(tn).length===0?'ok':issuesOf(tn).length===1?'q':'bad';
 
@@ -457,27 +497,31 @@ const fmtT1=t=>`${Math.floor(t/60)}:${(t%60).toFixed(1).padStart(4,'0')}`;
 function renderRes(){
   const u=used(); const sc=Math.round(mean(u.map(scoreOf)))||0; const dur=mean(u.map(t=>t.dur));
   $('#demoNote').hidden=!S.demo;
+  $('#kindNote').innerHTML=`板型：<b>${SB()?'單板（滑雪板）':'雙板（雙板滑雪）'}</b>${S.kind!==S.autoKind?'・手動修改':S.board==='auto'||S.demo?'・自動判斷':'・手動選擇'}`;
+  $('#bKind').textContent=SB()?'不對？改成雙板':'不對？改成單板';
   $('#board').innerHTML=`<div><div class="num">${u.length}</div><small>轉彎數</small></div><div><div class="num">${u.length?sc:'—'}</div><small>姿勢分數</small></div><div><div class="num">${Number.isFinite(dur)?dur.toFixed(1):'—'}</div><small>每彎秒數</small></div>`;
   $('#dots').innerHTML=S.turns.map((t,i)=>`<span class="k-${tq(t)}" data-i="${i}" title="第${i+1}彎">${i+1}${LR(t.dir)}</span>`).join('');
-  $('#shots').innerHTML=S.turns.map((t,i)=>`<div class="card shot">${t.thumb?`<img alt="第${i+1}彎彎中畫面" src="${t.thumb}">`:`<div class="ph" aria-hidden="true">${t.dir>0?'↱':'↰'}</div>`}<div><div class="hd"><b>第 ${i+1} 彎・${LR(t.dir)}轉</b><button type="button" class="chip k-${tq(t)}" data-tog="${i}">${t.use?scoreOf(t)+' 分':'不算'}</button><button type="button" class="play" data-play="${i}">3D 比對</button></div><div class="meta">${S.demo?'':fmtT(t.apex)+'　'}膝 ${fmtv(t.knee)}・小腿 ${fmtv(t.shin)}・傾斜 ${fmtv(t.inc)}・內倒 ${fmtv(t.bank)}・手 ${fmtv(t.hand,' cm')}</div></div></div>`).join('');
+  $('#shots').innerHTML=S.turns.map((t,i)=>`<div class="card shot">${t.thumb?`<img alt="第${i+1}彎彎中畫面" src="${t.thumb}">`:`<div class="ph" aria-hidden="true">${t.dir>0?'↱':'↰'}</div>`}<div><div class="hd"><b>第 ${i+1} 彎・${LN(t.dir)}</b><button type="button" class="chip k-${tq(t)}" data-tog="${i}">${t.use?scoreOf(t)+' 分':'不算'}</button><button type="button" class="play" data-play="${i}">3D 比對</button></div><div class="meta">${S.demo?'':fmtT(t.apex)+'　'}${SB()?`膝 ${fmtv(t.knee)}・傾斜 ${fmtv(t.inc)}・彎腰 ${fmtv(t.waist)}・肩扭轉 ${fmtv(t.rot)}`:`膝 ${fmtv(t.knee)}・小腿 ${fmtv(t.shin)}・傾斜 ${fmtv(t.inc)}・內倒 ${fmtv(t.bank)}・手 ${fmtv(t.hand,' cm')}`}</div></div></div>`).join('');
   setupStudio(); renderCmp(); renderFb();
 }
 function renderCmp(){
   const L=used().filter(t=>t.dir<0), R=used().filter(t=>t.dir>0);
-  const rows=[['膝蓋角度','knee','°',0],['小腿前壓','shin','°',0],['身體傾斜','inc','°',0],['上身內倒','bank','°',0],['雙手前伸','hand',' cm',0],['雙腳寬度','width',' 倍',1],['每彎秒數','dur',' 秒',1]];
+  $('#cmpTitle').textContent=SB()?'後刃彎 vs 前刃彎':'左轉 vs 右轉'; $('#cmpA').textContent=LN(-1); $('#cmpB').textContent=LN(1);
+  const rows=SB()?[['膝蓋角度','knee','°',0],['身體傾斜','inc','°',0],['彎腰程度','waist','°',0],['肩膀扭轉','rot','°',0],['每彎秒數','dur',' 秒',1]]
+    :[['膝蓋角度','knee','°',0],['小腿前壓','shin','°',0],['身體傾斜','inc','°',0],['上身內倒','bank','°',0],['雙手前伸','hand',' cm',0],['雙腳寬度','width',' 倍',1],['每彎秒數','dur',' 秒',1]];
   $('#cmp').innerHTML=rows.map(([l,k,u,d])=>`<tr><td>${l}</td><td>${fmtv(mean(L.map(s=>s[k])),u,d)}</td><td>${fmtv(mean(R.map(s=>s[k])),u,d)}</td></tr>`).join('');
 }
 function renderFb(){
   const all=used(); ILL.length=0;
-  if(!all.length){ $('#fb').innerHTML='<div class="card">全部的轉彎都被標成「不算」。</div>'; $('#issues').innerHTML=''; $('#good').innerHTML=''; $('#fbTitle').textContent='要矯正的事'; return; }
+  if(!all.length){ $('#fb').innerHTML=`<div class="card">${S.turns.length?'全部的轉彎都被標成「不算」。':'用這個板型找不到轉彎，請按上方按鈕改回另一種板型。'}</div>`; $('#issues').innerHTML=''; $('#good').innerHTML=''; $('#fbTitle').textContent='要矯正的事'; return; }
   const chips=[], cards=[], goods=[];
-  for(const m of M){
+  for(const m of K()){
     const vals=all.filter(s=>Number.isFinite(s[m.key])); if(vals.length<2) continue;
     const bad=vals.filter(s=>m.bad(s[m.key]));
     if(bad.length && (bad.length>=2 || bad.length/vals.length>=0.3)){
       const b=vals.filter(s=>!m.bad(s[m.key])).sort((x,y)=>Math.abs(x[m.key]-m.target)-Math.abs(y[m.key]-m.target))[0];
       const worst=bad.slice().sort((x,y)=>Math.abs(y[m.key]-m.target)-Math.abs(x[m.key]-m.target))[0];
-      const pers=b?`你第 ${S.turns.indexOf(b)+1} 彎（${LR(b.dir)}轉）${m.lab}是 ${fmtv(b[m.key],m.u,m.dec||0)}，照那一彎的感覺做。`:'';
+      const pers=b?`你第 ${S.turns.indexOf(b)+1} 彎（${LN(b.dir)}）${m.lab}是 ${fmtv(b[m.key],m.u,m.dec||0)}，照那一彎的感覺做。`:'';
       ILL.push({type:'bars',...m});
       cards.push({t:m.name,badge:`${bad.length} / ${vals.length} 彎`,p:m.why+(pers?' '+pers:''),axis:m.axis,ib:ILL.length-1,fix:m.fix,drill:m.drill,demo:S.turns.indexOf(worst)});
       chips.push({bad:true,t:`${m.name.split('，')[0]} ${bad.length} / ${vals.length} 彎`});
@@ -488,11 +532,12 @@ function renderFb(){
   if(L.length>=2&&R.length>=2){
     const di=mean(R.map(t=>t.inc))-mean(L.map(t=>t.inc)), dk=mean(R.map(t=>t.knee))-mean(L.map(t=>t.knee));
     if(Math.abs(di)>8||Math.abs(dk)>10){
-      const weak=Math.abs(di)>8 ? (di>0?'左':'右') : (dk>0?'右':'左');
+      const wd=Math.abs(di)>8 ? (di>0?-1:1) : (dk>0?1:-1), weak=LN(wd);
       ILL.push({type:'sym'});
-      cards.push({t:`${weak}轉比較弱`,badge:'左右不對稱',p:`${weak}轉時身體傾斜比較少或膝蓋比較直，代表這一側的立刃和下壓還不夠，常常是怕往這邊倒或外側腳出力較弱。`,axis:'左右兩邊各項平均值，長度差越多越不對稱',ib:ILL.length-1,fix:`${weak}轉時刻意多做一點：腿往彎內傾、外側腳踩重，節奏跟另一邊一樣。`,drill:`只練${weak}轉：在緩坡上做「${weak}轉 → 橫滑停 → 再${weak}轉」，連續 6 次。`,demo:S.turns.indexOf((weak==='左'?L:R)[0])});
-      chips.push({bad:true,t:`${weak}轉比較弱`});
-    } else { chips.push({bad:false,t:'左右轉對稱'}); goods.push('左右轉對稱'); }
+      const sbTip=wd>0?'前刃彎時膝蓋往雪面推、前手指向彎內':'後刃彎時像坐椅子往下蹲、腳跟踩重';
+      cards.push({t:`${weak}比較弱`,badge:SB()?'前後刃不對稱':'左右不對稱',p:`${weak}時身體傾斜比較少或膝蓋比較直，代表這一側的立刃和下壓還不夠，常常是怕往這邊倒或出力較弱。`,axis:'兩邊各項平均值，長度差越多越不對稱',ib:ILL.length-1,fix:SB()?`${weak}刻意多做一點：${sbTip}，節奏跟另一邊一樣。`:`${weak}時刻意多做一點：腿往彎內傾、外側腳踩重，節奏跟另一邊一樣。`,drill:SB()?`只練${weak}：用${wd>0?'前刃':'後刃'}落葉飄左右來回 4 趟，再接連續轉彎。`:`只練${weak}：在緩坡上做「${weak} → 橫滑停 → 再${weak}」，連續 6 次。`,demo:S.turns.indexOf((wd<0?L:R)[0])});
+      chips.push({bad:true,t:`${weak}比較弱`});
+    } else { const tx=SB()?'前後刃對稱':'左右轉對稱'; chips.push({bad:false,t:tx}); goods.push(tx); }
   }
   // rhythm
   const ds=all.map(t=>t.dur), cv=sd(ds)/mean(ds);
@@ -547,7 +592,7 @@ function illSym(c,t){
   const x0=Math.min(170,w*.38), x1=w-50; let y=18;
   g.font='13px system-ui,sans-serif'; g.textBaseline='middle';
   rows.forEach(([lab,,mx],r)=>{ g.fillStyle=COL.ink; g.textAlign='left'; g.fillText(lab,8,y+16);
-    ['左轉','右轉'].forEach((side,j)=>{ const v=vals[r][j]; const yy=y+j*26; g.fillStyle=COL.mute; g.textAlign='right'; g.fillText(side,x0-8,yy+8);
+    [LN(-1),LN(1)].forEach((side,j)=>{ const v=vals[r][j]; const yy=y+j*26; g.fillStyle=COL.mute; g.textAlign='right'; g.fillText(side,x0-8,yy+8);
       const bw=Number.isFinite(v)?Math.max(0,Math.min(1,v/mx))*(x1-x0)*grow:0; g.fillStyle=j?COL.ac:COL.q; g.fillRect(x0,yy+1,bw,14);
       g.fillStyle=COL.ink; g.textAlign='left'; g.fillText(Number.isFinite(v)?Math.round(v)+'°':'—',x0+bw+6,yy+8); });
     y+=74; });
@@ -573,7 +618,11 @@ $('#fb').addEventListener('click',e=>{ const b=e.target.closest('[data-demo]'); 
 
 /* ---------- 3D studio ---------- */
 const ST={i:-1,mode:'side',speed:0.5,yaw:0,pitch:0.18,dist:5.4,ty:0,tp:0.18,anim:false,playing:true,t:0,last:0,raf:0,hint:true};
-function corrParams(tn){ return {
+function corrParams(tn){ if(SB()) return {
+  knee: tn.knee>158, ks:(180-140)/(180-Math.min(178,tn.knee||170)),
+  waist: Number.isFinite(tn.waist)&&tn.waist<-18 ? -tn.waist-4 : 0,
+  rot: Number.isFinite(tn.rot)&&tn.rot>35 ? tn.rot-15 : 0 };
+  return {
   knee: tn.knee>158, ks:(180-140)/(180-Math.min(178,tn.knee||170)),
   shin: Number.isFinite(tn.shin)&&tn.shin<10 ? 20-tn.shin : 0,
   bank: Number.isFinite(tn.bank)&&tn.bank>4 ? tn.bank+6 : 0,
@@ -585,6 +634,7 @@ function kneeSolve(H,A,lt,ls,bdir){
   return {H, K:vadd(vadd(A,vmul(u,x)),vmul(b,hh))};
 }
 function correct(P,c){
+  if(SB()) return correctSB(P,c);
   const Q=P.map(p=>p.slice()); const m0=fm(P); const f=m0.f, dir=Math.sign(m0.inc)||1;
   if(c.knee||c.shin){
     const nh=[[23,25,27],[24,26,28]].map(([h,k,a])=>{ const lt=vlen(vsub(P[h],P[k])), ls=vlen(vsub(P[k],P[a])); let H=Q[h];
@@ -602,6 +652,30 @@ function correct(P,c){
     const A=rot(th), B=rot(-th), pick=ti(A)<ti(B)?A:B; for(let i=0;i<=22;i++) Q[i]=pick[i];
   }
   if(c.hand){ for(const [e,w,hs] of [[13,15,[17,19,21]],[14,16,[18,20,22]]]){ Q[e]=vadd(Q[e],vmul(f,c.hand*.5)); Q[w]=vadd(Q[w],vmul(f,c.hand)); for(const i of hs) Q[i]=vadd(Q[i],vmul(f,c.hand)); } }
+  return Q;
+}
+function correctSB(P,c){
+  const Q=P.map(p=>p.slice()); const m0=fm(P); const td=vmul(m0.td,S.sgn), dir=Math.sign(S.sgn*m0.legB)||1;
+  if(c.knee){
+    const nh=[[23,25,27],[24,26,28]].map(([h,k,a])=>{ const lt=vlen(vsub(P[h],P[k])), ls=vlen(vsub(P[k],P[a]));
+      const kd=ang(Q[h],Q[k],Q[a]); const k2=Math.min(178,180-(180-kd)*c.ks); const d=Math.sqrt(lt*lt+ls*ls-2*lt*ls*Math.cos(k2*RAD));
+      return {h,k,r:kneeSolve(vadd(Q[a],vmul(vn(vsub(Q[h],Q[a])),d)),Q[a],lt,ls,td)}; });
+    const sft=vmul(vadd(vsub(nh[0].r.H,Q[23]),vsub(nh[1].r.H,Q[24])),.5);
+    for(let i=0;i<=22;i++) Q[i]=vadd(Q[i],sft);
+    for(const o of nh){ Q[o.h]=o.r.H; Q[o.k]=o.r.K; }
+  }
+  if(c.waist){ // straighten the upper body over the legs, about the board axis
+    const hp=vmul(vadd(Q[23],Q[24]),.5), th=Math.max(0,-dir*S.sgn*(m0.torB-m0.legB)-4)*RAD;
+    const rot=a=>{ const o=[]; for(let i=0;i<=22;i++) o[i]=vadd(hp,rod(vsub(Q[i],hp),m0.axis,a)); return o; };
+    const ti=X=>{ const v=vsub(vmul(vadd(X[11],X[12]),.5),hp); return dir*Math.atan2(vdot(v,td),v[1]); };
+    const A=rot(th), B=rot(-th), pick=ti(A)>ti(B)?A:B; for(let i=0;i<=22;i++) Q[i]=pick[i];
+  }
+  if(c.rot){ // turn the shoulders back in line with the board, about the vertical
+    const sc=vmul(vadd(Q[11],Q[12]),.5), th=Math.max(0,m0.rot-15)*RAD, up=[0,1,0];
+    const rot=a=>{ const o=[]; for(let i=0;i<=22;i++) o[i]=vadd(sc,rod(vsub(Q[i],sc),up,a)); return o; };
+    const rr=X=>{ const v=vsub(X[12],X[11]); return Math.abs(vdot(vn([v[0],0,v[2]]),m0.axis)); };
+    const A=rot(th), B=rot(-th), pick=rr(A)>rr(B)?A:B; for(let i=0;i<=22;i++) Q[i]=pick[i];
+  }
   return Q;
 }
 function prepTurn(tn){
@@ -622,7 +696,7 @@ function phaseOf(tn,t){ if(t<tn.t0) return '換刃'; if(t<tn.apex-0.12) return '
 const BONES=[[11,12,'t'],[23,24,'t'],[11,23,'t'],[12,24,'t'],[11,13,'a'],[13,15,'a'],[12,14,'a'],[14,16,'a'],[23,25,'l'],[25,27,'l'],[24,26,'l'],[26,28,'l']];
 const JG={13:'a',15:'a',14:'a',16:'a',25:'l',27:'l',26:'l',28:'l',11:'t',12:'t'};
 const C3={you:'#ffab5c',cor:'#56d6ff',bad:'#ff4d61',bg:'#0a0f15',grid:'rgba(190,220,245,.16)',dim:'#7f8fa0',ski:'#e9eef3'};
-function hlGroups(tn){ const g=[]; const c=tn.c||{}; if(c.knee||c.shin) g.push('l'); if(c.bank) g.push('t'); if(c.hand) g.push('a'); return g; }
+function hlGroups(tn){ const g=[]; const c=tn.c||{}; if(c.knee||c.shin) g.push('l'); if(c.bank||c.waist||c.rot) g.push('t'); if(c.hand||c.rot) g.push('a'); return g; }
 function draw3D(tn){
   const c=$('#c3d'); const cw=c.clientWidth||340, ch=Math.round(Math.min(520,Math.max(300,cw*0.82)));
   const [g,w,h]=fitCanvas(c,ch); const t=ST.t;
@@ -631,14 +705,22 @@ function draw3D(tn){
   const P2=(p,ox)=>{ const x=p[0]-tg[0], y=p[1]-tg[1], z=p[2]-tg[2]; const x1=cy*x+sy*z, z1=-sy*x+cy*z, y1=cp*y-sp*z1, z2=sp*y+cp*z1; const d=Math.max(.35,ST.dist-z2), s=f/d; return [w/2+(x1+ox)*s, h*.56-y1*s, d, s]; };
   g.strokeStyle=C3.grid; g.lineWidth=1;
   for(let a=-3;a<=3.001;a+=.5){ for(const dir of [0,1]){ g.beginPath(); let first=true; for(let b=-3;b<=3.001;b+=.25){ const p=dir?[a,tn.gy,b]:[b,tn.gy,a]; const q=P2(p,0); if(q[2]<.5){first=true;continue;} first?g.moveTo(q[0],q[1]):g.lineTo(q[0],q[1]); first=false; } g.stroke(); } }
-  const off= ST.mode==='side'?.6:0, items=[];
+  const off= ST.mode==='side'?(SB()?.95:.6):0, items=[];
   if(ST.mode!=='cor') items.push({F:tn.frames,col:C3.you,ox:-off,hl:hlGroups(tn),al:ST.mode==='over'?.95:1,you:true});
   if(ST.mode!=='you') items.push({F:tn.cframes,col:C3.cor,ox:off,hl:[],al:ST.mode==='over'?.8:1});
   if(ST.mode==='over') items.reverse();
   const MM={};
   for(const it of items){
     const P=frameAt(it.F,t), Q=P.map(p=>P2(p,it.ox)), m=fm(P); MM[it.you?'you':'cor']=m;
-    // skis
+    if(SB()){ // one snowboard under both feet
+      const y=Math.min(P[29][1],P[30][1],P[31][1],P[32][1])-0.02, an=vmul(vadd(P[27],P[28]),.5), base=[an[0],y,an[2]], ax=m.axis, wv=vmul(vn(cross([0,1,0],ax)),.13);
+      const pts=[vadd(vadd(base,vmul(ax,-.8)),wv),vadd(vadd(base,vmul(ax,.8)),wv),vadd(vadd(base,vmul(ax,.8)),vmul(wv,-1)),vadd(vadd(base,vmul(ax,-.8)),vmul(wv,-1))].map(p=>P2(p,it.ox));
+      g.globalAlpha=.35*it.al; g.fillStyle=it.col; g.beginPath(); pts.forEach((q,k)=>k?g.lineTo(q[0],q[1]):g.moveTo(q[0],q[1])); g.closePath(); g.fill();
+      g.globalAlpha=it.al; g.strokeStyle=it.col; g.lineWidth=2.5; g.lineJoin='round'; g.stroke();
+      for(const e of [-1,1]){ const a=P2(vadd(base,vmul(ax,e*.8)),it.ox), b=P2(vadd(vadd(base,vmul(ax,e*.92)),[0,.06,0]),it.ox); g.lineWidth=Math.max(3,.05*a[3]); g.lineCap='round'; g.beginPath(); g.moveTo(a[0],a[1]); g.lineTo(b[0],b[1]); g.stroke(); }
+      g.globalAlpha=1;
+      for(const k of [27,28]){ const q=Q[k], b=P2([P[k][0],y,P[k][2]],it.ox); g.strokeStyle=it.col; g.lineWidth=2; g.beginPath(); g.moveTo(q[0],q[1]); g.lineTo(b[0],b[1]); g.stroke(); }
+    } else
     for(const [an,he,to] of [[27,29,31],[28,30,32]]){ const y=Math.min(P[he][1],P[to][1])-0.02; const base=[P[an][0],y,P[an][2]];
       const a=P2(vadd(base,vmul(m.f,-0.75)),it.ox), b=P2(vadd(base,vmul(m.f,0.95)),it.ox), tip=P2(vadd(vadd(base,vmul(m.f,1.02)),[0,.05,0]),it.ox);
       g.globalAlpha=it.al; g.lineCap='round'; g.strokeStyle=it.col; g.lineWidth=Math.max(3,.07*b[3]); g.beginPath(); g.moveTo(a[0],a[1]); g.lineTo(b[0],b[1]); g.lineTo(tip[0],tip[1]); g.stroke();
@@ -652,8 +734,7 @@ function draw3D(tn){
       const ln=(lw,col,al)=>{ g.globalAlpha=al*it.al; g.strokeStyle=col; g.lineWidth=lw; g.lineCap='round'; g.beginPath(); g.moveTo(a[0],a[1]); g.lineTo(e[0],e[1]); g.stroke(); };
       ln(wp*2.8,cl,.2); ln(wp,cl,.95); ln(Math.max(1,wp*.28),'#ffffff',.55); }
     g.globalAlpha=1;
-    // poles
-    for(const [wr,el] of [[15,13],[16,14]]){ const d=vn(vsub(P[wr],P[el])); const end=vadd(P[wr],vadd(vmul(d,.15),[0,-1.05,0])); const a=Q[wr], e=P2(end,it.ox); g.globalAlpha=.6*it.al; g.strokeStyle='#cfd8e3'; g.lineWidth=1.5; g.beginPath(); g.moveTo(a[0],a[1]); g.lineTo(e[0],e[1]); g.stroke(); g.globalAlpha=1; }
+    if(!SB()) for(const [wr,el] of [[15,13],[16,14]]){ const d=vn(vsub(P[wr],P[el])); const end=vadd(P[wr],vadd(vmul(d,.15),[0,-1.05,0])); const a=Q[wr], e=P2(end,it.ox); g.globalAlpha=.6*it.al; g.strokeStyle='#cfd8e3'; g.lineWidth=1.5; g.beginPath(); g.moveTo(a[0],a[1]); g.lineTo(e[0],e[1]); g.stroke(); g.globalAlpha=1; }
     for(const i of [11,12,13,14,15,16,23,24,25,26,27,28]){ const q=Q[i], bad=it.hl.includes(JG[i]); g.globalAlpha=it.al; g.fillStyle=C3.bg; g.strokeStyle=bad?C3.bad:it.col; g.lineWidth=2; g.beginPath(); g.arc(q[0],q[1],Math.max(2.5,.03*q[3]),0,7); g.fill(); g.stroke(); }
     const hd=P2([P[0][0],P[0][1]+.04,P[0][2]],it.ox), hr=.11*hd[3]; g.globalAlpha=.5*it.al; g.fillStyle=it.col; g.beginPath(); g.arc(hd[0],hd[1],hr,0,7); g.fill(); g.globalAlpha=it.al; g.strokeStyle=it.col; g.lineWidth=2; g.stroke(); g.globalAlpha=1;
   }
@@ -661,15 +742,15 @@ function draw3D(tn){
   g.textBaseline='alphabetic'; g.font='12px ui-monospace,Menlo,monospace'; const x0=12, cx1=x0+104, cx2=x0+156; let y=22;
   g.fillStyle=C3.you; g.textAlign='right'; g.fillText('你',cx1,y); g.fillStyle=C3.cor; g.fillText('矯正',cx2,y);
   const d=tn.dir;
-  const rows=[['膝蓋角度',m=>m.knee,'°'],['小腿前壓',m=>m.shin,'°'],['身體傾斜',m=>d*m.inc,'°'],['上身內倒',m=>d*(m.tor-m.leg),'°'],['雙手前伸',m=>m.hand,'cm']];
+  const rows=SB()?[['膝蓋角度',m=>m.knee,'°'],['身體傾斜',m=>d*S.sgn*m.legB,'°'],['彎腰程度',m=>d*S.sgn*(m.torB-m.legB),'°'],['肩膀扭轉',m=>m.rot,'°']]:[['膝蓋角度',m=>m.knee,'°'],['小腿前壓',m=>m.shin,'°'],['身體傾斜',m=>d*m.inc,'°'],['上身內倒',m=>d*(m.tor-m.leg),'°'],['雙手前伸',m=>m.hand,'cm']];
   for(const [lab,fn,u] of rows){ y+=18; g.textAlign='left'; g.fillStyle=C3.dim; g.fillText(lab,x0,y); g.textAlign='right';
     const a=MM.you&&fn(MM.you), b=MM.cor&&fn(MM.cor); const diff=Number.isFinite(a)&&Number.isFinite(b)&&Math.abs(a-b)>4;
     g.fillStyle=diff?C3.bad:C3.you; g.fillText(Number.isFinite(a)?Math.round(a)+u:'—',cx1,y); g.fillStyle=C3.cor; g.fillText(Number.isFinite(b)?Math.round(b)+u:'—',cx2,y); }
   g.textAlign='right'; g.fillStyle='#fff'; g.font='700 22px "Barlow Condensed",system-ui,sans-serif'; g.fillText(phaseOf(tn,t),w-12,28);
-  g.font='12px ui-monospace,Menlo,monospace'; g.fillStyle=C3.dim; g.fillText(`第 ${ST.i+1} 彎・${LR(tn.dir)}轉${S.demo?'':' · '+fmtT1(Math.max(0,t))}`,w-12,46);
+  g.font='12px ui-monospace,Menlo,monospace'; g.fillStyle=C3.dim; g.fillText(`第 ${ST.i+1} 彎・${LN(tn.dir)}${S.demo?'':' · '+fmtT1(Math.max(0,t))}`,w-12,46);
   g.textAlign='left'; g.font='12px system-ui,sans-serif'; let lx=12; const ly=h-12;
   for(const [col,lab] of [[C3.you,'你的動作'],[C3.cor,'矯正版'],[C3.bad,'出問題的部位']]){ g.fillStyle=col; g.fillRect(lx,ly-5,14,3); g.fillStyle=C3.dim; g.fillText(lab,lx+18,ly); lx+=g.measureText(lab).width+34; }
-  const cc2=tn.c; if(!cc2.knee&&!cc2.shin&&!cc2.bank&&!cc2.hand){ g.textAlign='right'; g.fillStyle=C3.cor; g.fillText('這一彎姿勢良好',w-12,82); }
+  const cc2=tn.c; if(!cc2.knee&&!cc2.shin&&!cc2.bank&&!cc2.hand&&!cc2.waist&&!cc2.rot){ g.textAlign='right'; g.fillStyle=C3.cor; g.fillText('這一彎姿勢良好',w-12,82); }
   if(ST.hint){ g.textAlign='right'; g.fillStyle=C3.dim; g.font='12px system-ui,sans-serif'; g.fillText('拖曳旋轉・雙指縮放',w-12,64); }
 }
 function drawSide(tn){
@@ -688,10 +769,10 @@ function renderShotSel(){
 }
 function renderChk(tn){
   const row=(m)=>{ const v=tn[m.key]; const bad=Number.isFinite(v)&&m.bad(v); return `<tr><td>${m.lab}</td><td class="${bad?'bad':''}">${fmtv(v,m.u,m.dec||0)}</td></tr>`; };
-  const seen=new Set(); const rows=M.filter(m=>{ if(seen.has(m.key)) return false; seen.add(m.key); return true; });
+  const seen=new Set(); const rows=K().filter(m=>{ if(seen.has(m.key)) return false; seen.add(m.key); return true; });
   const nb=issuesOf(tn).length;
-  $('#chkHd').textContent=`第 ${ST.i+1} 彎（${LR(tn.dir)}轉）的體檢`;
-  $('#chk').innerHTML=rows.map(row).join('')+`<tr><td>身體傾斜</td><td>${fmtv(tn.inc)}</td></tr><tr><td>判定</td><td class="${nb?'bad':'okc'}">${nb?nb+' 個問題':'姿勢良好'}</td></tr>`;
+  $('#chkHd').textContent=`第 ${ST.i+1} 彎（${LN(tn.dir)}）的體檢`;
+  $('#chk').innerHTML=rows.map(row).join('')+(SB()?'':`<tr><td>身體傾斜</td><td>${fmtv(tn.inc)}</td></tr>`)+`<tr><td>判定</td><td class="${nb?'bad':'okc'}">${nb?nb+' 個問題':'姿勢良好'}</td></tr>`;
 }
 function syncVideo(doSeek){ if(S.demo||!S.url) return; V.playbackRate=ST.speed; if(doSeek) V.currentTime=Math.max(0,ST.t); if(ST.playing) V.play().catch(()=>{}); else V.pause(); }
 function openStudio(i,scroll){
@@ -768,11 +849,47 @@ function demoFrames(){
   for(const f of F) f.m=fm(f.P);
   return F;
 }
-$('#bDemo').addEventListener('click',()=>{
+function riderPose(o){
+  // board along x (right ankle +x), toes toward -z, heel edge faces the camera
+  const td=[0,0,-1], up=[0,1,0], Ls=.43, Lt=.44, Lb=.5;
+  const s=(180-o.knee)*0.55*RAD, s2=(180-o.knee)*0.45*RAD;
+  const P=new Array(33);
+  const leg=x=>{ const A=[x,.08,0], K=vadd(A,vadd(vmul(td,Ls*Math.sin(s)),vmul(up,Ls*Math.cos(s)))), H=vadd(K,vadd(vmul(td,-Lt*Math.sin(s2)),vmul(up,Lt*Math.cos(s2)))); return {A,K,H}; };
+  const L=leg(-.26), R=leg(.26); L.H=[-.11,L.H[1],L.H[2]]; R.H=[.11,R.H[1],R.H[2]];
+  P[23]=L.H; P[24]=R.H; P[25]=L.K; P[26]=R.K; P[27]=L.A; P[28]=R.A;
+  P[29]=vadd(L.A,[0,-.06,.07]); P[30]=vadd(R.A,[0,-.06,.07]); P[31]=vadd(L.A,[0,-.07,-.16]); P[32]=vadd(R.A,[0,-.07,-.16]);
+  const hip=vmul(vadd(L.H,R.H),.5), sh=vadd(hip,vmul(up,Lb)), r=o.rot*RAD, sd2=[Math.cos(r),0,Math.sin(r)];
+  P[11]=vadd(sh,vmul(sd2,-.19)); P[12]=vadd(sh,vmul(sd2,.19));
+  P[15]=vadd(vadd(sh,vmul(sd2,-.5)),[0,-.3,0]); P[16]=vadd(vadd(sh,vmul(sd2,.5)),[0,-.3,0]);
+  P[13]=vadd(vmul(vadd(P[11],P[15]),.5),[0,-.04,.04]); P[14]=vadd(vmul(vadd(P[12],P[16]),.5),[0,-.04,.04]);
+  for(const i of [17,19,21]) P[i]=P[15]; for(const i of [18,20,22]) P[i]=P[16];
+  const nose=vadd(sh,[.04,.24,-.05]); for(let i=0;i<=10;i++) P[i]=nose;
+  // lean toward the toe edge (-z) by a positive angle, about the board axis
+  const roll=(p,c,th)=>{ const v=vsub(p,c); return vadd(c,[v[0], v[1]*Math.cos(th)+v[2]*Math.sin(th), v[2]*Math.cos(th)-v[1]*Math.sin(th)]); };
+  for(let i=0;i<33;i++) P[i]=roll(P[i],[0,0,0],o.leg*RAD);
+  const hp=vmul(vadd(P[23],P[24]),.5); for(let i=0;i<=22;i++) P[i]=roll(P[i],hp,(o.tor-o.leg)*RAD);
+  const c=vmul(vadd(P[23],P[24]),.5); return P.map(p=>vsub(p,c));
+}
+function demoFramesSb(){
+  // [dir (+1 toe edge), peak lean, knee at apex, torso vs legs (negative = bending at the waist), shoulder rotation]
+  const T=[[1,22,140,-4,12],[-1,20,150,-26,20],[1,24,138,-2,15],[-1,18,163,-28,44],[1,23,142,-5,40],[-1,19,161,-24,18],[1,25,136,-3,14],[-1,21,148,-10,16]];
+  const F=[]; let t0=0.4; const fps=15;
+  for(let k=0;k<4;k++) F.push({t:k/fps,ok:true,P:riderPose({knee:160,rot:15,leg:0,tor:0})});
+  T.forEach(([dir,pk,kn,waist,rot],i)=>{ const dur=1.3+(i%3)*0.1, prev=T[i-1]||T[0];
+    for(let u=0;u<1;u+=1/(dur*fps)){ const e=Math.sin(Math.PI*u), t=t0+u*dur, leg=dir*pk*e;
+      F.push({t,ok:true,P:riderPose({knee:lp(165,kn,e),rot:lp(prev[4],rot,ss(u*2.2)),leg,tor:leg+dir*waist*e})}); }
+    t0+=dur; });
+  for(const f of F) f.m=fm(f.P);
+  return F;
+}
+function runDemo(sb){
   if(S.url){ URL.revokeObjectURL(S.url); S.url=null; V.removeAttribute('src'); V.load(); }
-  S.demo=true; S.name='範例'; S.sessId=null; S.frames=demoFrames(); S.turns=findTurns(S.frames); ST.i=-1;
+  S.demo=true; S.name=sb?'單板範例':'雙板範例'; S.sessId=null; S.frames=sb?demoFramesSb():demoFrames();
+  S.autoKind=detectKind(S.frames); S.kind=S.autoKind; S.turns=findTurns(S.frames); ST.i=-1;
   show('vRes'); renderRes();
-});
+}
+$('#bDemo').addEventListener('click',()=>runDemo(false));
+$('#bDemoSb').addEventListener('click',()=>runDemo(true));
 $('#bAgain').addEventListener('click',()=>{ cancelAnimationFrame(ST.raf); V.pause(); ST.i=-1; show('vStart'); });
 
 /* ---------- history ---------- */
@@ -781,12 +898,12 @@ const loadH=()=>{ try{ return JSON.parse(localStorage.getItem(HK)||'[]'); }catch
 function saveHist(update){
   if(S.demo) return;
   const u=used(); const d=new Date();
-  const rec={id:S.sessId||(S.sessId=Date.now()), date:`${d.getFullYear()}/${d.getMonth()+1}/${d.getDate()} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`, name:S.name, turns:u.length, score:Math.round(mean(u.map(scoreOf)))||0, knee:mean(u.map(s=>s.knee)), shin:mean(u.map(s=>s.shin)), inc:mean(u.map(s=>s.inc))};
+  const rec={id:S.sessId||(S.sessId=Date.now()), date:`${d.getFullYear()}/${d.getMonth()+1}/${d.getDate()} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`, name:S.name, kind:S.kind, turns:u.length, score:Math.round(mean(u.map(scoreOf)))||0, knee:mean(u.map(s=>s.knee)), shin:mean(u.map(s=>s.shin)), inc:mean(u.map(s=>s.inc))};
   try{ const h=loadH(); const j=h.findIndex(x=>x.id===rec.id); if(j>=0){ rec.date=h[j].date; h[j]=rec; } else if(!update) h.push(rec); localStorage.setItem(HK,JSON.stringify(h.slice(-100))); }catch(e){}
 }
 function renderHist(){
   const h=loadH().slice().reverse();
-  $('#hist').innerHTML = h.length ? h.map(r=>`<div class="card"><div class="row" style="margin:0"><b>${esc(r.date)}</b><span class="num" style="font-size:28px;color:var(--ac2)">${Math.round(+r.score||0)} 分</span></div><div class="bar" style="margin:6px 0"><i style="width:${Math.max(0,Math.min(100,+r.score||0))}%"></i></div><div class="small mute">${+r.turns||0} 彎・膝 ${fmtv(r.knee)}・小腿 ${fmtv(r.shin)}・傾斜 ${fmtv(r.inc)}・${esc(r.name||'')}</div></div>`).join('') : '<div class="card mute">還沒有紀錄。分析完一支影片後會自動存在這裡。</div>';
+  $('#hist').innerHTML = h.length ? h.map(r=>`<div class="card"><div class="row" style="margin:0"><b>${esc(r.date)}</b><span class="num" style="font-size:28px;color:var(--ac2)">${Math.round(+r.score||0)} 分</span></div><div class="bar" style="margin:6px 0"><i style="width:${Math.max(0,Math.min(100,+r.score||0))}%"></i></div><div class="small mute">${r.kind==='sb'?'單板':'雙板'}・${+r.turns||0} 彎・膝 ${fmtv(r.knee)}・小腿 ${fmtv(r.shin)}・傾斜 ${fmtv(r.inc)}・${esc(r.name||'')}</div></div>`).join('') : '<div class="card mute">還沒有紀錄。分析完一支影片後會自動存在這裡。</div>';
 }
 $('#bHist').addEventListener('click',()=>{ renderHist(); show('vHist'); });
 $('#bHistBack').addEventListener('click',()=>show(S.turns.length?'vRes':'vStart'));
