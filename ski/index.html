@@ -522,8 +522,9 @@ function renderFb(){
       const b=vals.filter(s=>!m.bad(s[m.key])).sort((x,y)=>Math.abs(x[m.key]-m.target)-Math.abs(y[m.key]-m.target))[0];
       const worst=bad.slice().sort((x,y)=>Math.abs(y[m.key]-m.target)-Math.abs(x[m.key]-m.target))[0];
       const pers=b?`你第 ${S.turns.indexOf(b)+1} 彎（${LN(b.dir)}）${m.lab}是 ${fmtv(b[m.key],m.u,m.dec||0)}，照那一彎的感覺做。`:'';
+      ILL.push({type:'demo',id:m.id}); const dm=ILL.length-1;
       ILL.push({type:'bars',...m});
-      cards.push({t:m.name,badge:`${bad.length} / ${vals.length} 彎`,p:m.why+(pers?' '+pers:''),axis:m.axis,ib:ILL.length-1,fix:m.fix,drill:m.drill,demo:S.turns.indexOf(worst)});
+      cards.push({dm,t:m.name,badge:`${bad.length} / ${vals.length} 彎`,p:m.why+(pers?' '+pers:''),axis:m.axis,ib:ILL.length-1,fix:m.fix,drill:m.drill,demo:S.turns.indexOf(worst)});
       chips.push({bad:true,t:`${m.name.split('，')[0]} ${bad.length} / ${vals.length} 彎`});
     } else if(m.ok){ chips.push({bad:false,t:`${m.ok} ${vals.length-bad.length} / ${vals.length} 彎`}); goods.push(m.ok); }
   }
@@ -533,21 +534,22 @@ function renderFb(){
     const di=mean(R.map(t=>t.inc))-mean(L.map(t=>t.inc)), dk=mean(R.map(t=>t.knee))-mean(L.map(t=>t.knee));
     if(Math.abs(di)>8||Math.abs(dk)>10){
       const wd=Math.abs(di)>8 ? (di>0?-1:1) : (dk>0?1:-1), weak=LN(wd);
+      ILL.push({type:'demo',id:'sym',wd}); const dm=ILL.length-1;
       ILL.push({type:'sym'});
       const sbTip=wd>0?'前刃彎時膝蓋往雪面推、前手指向彎內':'後刃彎時像坐椅子往下蹲、腳跟踩重';
-      cards.push({t:`${weak}比較弱`,badge:SB()?'前後刃不對稱':'左右不對稱',p:`${weak}時身體傾斜比較少或膝蓋比較直，代表這一側的立刃和下壓還不夠，常常是怕往這邊倒或出力較弱。`,axis:'兩邊各項平均值，長度差越多越不對稱',ib:ILL.length-1,fix:SB()?`${weak}刻意多做一點：${sbTip}，節奏跟另一邊一樣。`:`${weak}時刻意多做一點：腿往彎內傾、外側腳踩重，節奏跟另一邊一樣。`,drill:SB()?`只練${weak}：用${wd>0?'前刃':'後刃'}落葉飄左右來回 4 趟，再接連續轉彎。`:`只練${weak}：在緩坡上做「${weak} → 橫滑停 → 再${weak}」，連續 6 次。`,demo:S.turns.indexOf((wd<0?L:R)[0])});
+      cards.push({dm,t:`${weak}比較弱`,badge:SB()?'前後刃不對稱':'左右不對稱',p:`${weak}時身體傾斜比較少或膝蓋比較直，代表這一側的立刃和下壓還不夠，常常是怕往這邊倒或出力較弱。`,axis:'兩邊各項平均值，長度差越多越不對稱',ib:ILL.length-1,fix:SB()?`${weak}刻意多做一點：${sbTip}，節奏跟另一邊一樣。`:`${weak}時刻意多做一點：腿往彎內傾、外側腳踩重，節奏跟另一邊一樣。`,drill:SB()?`只練${weak}：用${wd>0?'前刃':'後刃'}落葉飄左右來回 4 趟，再接連續轉彎。`:`只練${weak}：在緩坡上做「${weak} → 橫滑停 → 再${weak}」，連續 6 次。`,demo:S.turns.indexOf((wd<0?L:R)[0])});
       chips.push({bad:true,t:`${weak}比較弱`});
     } else { const tx=SB()?'前後刃對稱':'左右轉對稱'; chips.push({bad:false,t:tx}); goods.push(tx); }
   }
   // rhythm
   const ds=all.map(t=>t.dur), cv=sd(ds)/mean(ds);
-  if(all.length>=4 && cv>0.35){ ILL.push({type:'rhythm'}); chips.push({bad:true,t:'轉彎節奏不穩'});
-    cards.push({t:'轉彎節奏不穩',badge:`±${Math.round(cv*100)}%`,p:'每個彎花的時間差很多，代表換刃時機不固定，有時拖太久、有時急著轉。',axis:'每個點是一彎花的秒數，越平整越穩定',ib:ILL.length-1,fix:'用穩定的節拍換刃，每個彎的大小差不多。',drill:'跟著心裡數「一、二、換」，或跟在教練後面照他的軌跡滑。',demo:-1}); }
+  if(all.length>=4 && cv>0.35){ ILL.push({type:'demo',id:'rhythm'}); const dm=ILL.length-1; ILL.push({type:'rhythm'}); chips.push({bad:true,t:'轉彎節奏不穩'});
+    cards.push({dm,t:'轉彎節奏不穩',badge:`±${Math.round(cv*100)}%`,p:'每個彎花的時間差很多，代表換刃時機不固定，有時拖太久、有時急著轉。',axis:'每個點是一彎花的秒數，越平整越穩定',ib:ILL.length-1,fix:'用穩定的節拍換刃，每個彎的大小差不多。',drill:'跟著心裡數「一、二、換」，或跟在教練後面照他的軌跡滑。',demo:-1}); }
   else if(all.length>=4){ chips.push({bad:false,t:'節奏穩定'}); goods.push('節奏穩定'); }
 
   $('#issues').innerHTML=chips.map(ch=>`<span class="ich ${ch.bad?'b':'g'}">${esc(ch.t)}</span>`).join('');
   $('#fbTitle').textContent=cards.length?`要矯正的${['','一','兩','三','四','五','六','七','八'][cards.length]||cards.length}件事`:'沒有需要矯正的地方';
-  $('#fb').innerHTML=cards.length?cards.map(o=>`<div class="card icard"><div class="ihd"><h3>${esc(o.t)}</h3><span class="badge">${esc(o.badge)}</span></div><p>${esc(o.p)}</p><div class="axis">${esc(o.axis)}</div><canvas class="ill" data-i="${o.ib}" aria-hidden="true"></canvas><dl class="fix"><dt>改法</dt><dd>${esc(o.fix)}</dd><dt>練習</dt><dd>${esc(o.drill)}</dd></dl>${o.demo>=0&&S.turns[o.demo]&&prepTurn(S.turns[o.demo])?`<button type="button" class="demo-btn" data-demo="${o.demo}">看 3D：第 ${o.demo+1} 彎 →</button>`:''}</div>`).join('')
+  $('#fb').innerHTML=cards.length?cards.map(o=>`<div class="card icard"><div class="ihd"><h3>${esc(o.t)}</h3><span class="badge">${esc(o.badge)}</span></div><p>${esc(o.p)}</p>${o.dm!=null?`<div class="axis">動作示範：左邊紅色是目前的問題，右邊綠色是正確做法</div><canvas class="ill" data-i="${o.dm}" aria-hidden="true"></canvas>`:''}<div class="axis">${esc(o.axis)}</div><canvas class="ill" data-i="${o.ib}" aria-hidden="true"></canvas><dl class="fix"><dt>改法</dt><dd>${esc(o.fix)}</dd><dt>練習</dt><dd>${esc(o.drill)}</dd></dl>${o.demo>=0&&S.turns[o.demo]&&prepTurn(S.turns[o.demo])?`<button type="button" class="demo-btn" data-demo="${o.demo}">看 3D：第 ${o.demo+1} 彎 →</button>`:''}</div>`).join('')
     :`<div class="card"><h3>動作都在理想範圍內</h3><p>維持現在的姿勢，試著到坡度再陡一點的雪道，或把轉彎做得更圓。</p></div>`;
   $('#good').innerHTML=goods.length?`<b>做得好的地方：</b>${esc(goods.join('、'))}`:'';
   startIll();
@@ -573,7 +575,58 @@ function drawIll(c,t){
   if(o.type==='bars') return illBars(c,t,o);
   if(o.type==='sym') return illSym(c,t);
   if(o.type==='rhythm') return illRhythm(c,t);
+  if(o.type==='demo') return illDemo(c,t,o);
 }
+/* ---------- wrong vs right demo figures ---------- */
+const DEMO={
+  ski:{
+    base:(d,e)=>({knee:lp(165,138,e),shin:20,lean:14,hand:30,width:1.3,kin:0,leg:d*22*e,tor:d*16*e}),
+    view:{knee:'side',shin:'side',hand:'side',bank:'back',narrow:'back',wide:'back',af:'back',sym:'back',rhythm:'back'},
+    hl:{knee:'l',shin:'l',hand:'a',bank:'t',narrow:'l',wide:'l',af:'l',sym:'l',rhythm:''},
+    bad:{knee:(p,d,e)=>({knee:lp(174,168,e)}), shin:()=>({shin:1,lean:8}), hand:()=>({hand:-8}), bank:(p,d,e)=>({tor:p.leg+d*10*e}),
+      narrow:()=>({width:.42}), wide:()=>({width:2.9}), af:()=>({kin:.1}), sym:(p,d,e,o)=>d===o.wd?{leg:d*8*e,tor:d*6*e,knee:lp(165,158,e)}:{}, rhythm:()=>({})},
+    val:{knee:m=>['膝',m.knee,'°'],shin:m=>['小腿前壓',m.shin,'°'],hand:m=>['手前伸',m.hand,' cm'],bank:(m,d)=>['上身內倒',d*(m.tor-m.leg),'°'],narrow:m=>['腳寬',m.width,' 倍',1],wide:m=>['腳寬',m.width,' 倍',1],af:m=>['膝寬/腳寬',m.af,'',2],sym:(m,d)=>['傾斜',d*m.inc,'°'],rhythm:(m,d)=>['傾斜',d*m.inc,'°']}
+  },
+  sb:{
+    base:(d,e)=>({knee:lp(160,136,e),rot:12,leg:d*22*e,tor:d*20*e}),
+    view:{knee:'nose',waist:'nose',inc:'nose',rot:'top',sym:'nose',rhythm:'nose'},
+    hl:{knee:'l',waist:'t',inc:'l',rot:'a',sym:'l',rhythm:''},
+    bad:{knee:(p,d,e)=>({knee:lp(174,168,e)}), waist:(p,d,e)=>({tor:p.leg-d*26*e}), inc:(p,d,e)=>({leg:d*7*e,tor:d*6*e}), rot:()=>({rot:55}),
+      sym:(p,d,e,o)=>d===o.wd?{leg:d*8*e,tor:d*6*e,knee:lp(160,155,e)}:{}, rhythm:()=>({})},
+    val:{knee:m=>['膝',m.knee,'°'],waist:(m,d)=>['彎腰',d*(m.torB-m.legB),'°'],inc:(m,d)=>['傾斜',d*m.legB,'°'],rot:m=>['肩膀扭轉',m.rot,'°'],sym:(m,d)=>['傾斜',d*m.legB,'°'],rhythm:(m,d)=>['傾斜',d*m.legB,'°']}
+  }
+};
+function turnPhase(t,periods){ const tot=periods.reduce((a,b)=>a+b,0); let x=t%tot, i=0; while(x>periods[i]){ x-=periods[i]; i++; } return {d:i%2?-1:1, e:Math.sin(Math.PI*x/periods[i])}; }
+function illDemo(c,t,o){
+  const [g,w,h]=fitCanvas(c,230); const D=SB()?DEMO.sb:DEMO.ski, view=D.view[o.id]||'back', hlg=D.hl[o.id]||'';
+  const proj=p=>view==='back'?[p[0],p[1]]:view==='top'?[p[0],p[1]*.5-p[2]*.85]:[-p[2],p[1]];
+  const sc=Math.min((h-70)/(view==='top'?1.4:1.75), w*.2), base=h-34;
+  g.strokeStyle=COL.line; g.lineWidth=2; g.beginPath(); g.moveTo(8,base+2); g.lineTo(w-8,base+2); g.stroke();
+  [[true,w*.27],[false,w*.73]].forEach(([bad,cx])=>{
+    const per=o.id==='rhythm'&&bad?[1.5,3.3,1.9,2.9]:[2.4];
+    const {d,e}=turnPhase(RM.matches?1.7:t,per); const p=D.base(d,e); if(bad) Object.assign(p,D.bad[o.id](p,d,e,o));
+    const P=SB()?riderPose(p):skierPose(p), m=fm(P);
+    const pts=P.map(proj); const minY=Math.min(...pts.slice(27).map(q=>q[1]));
+    const X=q=>[cx+q[0]*sc, base-(q[1]-minY)*sc];
+    const col=bad?COL.bad:COL.ok;
+    g.fillStyle=col; g.strokeStyle=col; g.lineWidth=2;
+    const shapes=SB()?[[33,34,35,36]]:[[33,34,35,36],[37,38,39,40]];
+    for(const sh of shapes){ g.beginPath(); sh.forEach((i,k)=>{ const q=X(pts[i]); k?g.lineTo(q[0],q[1]):g.moveTo(q[0],q[1]); }); g.closePath(); g.globalAlpha=.3; g.fill(); g.globalAlpha=1; g.stroke(); }
+    const B=[[23,25,'l'],[25,27,'l'],[24,26,'l'],[26,28,'l'],[23,24,'t'],[11,12,'t'],[11,23,'t'],[12,24,'t'],[11,13,'a'],[13,15,'a'],[12,14,'a'],[14,16,'a']];
+    g.lineCap='round'; g.lineJoin='round';
+    for(const [a,b,gr] of B){ const A=X(pts[a]), Bq=X(pts[b]); const hot=bad&&gr===hlg;
+      g.strokeStyle=bad&&!hot?COL.mute:col; g.globalAlpha=hot||!bad?1:.75; g.lineWidth=hot?7:4.5; g.beginPath(); g.moveTo(A[0],A[1]); g.lineTo(Bq[0],Bq[1]); g.stroke(); }
+    g.globalAlpha=1;
+    const hd=X(pts[0]); g.fillStyle=bad?COL.mute:col; g.beginPath(); g.arc(hd[0],hd[1],Math.max(6,sc*.1),0,7); g.fill();
+    const [lab,v,u,dec]=(D.val[o.id]||D.val.rhythm)(m,d);
+    g.textAlign='center'; g.textBaseline='alphabetic'; g.font='600 14px system-ui,sans-serif'; g.fillStyle=col;
+    g.fillText(bad?'✕ 目前的問題':'✓ 正確做法',cx,18);
+    g.font='13px system-ui,sans-serif'; g.fillStyle=COL.mute; g.fillText(`${lab} ${Number.isFinite(v)?v.toFixed(dec||0):'—'}${u}・${LN(d)}`,cx,h-10);
+  });
+  g.textAlign='center'; g.font='12px system-ui,sans-serif'; g.fillStyle=COL.mute;
+  g.fillText(view==='back'?'從背後看':view==='top'?'從上方看':SB()?'從板頭方向看':'從側面看',w/2,36);
+}
+
 function illBars(c,t,o){
   const [g,w,h]=fitCanvas(c,170); const sh=used(); const n=sh.length; if(!n) return;
   const L=6,R=w-6,T=24,B=h-24, bw=Math.min(36,(R-L)/n*0.62), Y=v=>B-(Math.max(o.mn,Math.min(o.mx,v))-o.mn)/(o.mx-o.mn)*(B-T), grow=RM.matches?1:ss(Math.min(1,t/0.9));
@@ -817,7 +870,7 @@ function skierPose(o){
   const P=new Array(33);
   const leg=(x)=>{ const A=[x,.08,0]; const K=vadd(A,vadd(vmul(fw,Ls*Math.sin(s)),vmul(up,Ls*Math.cos(s)))); const H=vadd(K,vadd(vmul(fw,-Lt*Math.sin(s2)),vmul(up,Lt*Math.cos(s2)))); return {A,K,H}; };
   const hw=o.width*0.11; const L=leg(-hw), R=leg(hw);
-  L.H=[-.11,L.H[1],L.H[2]]; R.H=[.11,R.H[1],R.H[2]];
+  L.H=[-.11,L.H[1],L.H[2]]; R.H=[.11,R.H[1],R.H[2]]; L.K[0]+=o.kin||0; R.K[0]-=o.kin||0;
   const hip=vmul(vadd(L.H,R.H),.5), sh=vadd(hip,vadd(vmul(fw,Lb*Math.sin(tf)),vmul(up,Lb*Math.cos(tf))));
   P[23]=L.H; P[24]=R.H; P[25]=L.K; P[26]=R.K; P[27]=L.A; P[28]=R.A;
   P[29]=vadd(L.A,[0,-.06,.08]); P[30]=vadd(R.A,[0,-.06,.08]); P[31]=vadd(L.A,[0,-.07,-.18]); P[32]=vadd(R.A,[0,-.07,-.18]);
@@ -827,10 +880,11 @@ function skierPose(o){
   P[13]=vadd(vmul(vadd(P[11],P[15]),.5),[-.06,-.05,.05]); P[14]=vadd(vmul(vadd(P[12],P[16]),.5),[.06,-.05,.05]);
   for(const i of [17,19,21]) P[i]=P[15]; for(const i of [18,20,22]) P[i]=P[16];
   const nose=vadd(sh,[0,.24,-.06]); for(let i=0;i<=10;i++) P[i]=nose;
+  for(const x of [-hw,hw]) P.push([x-.05,0,.75],[x+.05,0,.75],[x+.05,0,-.95],[x-.05,0,-.95]); // ski outlines (33-40)
   // lateral lean: whole body about the feet, then upper body about the hips
   const roll=(p,c,th)=>{ const v=vsub(p,c); return vadd(c,[v[0]*Math.cos(th)+v[1]*Math.sin(th), -v[0]*Math.sin(th)+v[1]*Math.cos(th), v[2]]); };
   const foot=[0,0,0], th=o.leg*RAD;
-  for(let i=0;i<33;i++) P[i]=roll(P[i],foot,th);
+  for(let i=0;i<P.length;i++) P[i]=roll(P[i],foot,th);
   const hp=vmul(vadd(P[23],P[24]),.5), th2=(o.tor-o.leg)*RAD;
   for(let i=0;i<=22;i++) P[i]=roll(P[i],hp,th2);
   const c=vmul(vadd(P[23],P[24]),.5); return P.map(p=>vsub(p,c));
@@ -864,9 +918,10 @@ function riderPose(o){
   P[13]=vadd(vmul(vadd(P[11],P[15]),.5),[0,-.04,.04]); P[14]=vadd(vmul(vadd(P[12],P[16]),.5),[0,-.04,.04]);
   for(const i of [17,19,21]) P[i]=P[15]; for(const i of [18,20,22]) P[i]=P[16];
   const nose=vadd(sh,[.04,.24,-.05]); for(let i=0;i<=10;i++) P[i]=nose;
+  P.push([-.8,0,.13],[.8,0,.13],[.8,0,-.13],[-.8,0,-.13]); // board outline (33-36)
   // lean toward the toe edge (-z) by a positive angle, about the board axis
   const roll=(p,c,th)=>{ const v=vsub(p,c); return vadd(c,[v[0], v[1]*Math.cos(th)+v[2]*Math.sin(th), v[2]*Math.cos(th)-v[1]*Math.sin(th)]); };
-  for(let i=0;i<33;i++) P[i]=roll(P[i],[0,0,0],o.leg*RAD);
+  for(let i=0;i<P.length;i++) P[i]=roll(P[i],[0,0,0],o.leg*RAD);
   const hp=vmul(vadd(P[23],P[24]),.5); for(let i=0;i<=22;i++) P[i]=roll(P[i],hp,(o.tor-o.leg)*RAD);
   const c=vmul(vadd(P[23],P[24]),.5); return P.map(p=>vsub(p,c));
 }
