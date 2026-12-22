@@ -2,7 +2,7 @@
 <html lang="zh-Hant"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>真南人卜卦</title>
-<meta name="claude:search" content="真南人卜卦：水墨古風的互動占卜網頁。寫下心裡的問題，選三枚銅錢、擲筊抽籤、報三個數字，或在米字格寫一個字來測字，由真南人用朋友聊天的口吻解卦並朗讀出來。也可以抽塔羅牌、用古法蓍草占易經並讀原典爻辭與白話，或輸入生日排紫微斗數命盤、看流年運勢。附易經六十四卦圖鑑與最近的占卜紀錄。">
+<meta name="claude:search" content="真南人卜卦：水墨古風的互動占卜網頁。寫下心裡的問題，選三枚銅錢、擲筊抽籤、報三個數字，或在米字格寫一個字來測字，由真南人用朋友聊天的口吻解卦並朗讀出來。也可以抽塔羅牌、用古法蓍草占易經並讀原典爻辭與白話，或輸入生日排紫微斗數命盤、看流年運勢。看完結果可以再追問兩次，第一次回應事情、第二次回應內心。附易經六十四卦圖鑑與最近的占卜紀錄。">
 <meta name="description" content="寫下心裡的問題，擲銅錢、擲筊抽籤、報數字或測字，讓真南人像朋友一樣陪你聊聊。">
 <meta property="og:type" content="website"><meta property="og:title" content="真南人卜卦"><meta property="og:description" content="寫下心裡的問題，擲銅錢、擲筊抽籤、報數字或測字，讓真南人像朋友一樣陪你聊聊。"><meta property="og:url" content="https://phwuacademic-lab.github.io/duo-holo/gua/"><meta property="og:image" content="https://phwuacademic-lab.github.io/duo-holo/gua/anchor.jpg"><meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='10' fill='%23b3261e'/%3E%3Ctext x='32' y='46' font-size='40' text-anchor='middle' fill='white'%3E卦%3C/text%3E%3C/svg%3E">
@@ -80,6 +80,10 @@ button,input,textarea{font:inherit;color:inherit}button{cursor:pointer;min-heigh
 .stack{width:88px;height:138px;position:relative}.stack svg{position:absolute;inset:0;width:88px}.stack svg:nth-child(2){rotate:5deg}.stack svg:nth-child(3){rotate:-4deg}
 .cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;max-width:560px;text-align:center;align-items:end}.cards.n1{grid-template-columns:minmax(0,200px)}.cards b{display:block;font-size:16px;line-height:1.4;margin-bottom:6px}.tc{width:100%;display:block;animation:flip .7s ease-out}@keyframes flip{from{transform:scaleX(0)}}
 .st{width:260px;max-width:100%}.st path{stroke:light-dark(#8a6a35,#cda866);stroke-width:2.2;stroke-linecap:round;fill:none}.st .one{stroke:var(--red)}.st.go2 g:first-child{animation:sl .5s ease-out}.st.go2 g:nth-child(2){animation:sr .5s ease-out}@keyframes sl{from{transform:translateX(60px)}}@keyframes sr{from{transform:translateX(-60px)}}
+.fu{border-top:3px solid var(--ink);padding-top:18px;display:grid;gap:14px;max-width:760px}.fu h3{font-size:22px}
+.lv{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:6px}.lv li{background:var(--wash);color:var(--soft);border-radius:6px;padding:8px 10px;text-align:center}.lv .on{background:var(--ink);color:var(--bg)}.lv .ok{color:var(--ink);border:1px solid var(--line)}
+.qa{display:grid;gap:4px}.uq{justify-self:end;background:var(--wash);border-radius:10px;padding:8px 14px;max-width:85%;margin-bottom:6px;overflow-wrap:anywhere}.askb{background:var(--card);border-radius:10px;padding:12px 16px;margin-top:6px;font-weight:700}
+.fr{display:grid;gap:8px;justify-items:start}.fr textarea{width:100%;border:1px solid var(--line);border-radius:8px;background:var(--card);padding:10px 12px;resize:vertical}
 .cl{background:var(--card);border-radius:10px;padding:16px 18px;display:grid;gap:6px}.cl h3{color:var(--red)}.cl b{margin-right:12px;color:var(--soft)}.cl .key{font-size:20px;font-weight:700}.cl .key b{color:var(--red);font-size:17px}summary{cursor:pointer;min-height:44px;display:list-item;padding-top:8px}.cl .bw{margin:-4px 0 6px}.cl details span{display:block;font-weight:400;font-size:17px}.cl details .key{font-size:17px}.cl details p{border-top:1px solid var(--line);padding:6px 0}
 .bf{display:grid;grid-template-columns:1fr 1fr;gap:12px;width:100%;max-width:480px;text-align:left}.bf label{display:grid;gap:2px;font-size:15px;color:var(--soft);align-content:end}.bf .w2{grid-column:1/-1}
 .bf select,.bf input{width:100%;height:48px;font-size:17px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);padding:0 10px}
@@ -115,9 +119,9 @@ footer{background:var(--wash);padding-block:22px;font-size:15px;color:var(--soft
 <section class="in res" id="res" hidden></section>
 <section class="in all" id="logs" hidden><h2>最近問過的事</h2><ul class="log" id="log"></ul><button class="alt" id="clr">清除紀錄</button></section>
 <section class="in all"><h2>六十四卦圖鑑</h2><p class="old">點一個卦，看真南人怎麼說。</p><div class="grid" id="grid"></div></section></main>
-<footer><div class="in">卜卦是陪你把事情想清楚，結果由隨機產生，決定權永遠在你手上。健康、法律、金錢的大事，請找專業的人談。籤詩為本站原創；塔羅牌面為本站原創。《易經》原文取自古騰堡計畫的公有領域文本，解說與爻辭白話是本站新寫，供生活參考，不是學術譯注。紫微排盤使用開源程式 iztro（MIT 授權）。測字是看字形聯想，不是文字學的字源。你寫的問題與紀錄只存在自己的瀏覽器，不會傳給本站。</div></footer>
+<footer><div class="in">卜卦是陪你把事情想清楚，結果由隨機產生，決定權永遠在你手上。健康、法律、金錢的大事，請找專業的人談。籤詩為本站原創；塔羅牌面為本站原創。《易經》原文取自古騰堡計畫的公有領域文本，解說與爻辭白話是本站新寫，供生活參考，不是學術譯注。紫微排盤使用開源程式 iztro（MIT 授權）。測字是看字形聯想，不是文字學的字源。你寫的問題、追問與紀錄只存在自己的瀏覽器，不會傳給本站。</div></footer>
 
-<script src="zw.js"></script><script src="yao.js"></script><script src="yijing.js"></script><script src="tarot.js"></script>
+<script src="zw.js"></script><script src="followup.js"></script><script src="yao.js"></script><script src="yijing.js"></script><script src="tarot.js"></script>
 <script>
 {
 const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
@@ -317,7 +321,10 @@ mat(`<div class="coins"><span class="toss">${jiao(a)}</span><span class="toss">$
 
 /* 紫微與流年 */
 const ACT='<div class="row"><button class="go" id="talk">聽真南人說</button><button class="alt" id="copy">複製結果</button><button class="alt" id="re">再問一件事</button></div><p class="old" id="note" aria-live="polite"></p>';
-const paint=o=>{stopTalk();last=o;$('res').hidden=false;$('res').innerHTML=o.html+ACT;say(o.say);$('res').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})},keep=o=>{logs.unshift({...o,d:new Date().toLocaleDateString('zh-TW')});logs.length=Math.min(logs.length,12);save();drawLog()};
+const paint=o=>{stopTalk();last={q:'',t:S.t,...o};$('res').hidden=false;$('res').innerHTML=o.html+fu.box()+ACT;say(o.say);$('res').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})},keep=o=>{logs.unshift({...o,d:new Date().toLocaleDateString('zh-TW')});logs.length=Math.min(logs.length,12);save();drawLog()};
+const bad=/自殺|想死|不想活|活不下去|結束生命|自殘|傷害自己|去死/;
+const pro=/生病|手術|癌|懷孕|開刀|吃藥|官司|訴訟|提告|股票|投資|貸款|虛擬貨幣/;
+const fu=FU({$,esc,S,TOP,getLast:()=>last,getSample:async()=>sample||await Promise.race([sampleP,wait(8000)]),care,bad,pro});
 const zw=ZW({$,esc,S,save,mat,say,wait,stopTalk,render:paint,log:z=>keep({q:z.k==='y'?'看流年':'排命盤',zw:z})});
 const ta=TAROT({$,esc,S,save,mat,wait,rnd,say,clink,render:paint,log:r=>keep({q:r.q,ta:r}),ADV,TOP});
 const yi=YI({$,mat,wait,rnd,say,clink,yao,HEX,BY,show});
@@ -353,23 +360,21 @@ if(!ADV[z.k])z.k='守';z.ai=1;clink(420,2);show({z})}
 catch(e){msg(({not_granted:'沒有取得使用 Claude 的同意，所以這個字先拆不了。換個常見字，像「想」或「路」，可以直接拆。',rate_limited:'現在問的人太多了，休息一下再試，或換個常見字。'})[e?.code]||'連線不太順，等一下再試，或換個常見字。')}
 finally{if($('cezi')){$('cezi').disabled=false;$('cezi').textContent='請真南人拆字'}}}
 
-const bad=/自殺|想死|不想活|活不下去|結束生命|自殘|傷害自己|去死/;
-const pro=/生病|手術|癌|懷孕|開刀|吃藥|官司|訴訟|提告|股票|投資|貸款|虛擬貨幣/;
 function guard(){return bad.test(S.q)?care():true}
-function care(){stopTalk();$('res').hidden=false;$('res').innerHTML='<h2>先不卜卦，我想先陪你一下</h2><p class="big">我看到你寫的，有點擔心你。如果你正想著傷害自己，這不該交給一個卦或一個字決定。你現在安全嗎？請找一個信任的人待在你身邊，告訴他你的感受。</p><p class="big">在台灣，可以撥 1925（安心專線，全天免費）或 1995（生命線）。如果有立即的危險，請撥 119 或 110。</p>';say('先停一下，你比答案重要。');$('res').scrollIntoView({behavior:'smooth'});return false}
+function care(){stopTalk();fu.clear();$('res').hidden=false;$('res').innerHTML='<h2>先不卜卦，我想先陪你一下</h2><p class="big">我看到你寫的，有點擔心你。如果你正想著傷害自己，這不該交給一個卦或一個字決定。你現在安全嗎？請找一個信任的人待在你身邊，告訴他你的感受。</p><p class="big">在台灣，可以撥 1925（安心專線，全天免費）或 1995（生命線）。如果有立即的危險，請撥 119 或 110。</p>';say('先停一下，你比答案重要。');$('res').scrollIntoView({behavior:'smooth'});return false}
 
 function show(r,fresh=true,free=false){stopTalk();const h=r.h!=null?HEX[r.h]:null,l=r.l!=null?LOT[r.l]:null,z=r.z,x=h||l||z,adv=x.a||ADV[x.k][r.t??S.t],mv=r.mv||[],t=r.t??S.t,q=r.q??(free?'':S.q.trim());
 const ch=h&&mv.length?BY[[...h.b].map((c,i)=>mv.includes(i)?1-c:c).join('')]:null;
 const again=fresh&&!free&&q&&logs.some(o=>o.q===q);
 const open=free?'':q?`你問「${q}」。`:'';
 const mvT=mv.map(i=>`${i===0||i===5?PN[i]+(h.b[i]==='1'?'九':'六'):(h.b[i]==='1'?'九':'六')+PN[i]}：${POS[i]}`);
-last={title:h?h.f:z?`測「${z.c}」字`:`第 ${l.i+1} 籤（${l.g}）`,talk:[open,h?`你得到的是${h.f}。`:z?`你寫的是「${z.c}」，拆開來看，是${z.p}。`:`這是第${l.i+1}籤。`,x.s,free?'':adv,h&&!free?yi.key(h,mv,ch):'',ch?`接下來會慢慢走向${ch.f}。${ch.s}`:'','今天可以做的一小步：'+x.d].filter(Boolean)};
+last={q,t,k:x.k,core:x.s,title:h?h.f:z?`測「${z.c}」字`:`第 ${l.i+1} 籤（${l.g}）`,talk:[open,h?`你得到的是${h.f}。`:z?`你寫的是「${z.c}」，拆開來看，是${z.p}。`:`這是第${l.i+1}籤。`,x.s,free?'':adv,h&&!free?yi.key(h,mv,ch):'',ch?`接下來會慢慢走向${ch.f}。${ch.s}`:'','今天可以做的一小步：'+x.d].filter(Boolean)};
 $('res').hidden=false;$('res').innerHTML=`<div class="top">${h?gua(h.b,mv):z?`<div class="mi sm">${X8}<b>${esc(z.c)}</b></div>`:`<div class="poem">${l.p.join('<br>')}</div>`}<div><h2>${h?h.f:z?'測字':`第 ${l.i+1} 籤`}</h2><p class="old">${h?`第 ${h.i+1} 卦　${h.c}`:z?'拆成：'+esc(z.p)+(z.ai?'<br>由 Claude 即時拆解':''):l.g}</p></div></div>
 ${open?`<p class="old">${esc(open)}${again?'　同一件事你問過囉。《易經》蒙卦說「初筮告，再三瀆」，第一次的答案也很值得參考。':''}</p>`:''}
 <div class="two"><div><h3>真南人說</h3><p class="big">${esc(x.s)}</p></div>${free?'':`<div><h3>關於${TOP[t]==='其他'?'這件事':TOP[t]}</h3><p class="big">${esc(adv)}</p></div>`}
 ${mvT.length?`<div><h3>動爻提醒</h3>${mvT.length===6?'<p>六爻都動，變化很大，看變卦最準。</p>':mvT.map(s=>`<p>${s}</p>`).join('')}</div>`:''}${ch?`<div><h3>接下來：${ch.f}</h3><p>${ch.s}</p></div>`:h&&!free?'<div><h3>沒有動爻</h3><p>局勢穩定，短時間內照這個卦的方向看就好。</p></div>':''}</div>
 ${h?yi.text(h,mv,ch,free):''}<p class="step">今天可以做的一小步：${esc(x.d)}</p>${pro.test(q)?'<p class="old">這件事牽涉到健康、法律或金錢，卦只能陪你整理心情，請一定要跟專業的人確認。</p>':''}
-${ACT}`;
+${free?'':fu.box()}${ACT}`;
 if(fresh&&!free){logs.unshift({q,t,h:r.h,l:r.l,z,mv,d:new Date().toLocaleDateString('zh-TW')});logs.length=Math.min(logs.length,12);save();drawLog()}
 say(x.s);$('res').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})}
 function drawLog(){$('logs').hidden=!logs.length;$('log').innerHTML=logs.map((o,i)=>`<li class="row"><span style="flex:1">${esc(o.d)}　${esc(o.q||'（心裡默念）')}</span><button class="alt" data-i="${i}">${o.ta?esc(ta.name(o.ta)):o.zw?esc(zw.name(o.zw)):o.h!=null?HEX[o.h].f:o.z?'測「'+esc(o.z.c)+'」':'第 '+(o.l+1)+' 籤'}</button></li>`).join('')}
@@ -398,7 +403,7 @@ if(id==='any'){S.n=[0,1,2].map(()=>String(1+rnd(999)));save();reset()}
 if(id==='num'){const n=S.n.map(Number);if(n.some(v=>!v)){say('三個數字都要填，1 到 999 都可以。');$('n'+n.findIndex(v=>!v)).focus()}
 else{clink();const up=XT[(n[0]-1)%8],lo=XT[(n[1]-1)%8];show({h:BY[TRI[lo]+TRI[up]].i,mv:[(n[2]-1)%6]})}}
 }finally{busy=false}};
-$('res').onclick=async e=>{const id=e.target.id;if(id==='talk')talk();
+$('res').onclick=async e=>{const id=e.target.id;if(fu.click(e))return;if(id==='talk')talk();
 if(id==='copy'){try{await navigator.clipboard.writeText('【真南人卜卦】'+last.title+'\n'+last.talk.join('\n'));$('note').textContent='已複製，可以貼給朋友了。'}catch(x){$('note').textContent='無法複製，請長按文字選取。'}}
 if(id==='re'){stopTalk();S.q=$('q').value='';S.z='';save();reset();$('res').hidden=true;say('好，下一件事，慢慢說。');scrollTo({top:0,behavior:'smooth'})}};
 $('log').onclick=e=>{const b=e.target.closest('button');if(!b)return;const o=logs[+b.dataset.i];o.ta?ta.show(o.ta):o.zw?zw.open(o.zw):show(o,false)};
