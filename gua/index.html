@@ -2,7 +2,7 @@
 <html lang="zh-Hant"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>真南人卜卦</title>
-<meta name="claude:search" content="真南人卜卦：水墨古風的互動占卜網頁。寫下心裡的問題，選三枚銅錢、擲筊抽籤、報三個數字，或在米字格寫一個字來測字，由真南人用朋友聊天的口吻解卦並朗讀出來。也可以抽塔羅牌、用古法蓍草占易經並讀原典爻辭，或輸入生日排紫微斗數命盤、看流年運勢。附易經六十四卦圖鑑與最近的占卜紀錄。">
+<meta name="claude:search" content="真南人卜卦：水墨古風的互動占卜網頁。寫下心裡的問題，選三枚銅錢、擲筊抽籤、報三個數字，或在米字格寫一個字來測字，由真南人用朋友聊天的口吻解卦並朗讀出來。也可以抽塔羅牌、用古法蓍草占易經並讀原典爻辭與白話，或輸入生日排紫微斗數命盤、看流年運勢。附易經六十四卦圖鑑與最近的占卜紀錄。">
 <meta name="description" content="寫下心裡的問題，擲銅錢、擲筊抽籤、報數字或測字，讓真南人像朋友一樣陪你聊聊。">
 <meta property="og:type" content="website"><meta property="og:title" content="真南人卜卦"><meta property="og:description" content="寫下心裡的問題，擲銅錢、擲筊抽籤、報數字或測字，讓真南人像朋友一樣陪你聊聊。"><meta property="og:url" content="https://phwuacademic-lab.github.io/duo-holo/gua/"><meta property="og:image" content="https://phwuacademic-lab.github.io/duo-holo/gua/anchor.jpg"><meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='10' fill='%23b3261e'/%3E%3Ctext x='32' y='46' font-size='40' text-anchor='middle' fill='white'%3E卦%3C/text%3E%3C/svg%3E">
@@ -80,7 +80,7 @@ button,input,textarea{font:inherit;color:inherit}button{cursor:pointer;min-heigh
 .stack{width:88px;height:138px;position:relative}.stack svg{position:absolute;inset:0;width:88px}.stack svg:nth-child(2){rotate:5deg}.stack svg:nth-child(3){rotate:-4deg}
 .cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;max-width:560px;text-align:center;align-items:end}.cards.n1{grid-template-columns:minmax(0,200px)}.cards b{display:block;font-size:16px;line-height:1.4;margin-bottom:6px}.tc{width:100%;display:block;animation:flip .7s ease-out}@keyframes flip{from{transform:scaleX(0)}}
 .st{width:260px;max-width:100%}.st path{stroke:light-dark(#8a6a35,#cda866);stroke-width:2.2;stroke-linecap:round;fill:none}.st .one{stroke:var(--red)}.st.go2 g:first-child{animation:sl .5s ease-out}.st.go2 g:nth-child(2){animation:sr .5s ease-out}@keyframes sl{from{transform:translateX(60px)}}@keyframes sr{from{transform:translateX(-60px)}}
-.cl{background:var(--card);border-radius:10px;padding:16px 18px;display:grid;gap:6px}.cl h3{color:var(--red)}.cl b{margin-right:12px;color:var(--soft)}.cl .key{font-size:20px;font-weight:700}.cl .key b{color:var(--red);font-size:17px}summary{cursor:pointer;min-height:44px;display:list-item;padding-top:8px}.cl details p{border-top:1px solid var(--line);padding:6px 0}
+.cl{background:var(--card);border-radius:10px;padding:16px 18px;display:grid;gap:6px}.cl h3{color:var(--red)}.cl b{margin-right:12px;color:var(--soft)}.cl .key{font-size:20px;font-weight:700}.cl .key b{color:var(--red);font-size:17px}summary{cursor:pointer;min-height:44px;display:list-item;padding-top:8px}.cl .bw{margin:-4px 0 6px}.cl details span{display:block;font-weight:400;font-size:17px}.cl details .key{font-size:17px}.cl details p{border-top:1px solid var(--line);padding:6px 0}
 .bf{display:grid;grid-template-columns:1fr 1fr;gap:12px;width:100%;max-width:480px;text-align:left}.bf label{display:grid;gap:2px;font-size:15px;color:var(--soft);align-content:end}.bf .w2{grid-column:1/-1}
 .bf select,.bf input{width:100%;height:48px;font-size:17px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);padding:0 10px}
 #zi{width:120px;height:56px;text-align:center;font-size:26px;border:1px solid var(--line);border-radius:8px;background:var(--bg)}
@@ -115,9 +115,9 @@ footer{background:var(--wash);padding-block:22px;font-size:15px;color:var(--soft
 <section class="in res" id="res" hidden></section>
 <section class="in all" id="logs" hidden><h2>最近問過的事</h2><ul class="log" id="log"></ul><button class="alt" id="clr">清除紀錄</button></section>
 <section class="in all"><h2>六十四卦圖鑑</h2><p class="old">點一個卦，看真南人怎麼說。</p><div class="grid" id="grid"></div></section></main>
-<footer><div class="in">卜卦是陪你把事情想清楚，結果由隨機產生，決定權永遠在你手上。健康、法律、金錢的大事，請找專業的人談。籤詩為本站原創；塔羅牌面為本站原創。《易經》原文取自古騰堡計畫的公有領域文本，解說是白話新寫。紫微排盤使用開源程式 iztro（MIT 授權）。測字是看字形聯想，不是文字學的字源。你寫的問題與紀錄只存在自己的瀏覽器，不會傳給本站。</div></footer>
+<footer><div class="in">卜卦是陪你把事情想清楚，結果由隨機產生，決定權永遠在你手上。健康、法律、金錢的大事，請找專業的人談。籤詩為本站原創；塔羅牌面為本站原創。《易經》原文取自古騰堡計畫的公有領域文本，解說與爻辭白話是本站新寫，供生活參考，不是學術譯注。紫微排盤使用開源程式 iztro（MIT 授權）。測字是看字形聯想，不是文字學的字源。你寫的問題與紀錄只存在自己的瀏覽器，不會傳給本站。</div></footer>
 
-<script src="zw.js"></script><script src="yijing.js"></script><script src="tarot.js"></script>
+<script src="zw.js"></script><script src="yao.js"></script><script src="yijing.js"></script><script src="tarot.js"></script>
 <script>
 {
 const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
@@ -363,7 +363,7 @@ const ch=h&&mv.length?BY[[...h.b].map((c,i)=>mv.includes(i)?1-c:c).join('')]:nul
 const again=fresh&&!free&&q&&logs.some(o=>o.q===q);
 const open=free?'':q?`你問「${q}」。`:'';
 const mvT=mv.map(i=>`${i===0||i===5?PN[i]+(h.b[i]==='1'?'九':'六'):(h.b[i]==='1'?'九':'六')+PN[i]}：${POS[i]}`);
-last={title:h?h.f:z?`測「${z.c}」字`:`第 ${l.i+1} 籤（${l.g}）`,talk:[open,h?`你得到的是${h.f}。`:z?`你寫的是「${z.c}」，拆開來看，是${z.p}。`:`這是第${l.i+1}籤。`,x.s,free?'':adv,ch?`接下來會慢慢走向${ch.f}。${ch.s}`:'','今天可以做的一小步：'+x.d].filter(Boolean)};
+last={title:h?h.f:z?`測「${z.c}」字`:`第 ${l.i+1} 籤（${l.g}）`,talk:[open,h?`你得到的是${h.f}。`:z?`你寫的是「${z.c}」，拆開來看，是${z.p}。`:`這是第${l.i+1}籤。`,x.s,free?'':adv,h&&!free?yi.key(h,mv,ch):'',ch?`接下來會慢慢走向${ch.f}。${ch.s}`:'','今天可以做的一小步：'+x.d].filter(Boolean)};
 $('res').hidden=false;$('res').innerHTML=`<div class="top">${h?gua(h.b,mv):z?`<div class="mi sm">${X8}<b>${esc(z.c)}</b></div>`:`<div class="poem">${l.p.join('<br>')}</div>`}<div><h2>${h?h.f:z?'測字':`第 ${l.i+1} 籤`}</h2><p class="old">${h?`第 ${h.i+1} 卦　${h.c}`:z?'拆成：'+esc(z.p)+(z.ai?'<br>由 Claude 即時拆解':''):l.g}</p></div></div>
 ${open?`<p class="old">${esc(open)}${again?'　同一件事你問過囉。《易經》蒙卦說「初筮告，再三瀆」，第一次的答案也很值得參考。':''}</p>`:''}
 <div class="two"><div><h3>真南人說</h3><p class="big">${esc(x.s)}</p></div>${free?'':`<div><h3>關於${TOP[t]==='其他'?'這件事':TOP[t]}</h3><p class="big">${esc(adv)}</p></div>`}
