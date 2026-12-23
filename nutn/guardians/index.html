@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>南大校園守護戰：突圍</title>
+<meta name="claude:search" content="第一人稱 3D 射擊遊戲，場景是國立臺南大學府城校區，有紅樓、鐘樓、思誠樓和阿勃勒廣場。玩家對抗失控的巡邏無人機、機械犬與機房主機，有六種模式、四種難度，可用鍵鼠、觸控或手把，也能雙人合作與三對三。">
+<meta property="og:title" content="南大校園守護戰：突圍">
+<meta property="og:description" content="臺南大學府城校區 3D 射擊遊戲，免登入，可雙人合作與 3 對 3。">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%238f2f1c' d='M0 0h32v32H0z'/%3E%3Cpath fill='%23f2bf25' d='M4 14 16 5l12 9v13H4z'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&family=Noto+Serif+TC:wght@900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--brick:#8f2f1c;--deep:#5d1c10;--paper:#f6efe2;--ink:#1d1a18;--gold:#f2bf25;--mute:#6b5f53;--serif:"Noto Serif TC",serif}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}[hidden]{display:none!important}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--deep);color:var(--ink);font:500 16px/1.5 "Noto Sans TC",system-ui,sans-serif;touch-action:none;user-select:none;-webkit-user-select:none;overscroll-behavior:none}
+#c{position:fixed;inset:0;width:100%;height:100%;display:block;outline:0}
+button,input{font:inherit;color:inherit}button{cursor:pointer;border:0;min-height:44px;padding:8px 16px;background:#e6dac4;font-weight:700}
+button:hover{filter:brightness(1.07)}button:disabled{opacity:.45;cursor:default}:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+h1,h2,h3,p{margin:0}h2{font:900 34px/1.1 var(--serif)}.btn{background:var(--brick);color:#fff}.go{background:var(--gold);color:var(--ink);font-size:20px;font-weight:900;min-height:56px}
+.scr{position:fixed;inset:0;z-index:20;display:flex}.sheet{margin:auto;background:var(--paper);width:min(520px,calc(100vw - 32px));max-height:calc(100vh - 32px);overflow:auto;padding:28px;display:grid;gap:14px;touch-action:pan-y}
+.seg{display:flex;flex-wrap:wrap;gap:6px}.seg button{flex:1 1 auto}.seg [aria-pressed=true]{background:var(--brick);color:#fff}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<canvas id="c" tabindex="-1"></canvas>
+
+<style>
+#load{position:fixed;inset:0;z-index:60;background:var(--brick);color:var(--paper);display:grid;align-content:end;padding:7vh 6vw;gap:14px;transition:opacity .6s}#load.off{opacity:0;pointer-events:none}
+#load svg{position:absolute;inset:0;width:100%;height:100%}#load h1{position:relative;font:900 clamp(40px,8.4vw,104px)/1.05 var(--serif)}#load p{position:relative}#load i{position:relative;display:block;height:6px;background:#0004}#load i b{display:block;height:100%;width:4%;background:var(--gold);transition:width .3s}
+</style>
+<div id="load">
+<svg viewBox="0 0 1200 700" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><path fill="#e58a4a" d="M0 0h1200v700H0z"/><circle cx="860" cy="215" r="120" fill="#f8cf5a"/><path d="M0 330h1200v370H0z" fill="#8f2f1c"/><path d="m90 330 120-80h780l120 80z" fill="#3a2a2a"/><path d="M470 330v-70q40 0 60-40 30-55 70-60 40 5 70 60 20 40 60 40v70z" fill="#a53a24" stroke="#f6efe2" stroke-width="9"/><circle cx="600" cy="255" r="22" fill="#f6efe2"/><path d="M90 330h1020v12H90z" fill="#f6efe2"/><path fill="#5d1c10" d="M150 440v-40a24 24 0 0 1 48 0v40zM250 440v-40a24 24 0 0 1 48 0v40zM350 440v-40a24 24 0 0 1 48 0v40zM802 440v-40a24 24 0 0 1 48 0v40zM902 440v-40a24 24 0 0 1 48 0v40zM1002 440v-40a24 24 0 0 1 48 0v40zM540 470v-90a60 60 0 0 1 120 0v90zM0 470h1200v230H0z"/><path fill="#1d1a18" d="M930 130h90l14 16-14 14h-90l-14-14zM890 118h50v5h-50zM1010 118h50v5h-50zM230 96h54l9 10-9 9h-54l-9-9zM206 89h30v4h-30zM278 89h30v4h-30z"/><circle cx="975" cy="148" r="6" fill="#ff4a22"/><circle cx="257" cy="106" r="4" fill="#ff4a22"/></svg>
+<h1>南大校園守護戰</h1><p id="ldt">載入中</p><i><b id="ldb"></b></i></div>
+
+<style>
+#title{position:fixed;inset:0;z-index:10;pointer-events:none;background:linear-gradient(90deg,#2a0d07e6,#2a0d07a0 36%,#2a0d0700 64%);transition:opacity .5s}#title.gone{opacity:0}
+#menu{overflow:auto;touch-action:pan-y}#mbox{margin:auto 0;padding:max(20px,env(safe-area-inset-top)) 20px max(20px,env(safe-area-inset-bottom)) max(5vw,20px);width:min(610px,100%);display:grid;gap:12px;color:var(--paper)}
+#mbox h1{font:900 clamp(36px,5.2vw,62px)/1.06 var(--serif)}#mbox h1 span{display:block;color:var(--gold)}#mbox h3{font-size:15px;font-weight:700;margin-bottom:6px}
+#modes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}#mbox .seg button{background:#f6efe21c;color:var(--paper);border:1px solid #f6efe240;padding:8px 6px}#mbox .seg [aria-pressed=true]{background:var(--paper);color:var(--brick);border-color:var(--paper)}
+#mbox p{font-size:15px;min-height:1.5em}.row{display:flex;gap:8px;flex-wrap:wrap}.row>*{flex:1 1 110px}#go{flex:2 1 220px}#mbox .sub button{background:#1d1a18a8;color:var(--paper)}#mbox #cont{background:var(--brick);color:#fff}claude-share,claude-people{--claude-background:#1d1a18;--claude-color:#f6efe2;--claude-radius:0;--claude-height:40px}.plat>*{flex:0 0 auto}#mbox small{font-size:13px;opacity:.85}
+@media(max-width:700px){#title{background:#2a0d07b0}#mbox{gap:10px}}@media(max-height:780px){#mbox{gap:8px;padding-block:12px}#mbox h1{font-size:40px}#mbox h1 span{display:inline;margin-inline-start:.35em}#mbox h3{margin-bottom:2px}}@media(max-width:1000px){#title{background:#2a0d07b8}}@media(max-height:520px){#mbox .intro,#mbox h3,#ddesc{display:none}#mbox h1{font-size:30px}#mbox .play{position:sticky;bottom:0;order:9;z-index:1}#mbox #go{min-height:50px}}
+</style>
+<div id="title"></div>
+<section id="menu" class="scr" hidden><div id="mbox">
+<h1>南大校園守護戰<span>突圍</span></h1>
+<p class="intro">寒假第一天，巡邏機器人更新失敗，把淨空的府城校區封了起來。輪到值班的小南出動。</p>
+<div><h3>玩法</h3><div id="modes" class="seg"></div></div><p id="mdesc"></p>
+<div><h3>難度</h3><div id="diffs" class="seg"></div></div><p id="ddesc"></p>
+<button id="cont" hidden></button>
+<div class="row play"><button id="go" class="go">出動</button><button id="train" class="btn">新手教學</button></div>
+<div class="row sub"><button data-net="coop">雙人合作</button><button data-net="team">分隊對戰</button><button data-open="gear">裝備</button></div>
+<div class="row sub"><button data-open="set">設定</button><button data-open="how">操作</button><button data-open="log">紀錄成就</button><button id="fs">全螢幕</button></div>
+<div class="row plat"><claude-share></claude-share><claude-people></claude-people></div>
+<small>場景依 © OpenStreetMap 貢獻者的建物輪廓縮小重建，外觀與故事為虛構。玩法參考「虎尾突圍」（史貝爾）。</small>
+</div></section>
+
+<style>
+#hud{position:fixed;inset:0;z-index:8;pointer-events:none;color:var(--paper);--e:max(14px,env(safe-area-inset-left))}
+#hud .bx{background:#1d1a18c4}#hp{position:absolute;left:var(--e);top:14px;width:190px;padding:6px 12px 10px}#hp div{display:flex;justify-content:space-between;align-items:baseline;font-weight:700}#hpv{font:900 26px/1.1 var(--serif)}#hp i{display:block;height:8px;background:#fff3}#hpb{display:block;height:100%;background:var(--gold);transform-origin:0 0}#hp.low #hpb{background:#ff5a3a}
+#mm{position:absolute;left:var(--e);top:86px;width:190px;height:190px;border:3px solid #1d1a18c4}
+#obj{position:absolute;left:50%;top:14px;transform:translateX(-50%);min-width:250px;max-width:46vw;text-align:center;background:var(--brick);padding:8px 20px 10px}#ot{font-weight:900;font-size:19px;line-height:1.25}#od{font-size:14px}#obw{height:6px;background:#0005;margin-top:6px}#ob{display:block;height:100%;background:var(--gold);transform-origin:0 0}
+#radio{position:absolute;left:calc(var(--e) + 204px);top:104px;width:min(330px,34vw);background:var(--paper);color:var(--ink);padding:10px 14px;opacity:0;transform:translateY(-8px);transition:.25s;font-size:15px}#radio.on{opacity:1;transform:none}#radio b{color:var(--brick);font-size:14px}
+#feed{position:absolute;right:max(14px,env(safe-area-inset-right));top:72px;display:grid;gap:4px;justify-items:end}#feed div{background:#1d1a18c4;padding:3px 12px;font-size:14px;font-weight:700}
+#gunbox{position:absolute;right:max(14px,env(safe-area-inset-right));bottom:max(14px,env(safe-area-inset-bottom));width:236px;padding:10px 12px}#gunbox .t{display:flex;justify-content:space-between;font-size:14px;font-weight:700}#gst{color:var(--gold)}#am{font:900 42px/1 var(--serif)}#am.low{color:#ff7a5a}#rs{font-size:18px;font-weight:700}#nd{float:right;margin-top:16px;letter-spacing:2px;color:var(--gold)}#gunbox .g{display:flex;gap:4px;margin-top:6px}#gunbox .g button{flex:1;min-height:38px;padding:4px;font-size:14px;background:#ffffff22;color:inherit;pointer-events:auto;white-space:nowrap}#gunbox .g .on{background:var(--gold);color:var(--ink)}
+#cp{position:absolute;left:50%;bottom:max(12px,env(safe-area-inset-bottom));transform:translateX(-50%);width:min(400px,40vw);height:auto;background:linear-gradient(90deg,#1d1a1800,#1d1a18b0 25% 75%,#1d1a1800)}
+#cr{position:absolute;left:50%;top:50%;--g:8px}#cr i{position:absolute;background:#fff;box-shadow:0 0 0 1px #0007}#cr i:nth-child(1),#cr i:nth-child(2){width:9px;height:2px;top:-1px}#cr i:nth-child(1){right:var(--g)}#cr i:nth-child(2){left:var(--g)}#cr i:nth-child(3){width:2px;height:9px;left:-1px;top:var(--g)}#cr i:nth-child(4){width:3px;height:3px;left:-1.5px;top:-1.5px}
+#hit{position:absolute;left:50%;top:50%;width:30px;height:30px;margin:-15px;opacity:0;background:linear-gradient(45deg,#0000 47%,#fff 47% 53%,#0000 53%),linear-gradient(-45deg,#0000 47%,#fff 47% 53%,#0000 53%);clip-path:polygon(0 0,34% 0,34% 34%,66% 34%,66% 0,100% 0,100% 100%,66% 100%,66% 66%,34% 66%,34% 100%,0 100%)}#hit.w{filter:sepia(1) saturate(9)}#hit.k{scale:1.5;filter:sepia(1) saturate(14) hue-rotate(-35deg)}@keyframes hm{0%,60%{opacity:1}}
+#hd{position:absolute;left:50%;top:50%}#hd i{position:absolute;width:0;height:0}#hd i::after{content:"";position:absolute;left:-46px;top:-150px;width:92px;height:22px;border-top:9px solid #ff4a22;border-radius:50%;animation:hf .9s forwards}@keyframes hf{to{opacity:0}}
+#vig{position:absolute;inset:0;opacity:0;background:radial-gradient(#0000 45%,#8f1405 115%)}
+#scope{position:absolute;inset:0;background:radial-gradient(circle at 50% 50%,#0000 min(43vh,43vw),#0b0a0a calc(min(43vh,43vw) + 2px))}#scope::before,#scope::after{content:"";position:absolute;background:#0b0a0a}#scope::before{left:50%;top:0;bottom:0;width:1.5px}#scope::after{top:50%;left:0;right:0;height:1.5px}#scope b{position:absolute;left:50%;top:50%;width:5px;height:5px;margin:-2px;background:#ff3a20;border-radius:50%;z-index:1}
+#mk>div{position:absolute;left:0;top:0;width:0;display:grid;justify-items:center;justify-content:center}#mk b{width:30px;height:36px;display:grid;place-items:center;background:var(--gold);color:var(--ink);margin-top:-54px;clip-path:polygon(0 0,100% 0,100% 80%,64% 80%,50% 100%,36% 80%,0 80%);padding-bottom:7px;font-size:15px;font-weight:900}#mk .g b{background:#1f7a57;color:#fff}#mk .b b{background:#2f5f94;color:#fff}#mk span{font-size:13px;font-weight:700;white-space:nowrap;text-shadow:0 0 4px #000,0 1px 2px #000;line-height:18px}
+#use{position:absolute;left:50%;top:62%;transform:translateX(-50%);background:var(--paper);color:var(--ink);font-weight:900;padding:8px 18px 8px 8px;display:flex;gap:10px;align-items:center;white-space:nowrap;--p:0}#use b{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;color:#fff;background:radial-gradient(var(--brick) 58%,#0000 60%),conic-gradient(var(--gold) calc(var(--p)*1turn),#c9bba2 0)}
+#tc{position:absolute;left:0;right:0;top:32%;text-align:center;opacity:0}#tc b{display:inline-block;background:var(--brick);font:900 clamp(34px,5vw,58px)/1.1 var(--serif);padding:14px 46px 18px}#tc.on{animation:tc 2.4s}@keyframes tc{0%{opacity:0;transform:scale(1.12)}12%,75%{opacity:1;transform:none}}
+#gear2{display:none;position:absolute;right:max(12px,env(safe-area-inset-right));top:12px;background:#1d1a18c4;color:var(--paper);pointer-events:auto}
+@media(max-width:900px),(max-height:520px){#mm{width:112px;height:112px;top:66px}#hp{width:150px;padding:4px 10px 8px;top:8px}#hpv{font-size:20px}#radio{left:calc(var(--e) + 124px);top:78px;font-size:13px;line-height:1.4;width:min(290px,42vw)}#obj{top:8px;min-width:170px;padding:5px 12px 7px}#ot{font-size:15px}#od{font-size:13px}#gunbox{width:200px;padding:6px 10px}#am{font-size:28px}#nd{margin-top:8px}#cp{width:34vw}}
+.touch #gear2{display:block}.touch #gunbox{right:50%;transform:translateX(50%);bottom:8px}.touch #gunbox .t,.touch #cp{display:none}.touch #feed{top:64px}
+@media(max-width:560px){#pad{bottom:92px!important}#hp{width:112px}#obj{left:auto;right:84px;transform:none;max-width:calc(100vw - 222px);min-width:0;padding:5px 10px 7px}#radio{left:var(--e);top:186px;width:calc(100vw - 28px)}}
+</style>
+<div id="hud" hidden>
+<div id="vig"></div><div id="scope" hidden><b></b></div><div id="mk"></div>
+<div id="hp" class="bx"><div><span>體力</span><span id="hpv">100</span></div><i><b id="hpb"></b></i></div><canvas id="mm" width="380" height="380" aria-label="校園小地圖，北方在上"></canvas>
+<div id="obj"><div id="ot"></div><div id="od"></div><div id="obw" hidden><b id="ob"></b></div></div><div id="radio"><b>校安中心　阿芳</b><p></p></div><div id="feed"></div>
+<div id="cr"><i></i><i></i><i></i><i></i></div><div id="hit"></div><div id="hd"></div><div id="use" hidden><b>E</b><span></span></div><div id="tc"><b></b></div>
+<canvas id="cp" width="800" height="72" aria-label="方位"></canvas>
+<div id="gunbox" class="bx"><div class="t"><span id="gn"></span><span id="gst"></span></div><span id="nd" aria-label="手榴彈"></span><span id="am"></span><span id="rs"></span><div class="g"><button data-gun="rifle">1 步槍</button><button data-gun="sniper">2 狙擊</button><button data-gun="pistol">3 手槍</button></div></div>
+<button id="gear2">暫停</button></div>
+
+<style>
+#pad{position:fixed;inset:0;z-index:9;pointer-events:none;opacity:var(--op,.8)}#pad>*{position:absolute;pointer-events:auto;touch-action:none}#mz{left:0;bottom:0;width:42%;height:62%}#lz{right:0;top:64px;width:58%;bottom:64px}
+#pad button{border-radius:50%;width:calc(var(--s,62px)*var(--ui,1));height:calc(var(--s,62px)*var(--ui,1));min-height:0;padding:0;background:#1d1a18a0;color:var(--paper);border:2px solid #f6efe280;font-size:14px;right:calc(var(--x)*var(--ui,1) + env(safe-area-inset-right));bottom:calc(var(--y)*var(--ui,1) + env(safe-area-inset-bottom))}#pad button.on{background:var(--gold);color:var(--ink)}
+#pad #stk{width:112px;height:112px;margin:-56px;border-radius:50%;border:2px solid #f6efe280;background:#1d1a1860;pointer-events:none;left:90px;top:calc(100% - 100px);opacity:.6}#pad #stk.on{opacity:1}#pad #stk.run{border-color:var(--gold)}#knb{position:absolute;left:31px;top:31px;width:46px;height:46px;border-radius:50%;background:var(--paper)}
+</style>
+<div id="pad" hidden><div id="mz"></div><div id="lz"></div><div id="stk"><i id="knb"></i></div>
+<button id="bf" style="--s:88px;--x:22px;--y:58px;background:#8f2f1cd0">射擊</button><button id="ba" style="--x:120px;--y:30px">瞄準</button><button id="br" style="--x:122px;--y:102px;--s:56px">換彈</button><button id="bj" style="--x:16px;--y:158px">跳</button><button id="bc" style="--x:88px;--y:168px;--s:56px">蹲</button><button id="bp" style="--s:50px;--x:152px;--y:170px">趴</button><button id="bn" style="--x:18px;--y:230px;--s:58px">手榴彈</button><button id="bu" style="--x:190px;--y:92px;background:#f2bf25;color:#1d1a18">操作</button></div>
+
+<section id="pause" class="scr" hidden style="background:#1d1a1899"><div class="sheet"><h2>暫停</h2><button id="res" class="go">繼續</button><div class="row"><button data-open="gear">裝備</button><button data-open="set">設定</button><button data-open="how">操作</button></div><div class="row"><button id="re">重新開始</button><button class="tomenu">回主選單</button></div></div></section>
+
+<style>#end .sheet{position:relative}#nums{display:grid;grid-template-columns:1fr 1fr;gap:8px}#nums div{background:#e9ddc6;padding:10px 14px}#nums span{display:block;font-size:14px;color:var(--mute)}#nums b{font:900 28px/1.2 var(--serif)}#stamp{position:absolute;right:24px;top:22px;border:4px solid var(--brick);color:var(--brick);font:900 24px/1 var(--serif);padding:10px 14px;transform:rotate(7deg)}</style>
+<section id="end" class="scr" hidden style="background:#1d1a18b0"><div class="sheet"><p id="es"></p><h2 id="eh"></h2><div id="stamp"></div><div id="nums"></div><button id="again" class="go">再來一次</button><button class="tomenu">回主選單</button></div></section>
+
+<style>#rc{font:900 54px/1.1 var(--serif);letter-spacing:.08em;color:var(--brick);user-select:text;-webkit-user-select:text}#lobby input{width:100%;min-height:48px;border:2px solid #c9bba2;background:#fff;padding:6px 12px;font-size:18px}#seats{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:6px}#seats li{padding:10px;color:#fff;font-weight:700}.blue{background:#2f5f94}.red{background:#b8391f}#roomout,#roomin{display:grid;gap:10px}</style>
+<section id="lobby" class="scr" hidden style="background:#1d1a1890"><div class="sheet"><h2 id="nh"></h2><p id="nd2"></p><label>你的名字<input id="nick" maxlength="8" placeholder="小南" autocomplete="off"></label>
+<div id="roomout"><button id="mk1" class="go">建立房間</button><label>六位數房號<input id="code" inputmode="numeric" maxlength="6" autocomplete="off"></label><button id="jn" class="btn">加入房間</button></div>
+<div id="roomin" hidden><p>房號</p><div id="rc"></div><ul id="seats"></ul><button id="inv" class="btn" hidden>複製邀請連結</button><input id="invurl" readonly hidden aria-label="邀請連結"><button id="nst" class="go" hidden>開始</button></div><p id="nmsg" role="status"></p><p id="webnote" hidden style="font-size:14px;color:var(--mute)">免登入。連線時，同房玩家的裝置會看到彼此的網路位址，暱稱會經過公用中繼站，請不要填真實姓名。</p><button id="nback">返回</button></div></section>
+
+<style>
+#panel{position:fixed;inset:0;z-index:40;background:#1d1a1899;display:flex}#panel .sheet{width:min(760px,calc(100vw - 24px));height:min(680px,calc(100vh - 24px));align-content:start}#tabs{display:flex;gap:4px;flex-wrap:wrap}#tabs [aria-selected=true]{background:var(--brick);color:#fff}#tabs #pclose{margin-inline-start:auto;background:var(--ink);color:#fff}
+.pane{display:grid;gap:14px}.pane label,.pane .l{display:grid;grid-template-columns:104px minmax(0,1fr) 68px;gap:10px;align-items:center;font-weight:700}.pane .l>.seg{grid-column:2/4}.pane .seg button{background:#e9ddc6}.pane .seg [aria-pressed=true]{background:var(--brick)}input[type=range]{width:100%;height:44px;accent-color:var(--brick)}
+#gbars div{display:grid;grid-template-columns:104px 1fr 72px;gap:10px;align-items:center;min-height:30px}#gbars i{height:12px;background:linear-gradient(90deg,var(--brick) var(--v),#dccfb5 0)}#gbars em{font-style:normal;font-weight:700}
+.keys{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:4px 20px}.keys div{display:flex;justify-content:space-between;gap:10px;border-bottom:1px solid #d5c7ab;padding:5px 0}.keys b{color:var(--brick);text-align:end}
+#medals{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:6px}#medals div{background:#e9ddc6;color:var(--mute);padding:10px 12px}#medals .got{background:var(--gold);color:var(--ink)}#medals b,#medals span{display:block}#medals span{font-size:14px}#side{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:8px}.side{background:#e9ddc6;padding:14px;display:grid;gap:8px}#runs{margin:0;padding-left:20px}
+@media(max-width:560px){.pane label,.pane .l{grid-template-columns:minmax(0,1fr) 68px}.pane label input{grid-row:2;grid-column:1/3}.pane .l>.seg{grid-column:1/3}}
+</style>
+<section id="panel" hidden><div class="sheet"><div id="tabs" role="tablist"><button data-tab="set" role="tab">設定</button><button data-tab="gear" role="tab">裝備</button><button data-tab="how" role="tab">操作</button><button data-tab="log" role="tab">紀錄成就</button><button id="pclose">關閉</button></div>
+<div class="pane" id="p-set"><div class="l">天氣<div id="s-wx" class="seg"></div></div><div class="l">畫質<div id="s-q" class="seg"></div></div><div class="l">每秒張數<div id="s-cap" class="seg"></div></div><label>轉向速度<input type="range" id="r-sens" min=".3" max="2.5" step=".05"><output id="o-sens"></output></label><label>視野寬度<input type="range" id="r-fov" min="60" max="95" step="1"><output id="o-fov"></output></label><label>音量<input type="range" id="r-vol" min="0" max="1" step=".05"><output id="o-vol"></output></label><div class="l">上下視角<div id="s-inv" class="seg"></div></div><label>觸控鍵大小<input type="range" id="r-uis" min=".8" max="1.35" step=".05"><output id="o-uis"></output></label><label>觸控鍵濃淡<input type="range" id="r-uio" min=".35" max="1" step=".05"><output id="o-uio"></output></label></div>
+<div class="pane" id="p-gear" hidden><div id="gsel" class="seg"></div><div id="gbars"></div><div class="l">瞄準倍率<div id="s-zoom" class="seg"></div></div><div class="l">槍口<div id="s-mz" class="seg"></div></div><div class="l">握把<div id="s-gr" class="seg"></div></div><div class="l">瞄準輔助<div id="s-as" class="seg"></div></div><p>制退器降低後座力，開鏡稍慢。穩定握把縮小移動時的散布，輕量握把開鏡較快但散布較大。瞄準輔助只用在觸控。</p></div>
+<div class="pane" id="p-how" hidden><h3>鍵盤滑鼠</h3><div class="keys"><div>走動<b>W A S D</b></div><div>看四周<b>滑鼠或方向鍵</b></div><div>射擊<b>左鍵</b></div><div>瞄準<b>按住右鍵</b></div><div>換彈匣<b>R</b></div><div>換武器<b>1 2 3、滾輪</b></div><div>切換倍率<b>Z</b></div><div>手榴彈<b>按住 G 再放開</b></div><div>操作<b>按住 E</b></div><div>跳<b>空白鍵</b></div><div>跑<b>Shift</b></div><div>蹲、滑鏟<b>C、跑步中按 C</b></div><div>趴下<b>X</b></div><div>左右探頭<b>Q、E</b></div><div>暫停<b>Esc 或 P</b></div></div><h3>手機與平板</h3><p>左手拖曳走動，往上推到底會衝刺。右手滑動看四周，按住「射擊」也能滑動瞄準。建議橫放。</p><h3>手把</h3><p>右扳機射擊、左扳機瞄準。按住 X 操作，輕點換彈匣。A 跳、B 蹲、Y 換武器，右肩鍵丟手榴彈，按下左搖桿衝刺。</p><h3>認識對手</h3><p>無人機從空中射擊，眼睛變亮就是要開火。機械犬會連射，靠近時會蹲下再撲過來，往側面閃。槍聲會引來附近的機器。機房主機的發光核心是弱點，傷害加倍。</p><button id="train2" class="btn">開始新手教學</button></div>
+<div class="pane" id="p-log" hidden><h3>支線挑戰</h3><div id="side"></div><h3>成就</h3><div id="medals"></div><h3>最近紀錄（只存在這台裝置）</h3><ul id="runs"></ul></div></div></section>
+
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+<script type="module" src="js/game.js"></script>
+</body>
+</html>
