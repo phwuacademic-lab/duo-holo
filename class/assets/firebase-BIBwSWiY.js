@@ -1,0 +1,1 @@
+const o=/^https:\/\/([a-z0-9-]{4,63})\.(?:([a-z0-9-]{4,30})\.firebasedatabase\.app|firebaseio\.com)$/,r=a=>o.test(a);function i(a){const[t,s]=a.split("."),e=s?`https://${t}.${s}.firebasedatabase.app`:`https://${t}.firebaseio.com`;if(!r(e))throw Error("課堂連結不正確。");return e}export{r as a,i};

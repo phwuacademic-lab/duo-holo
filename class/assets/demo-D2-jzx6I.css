@@ -1,0 +1,1 @@
+.ghost{position:fixed;z-index:95;margin:-4px 0 0 -4px;pointer-events:none;background:#d4000a;clip-path:polygon(0 0,0 78%,21% 61%,36% 95%,52% 88%,37% 55%,64% 53%);filter:drop-shadow(0 0 0 #fff);transition-property:left,top;transition-timing-function:cubic-bezier(.3,.1,.2,1)}.ghost.hit{animation:ghost-hit .28s}@keyframes ghost-hit{50%{transform:scale(.72)}}
