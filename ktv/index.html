@@ -1,0 +1,299 @@
+<!doctype html>
+<html lang="zh-Hant-TW"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="theme-color" content="#e23d28"><meta name="apple-mobile-web-app-title" content="真南人KTV"><meta name="mobile-web-app-capable" content="yes">
+<title>真南人KTV</title><link rel="manifest" href="manifest.json"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
+<style>
+:root{--bg:#10211f;--card:#18302d;--line:#2b4844;--ink:#f3f1e4;--dim:#a3b8b1;--red:#e23d28;--gold:#ffc83d;color-scheme:dark}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}[hidden]{display:none!important}
+html,body{margin:0;height:100%;overscroll-behavior:none}
+body{height:100dvh;max-width:560px;margin:auto;display:flex;flex-direction:column;background:var(--bg);color:var(--ink);font:16px/1.5 "PingFang TC","Noto Sans TC","Noto Sans CJK TC","Microsoft JhengHei",sans-serif}
+button,input{font:inherit;color:inherit}button,.btn{cursor:pointer;border:0;background:var(--line);border-radius:10px;min-height:44px;padding:4px 14px;white-space:nowrap;touch-action:manipulation}
+button:active,.btn:active{transform:translateY(1px)}button:disabled{opacity:.4}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.sign{flex:none;background:var(--red);color:#fff;padding:calc(env(safe-area-inset-top) + 8px) 16px 10px;display:flex;align-items:baseline;gap:12px;position:relative;z-index:1}
+.sign:after{content:"";position:absolute;left:0;right:0;bottom:-4px;height:8px;background:radial-gradient(circle,var(--gold) 2.6px,transparent 3.2px) 0 0/16px 8px;opacity:.45;pointer-events:none}
+.sign.on:after{opacity:1;animation:run 1s steps(2) infinite}@keyframes run{to{background-position-x:16px}}
+h1{margin:0;font-size:23px;line-height:1.2;font-weight:900;letter-spacing:.05em;white-space:nowrap}h1 b{color:var(--gold);margin-left:.2em}
+.sign p{margin:0;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#stage{flex:none;aspect-ratio:16/9;background:#081211;position:relative;max-height:42dvh}
+#yt,#yt iframe,#media{position:absolute;inset:0;width:100%;height:100%;border:0}#media{object-fit:contain}
+#idle,#sound{position:absolute;inset:0;display:grid;place-content:center;text-align:center;padding:16px;background:#081211}
+#idle strong{font-size:20px}#idle span{color:var(--dim)}#sound{font-size:26px;font-weight:900;pointer-events:none;overflow-wrap:anywhere}
+.now{flex:none;padding:10px 16px 12px;border-bottom:1px solid var(--line)}
+.title{display:flex;align-items:center;gap:8px}h2{flex:1;min-width:0;margin:0;font-size:16px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.heart{background:none;padding:0;width:44px;flex:none;font-size:24px;line-height:1;color:var(--dim)}.heart:before{content:"♡"}.heart[aria-pressed=true]{color:var(--gold)}.heart[aria-pressed=true]:before{content:"♥"}
+.ctl{display:grid;grid-template-columns:1fr 1.4fr 1fr;gap:8px}.main{background:var(--gold);color:#231a00;font-weight:700}
+.key{display:grid;grid-template-columns:52px minmax(0,1fr) 52px auto;gap:8px;margin-top:8px;align-items:stretch}.key button{padding:0 12px}.key>button:first-child,#up{font-size:19px;font-weight:700;padding:0}
+.read{text-align:center;padding:3px 0;background:var(--card);border-radius:10px}output{display:block;font-size:19px;line-height:1.35;font-weight:900}
+#bulbs{display:flex;justify-content:center;align-items:center;gap:min(4px,1vw);height:14px}#bulbs i{width:6px;height:6px;border-radius:50%;background:var(--line)}#bulbs i.mid{height:11px;border-radius:3px}#bulbs i.lit{background:var(--gold)}
+#vocal[aria-pressed=true]{background:var(--gold);color:#231a00;font-weight:700}
+main{flex:1;min-height:0;overflow-y:auto;padding:12px 16px 80px;-webkit-overflow-scrolling:touch}
+nav{flex:none;display:grid;grid-template-columns:repeat(4,1fr);background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+nav button{background:none;border-radius:0;min-height:54px;padding:0;color:var(--dim)}nav [aria-selected=true]{color:var(--ink);font-weight:700;box-shadow:inset 0 3px var(--gold)}nav i{font-style:normal;color:var(--gold);margin-left:4px}
+.box{display:flex;gap:8px}.box input,dialog input{flex:1;min-width:0;width:100%;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:0 12px;min-height:46px}input::placeholder{color:var(--dim);opacity:1}
+.kinds{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:8px 0}.kinds label{position:relative}.kinds input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0}.kinds span{display:grid;place-content:center;min-height:40px;border:1px solid var(--line);border-radius:10px;color:var(--dim)}.kinds input:checked+span{border-color:var(--gold);color:var(--gold);font-weight:700}.kinds input:focus-visible+span{outline:2px solid var(--gold)}
+.paste{width:100%;border:1px dashed var(--dim);background:none}.link{background:none;padding:0;text-decoration:underline;text-underline-offset:4px;color:var(--dim)}
+.btn{display:grid;place-content:center;position:relative}.btn input{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer}
+ul{list-style:none;margin:0;padding:0}li{padding:12px 0;border-bottom:1px solid var(--line)}
+.song{display:flex;gap:12px}.song img{width:88px;height:50px;object-fit:cover;border-radius:8px;background:var(--card);flex:none}.song div{min-width:0;flex:1}.song strong{font-weight:500;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}.song small{color:var(--dim);font-size:14px}
+.act{display:flex;gap:6px;margin-top:8px}.act button{padding:4px 12px;font-size:15px}.act .push{margin-left:auto}
+.empty,.note{color:var(--dim)}.note{font-size:14px;margin:8px 0}.empty:empty{display:none}
+#toast{position:fixed;left:16px;right:16px;bottom:calc(env(safe-area-inset-bottom) + 66px);max-width:528px;margin:auto;background:var(--ink);color:#14201f;border-radius:12px;padding:12px 16px;opacity:0;transform:translateY(8px);transition:.18s;pointer-events:none;z-index:5}#toast.on{opacity:1;transform:none}
+dialog li{border:0;padding:4px 0}dialog{border:0;border-radius:16px;background:var(--card);color:var(--ink);width:min(92vw,460px);max-height:86dvh;overflow:auto;padding:20px}dialog::backdrop{background:#000a}dialog h3{margin:0 0 8px;font-size:19px}dialog ol{padding-left:1.3em;margin:8px 0 14px}dialog input{background:var(--bg)}.end{display:flex;gap:8px;justify-content:flex-end;margin-top:14px}
+@media(orientation:landscape) and (max-height:520px){body{max-width:none}.sign,.now,main,nav{display:none}#stage{height:100dvh;max-height:none;aspect-ratio:auto}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head><body>
+<header class="sign" id="sign"><h1>真南人<b>KTV</b></h1><p id="line">今晚想唱哪一首？</p></header>
+<div id="stage"><div id="yt" hidden><div id="ytp"></div></div><video id="media" playsinline hidden></video><div id="sound" hidden></div><div id="idle"><strong>舞台準備好了</strong><span>點一首歌就開唱，手機轉橫會變全螢幕</span></div></div>
+<section class="now" aria-label="正在唱"><div class="title"><h2 id="nowTitle">還沒點歌</h2><button id="nowFav" class="heart" aria-label="收藏這首" aria-pressed="false" hidden></button></div>
+<div class="ctl"><button id="restart">重唱</button><button id="toggle" class="main">播放</button><button id="next">切歌</button></div>
+<div class="key" id="keybox" hidden><button id="down" aria-label="降半音">降</button><div class="read"><output id="keyVal">原調</output><div id="bulbs" aria-hidden="true"></div></div><button id="up" aria-label="升半音">升</button><button id="vocal" aria-pressed="false">消人聲</button></div></section>
+<main>
+<div id="p-find"><form id="find"><div class="box"><input id="q" type="search" enterkeyhint="search" placeholder="歌名、歌手或影片連結" aria-label="搜尋歌曲" autocomplete="off"><button class="main">搜尋</button></div>
+<div class="kinds" role="radiogroup" aria-label="版本"><label><input type="radio" name="k" value="KTV 伴奏" checked><span>伴奏</span></label><label><input type="radio" name="k" value="男調 伴奏"><span>男調</span></label><label><input type="radio" name="k" value="女調 伴奏"><span>女調</span></label><label><input type="radio" name="k" value=""><span>原唱</span></label></div></form>
+<button id="paste" class="paste">貼上 YouTube 連結點歌</button><p class="note" id="how">按「搜尋」會打開 YouTube。找到歌後按「分享」、「複製連結」，回來按「貼上」就點好了。</p><button id="setup" class="link">想直接在這裡看搜尋結果？</button></div>
+<div id="p-files" hidden><label class="btn main">加入伴奏檔<input type="file" id="file" accept="audio/*,video/mp4,video/quicktime,.m4a,.mp3,.wav" multiple aria-label="加入伴奏檔"></label><p class="note">自己的伴奏檔可以升降 Key 和消人聲。檔案只存在這支手機，不會上傳。</p></div>
+<ul id="list"></ul><p id="empty" class="empty"></p></main>
+<nav role="tablist" id="tabs"><button role="tab" data-tab="find">點歌</button><button role="tab" data-tab="queue">待唱<i id="qn"></i></button><button role="tab" data-tab="favs">收藏</button><button role="tab" data-tab="files">我的伴奏</button></nav>
+<div id="toast" role="status"></div>
+<dialog id="dlg"><h3>在這裡直接搜尋</h3><p class="note">需要一組免費的 YouTube 搜尋金鑰，設定一次就好，只存在這支手機。</p><ol><li>到 Google Cloud 建立專案，啟用「YouTube Data API v3」</li><li>在「憑證」建立 API 金鑰，並限制只能用在這個網站</li><li>把金鑰貼在下面</li></ol><input id="apikey" aria-label="搜尋金鑰" placeholder="貼上金鑰" autocomplete="off" autocapitalize="off" spellcheck="false"><div class="end"><button id="dlgNo">取消</button><button id="dlgOk" class="main">儲存</button></div></dialog>
+<script id="dsp">// 即時變調核心：變速讀取環形緩衝區，快讀完或落後太多時，
+// 用波形相似度找最順的接點跳回去並交叉淡化，所以音高會變、速度不變。
+// 這個檔案同時給音訊處理執行緒與內容腳本（備援模式）使用。
+(() => {
+  class KtvShifter {
+    constructor(sr) {
+      this.N = 16384; this.M = this.N - 1;
+      this.L = new Float32Array(this.N); this.R = new Float32Array(this.N);
+      this.xf = Math.round(sr * 0.012);
+      this.jMin = Math.round(sr * 0.012);
+      this.jMax = Math.round(sr * 0.032);
+      this.minD = Math.round(this.xf * 1.45) + 64;
+      this.maxD = this.minD + this.jMax + 64;
+      this.w = this.maxD;           // 寫入位置（絕對樣本數）
+      this.r = this.w - this.minD - 400;
+      this.old = 0; this.fade = 0;
+      this.ratio = 1;
+      this.vocal = 0; this.vocalTo = 0;
+      this.lp = 0; this.lp2 = 0;
+      this.a = 1 - Math.exp(-2 * Math.PI * 140 / sr);
+    }
+    setKey(semi) { this.ratio = Math.pow(2, semi / 12); }
+    setVocal(on) { this.vocalTo = on ? 1 : 0; }
+    mono(i) { i &= this.M; return this.L[i] + this.R[i]; }
+    score(a, b, step) {
+      let xy = 0, yy = 1e-9;
+      for (let k = 0; k < this.xf; k += step) {
+        const x = this.mono(a + k), y = this.mono(b + k);
+        xy += x * y; yy += y * y;
+      }
+      return xy / Math.sqrt(yy);
+    }
+    jump(dir) {
+      const base = Math.floor(this.r);
+      let best = -Infinity, bj = this.jMin;
+      for (let j = this.jMin; j <= this.jMax; j += 4) {
+        const s = this.score(base, base + dir * j, 4);
+        if (s > best) { best = s; bj = j; }
+      }
+      const c = bj; best = -Infinity;
+      for (let j = Math.max(this.jMin, c - 4); j <= Math.min(this.jMax, c + 4); j++) {
+        const s = this.score(base, base + dir * j, 2);
+        if (s > best) { best = s; bj = j; }
+      }
+      this.old = this.r; this.r += dir * bj; this.fade = this.xf;
+    }
+    read(buf, p) {
+      const i = Math.floor(p), f = p - i, M = this.M;
+      const a = buf[(i - 1) & M], b = buf[i & M], c = buf[(i + 1) & M], d = buf[(i + 2) & M];
+      return b + 0.5 * f * (c - a + f * (2 * a - 5 * b + 4 * c - d + f * (3 * (b - c) + d - a)));
+    }
+    process(inL, inR, outL, outR) {
+      const n = outL.length;
+      for (let k = 0; k < n; k++) {
+        let l = inL ? inL[k] : 0, r = inR ? inR[k] : l;
+        // 消人聲：抵消左右聲道相同的部分，另外補回低音
+        this.vocal += (this.vocalTo - this.vocal) * 0.001;
+        const mid = (l + r) * 0.5;
+        this.lp += (mid - this.lp) * this.a; this.lp2 += (this.lp - this.lp2) * this.a;
+        if (this.vocal > 0.0005) {
+          const s = (l - r) * 0.8, v = this.vocal;
+          l += (s + this.lp2 - l) * v; r += (-s + this.lp2 - r) * v;
+        }
+        const wi = this.w & this.M; this.L[wi] = l; this.R[wi] = r; this.w++;
+
+        if (this.fade === 0) {
+          const d = this.w - this.r;
+          if (d < this.minD) this.jump(-1);
+          else if (d > this.maxD) this.jump(1);
+        }
+        let ol = this.read(this.L, this.r), or = this.read(this.R, this.r);
+        if (this.fade > 0) {
+          const g = this.fade / this.xf, h = g * g * (3 - 2 * g);
+          ol += (this.read(this.L, this.old) - ol) * h;
+          or += (this.read(this.R, this.old) - or) * h;
+          this.old += this.ratio; this.fade--;
+        }
+        outL[k] = ol; outR[k] = or;
+        this.r += this.ratio;
+      }
+    }
+  }
+  globalThis.KtvShifter = KtvShifter;
+  if (typeof AudioWorkletProcessor !== "undefined" && typeof registerProcessor === "function") {
+    registerProcessor("ktv-shifter", class extends AudioWorkletProcessor {
+      constructor() {
+        super();
+        this.s = new KtvShifter(sampleRate);
+        this.port.onmessage = (e) => { this.s.setKey(e.data.key); this.s.setVocal(e.data.vocal); };
+      }
+      process(i, o) {
+        this.s.process(i[0][0], i[0][1], o[0][0], o[0][1] || new Float32Array(o[0][0].length));
+        return true;
+      }
+    });
+  }
+})();
+</script>
+<script>
+(() => {
+const $ = (i) => document.getElementById(i);
+const LINES = ["這首交給你，大聲唱！","副歌來了別害羞。","麥克風握好，換你上場。","唱完記得喝口水。"];
+const DEF = { now:null, queue:[], favs:[], keys:{}, vocal:false, api:"" };
+let S = {...DEF}; try { S = {...DEF, ...JSON.parse(localStorage.getItem("znr-ktv") || "{}")}; } catch {}
+S.now = null;
+let tab="find", results=[], msg="", files=[], playing=false, seq=0;
+const save = () => { try { localStorage.setItem("znr-ktv", JSON.stringify({...S, now:null})); } catch {} };
+const uid = () => Math.random().toString(36).slice(2);
+const el = (t,p={},...k) => { const e=Object.assign(document.createElement(t),p); e.append(...k); return e; };
+let tt; const toast = (s) => { $("toast").textContent=s; $("toast").classList.add("on"); clearTimeout(tt); tt=setTimeout(()=>$("toast").classList.remove("on"),2600); };
+
+/* 自備伴奏檔存在手機裡 */
+const db = new Promise((ok,no) => { try { const r=indexedDB.open("znr-ktv",1); r.onupgradeneeded=()=>r.result.createObjectStore("f",{keyPath:"id"}); r.onsuccess=()=>ok(r.result); r.onerror=()=>no(r.error); } catch(e){no(e);} });
+db.catch(()=>{});
+const store = async (mode,fn) => { const d=await db; return new Promise((ok,no)=>{ const t=d.transaction("f",mode), r=fn(t.objectStore("f")); t.oncomplete=()=>ok(r.result); t.onerror=t.onabort=()=>no(t.error); }); };
+const loadFiles = async () => { try { files=(await store("readonly",s=>s.getAll())).map(({id,title,video,at})=>({id,title,video,at,file:true})).sort((a,b)=>b.at-a.at); } catch { files=[]; } };
+
+/* YouTube 播放器 */
+let ytReady, yt;
+function player(id) {
+  if (!ytReady) ytReady = new Promise((ok,no) => {
+    const make = () => { yt = new YT.Player("ytp",{ width:"100%",height:"100%",videoId:id,playerVars:{playsinline:1,rel:0,autoplay:1},events:{
+      onReady:()=>ok(yt),
+      onStateChange:(e)=>{ if(!S.now||S.now.file) return; if(e.data===0) next(); else { playing=e.data===1||e.data===3; wake(); state(); } },
+      onError:()=>{ if(!S.now||S.now.file) return; toast("這支影片不開放在外面播放，請換一個版本"); if(S.queue.length) setTimeout(next,1800); else stop(); } }}); };
+    if (window.YT?.Player) return make();
+    window.onYouTubeIframeAPIReady = make;
+    const s=el("script",{src:"https://www.youtube.com/iframe_api"}); s.onerror=()=>{ ytReady=null; s.remove(); no(new Error("offline")); }; document.head.append(s);
+  });
+  return ytReady;
+}
+/* 檔案播放：升降 Key 與消人聲 */
+let ctx,node,url;
+const media=$("media");
+async function graph() {
+  if (!ctx) { try { if(navigator.audioSession) navigator.audioSession.type="playback"; } catch {} ctx=new (window.AudioContext||window.webkitAudioContext)(); }
+  if (ctx.state!=="running") await Promise.race([ctx.resume(),new Promise(r=>setTimeout(r,800))]);
+  if (node) return;
+  try {
+    const u=URL.createObjectURL(new Blob([$("dsp").textContent],{type:"text/javascript"}));
+    await ctx.audioWorklet.addModule(u); URL.revokeObjectURL(u);
+    node=new AudioWorkletNode(ctx,"ktv-shifter",{outputChannelCount:[2],channelCount:2,channelCountMode:"explicit"});
+  } catch {
+    const p=ctx.createScriptProcessor(2048,2,2), s=new KtvShifter(ctx.sampleRate);
+    p.onaudioprocess=(e)=>s.process(e.inputBuffer.getChannelData(0),e.inputBuffer.getChannelData(1),e.outputBuffer.getChannelData(0),e.outputBuffer.getChannelData(1));
+    p.s=s; node=p;
+  }
+  ctx.createMediaElementSource(media).connect(node); node.connect(ctx.destination);
+}
+const key = () => (S.now && S.keys[S.now.id]) || 0;
+const tune = () => { if(!node) return; if(node.port) node.port.postMessage({key:key(),vocal:S.vocal}); else { node.s.setKey(key()); node.s.setVocal(S.vocal); } };
+media.onplay=media.onpause=()=>{ if(S.now?.file){ playing=!media.paused; wake(); state(); } };
+media.onended=()=>S.now?.file&&next();
+media.onerror=()=>{ if(S.now?.file&&media.src) { toast("這個檔案無法播放，請換成 mp3、m4a 或 mp4"); stop(); } };
+
+/* 唱歌時螢幕不要暗掉 */
+let lock; async function wake(){ try { if(playing&&!lock){ lock=true; lock=await navigator.wakeLock.request("screen"); lock.onrelease=()=>lock=null; } else if(!playing&&lock?.release){ await lock.release(); } } catch { lock=null; } }
+document.addEventListener("visibilitychange",()=>{ if(!document.hidden){ wake(); if(ctx&&ctx.state!=="running") ctx.resume().catch(()=>{}); } });
+
+const show = (w) => { $("yt").hidden=w!=="yt"; media.hidden=w!=="file"; $("idle").hidden=!!w; $("sound").hidden=!(w==="file"&&!S.now.video); $("sound").textContent=w==="file"?S.now.title:""; };
+function quiet(){ media.pause(); try{ yt?.pauseVideo?.(); }catch{} }
+function stop(){ quiet(); S.now=null; playing=false; show(null); wake(); draw(); }
+async function open(song){
+  quiet(); const me=S.now={id:song.id,title:song.title,by:song.by||"",file:!!song.file,video:!!song.video,uid:uid()}; playing=false; show(me.file?"file":"yt"); draw(); save();
+  try {
+    if (me.file) {
+      const g=graph(); // 必須在手指點擊的當下啟動聲音
+      const rec=await store("readonly",s=>s.get(me.id)); if(S.now!==me) return;
+      if(!rec) { toast("找不到這個檔案，可能已被刪除"); return S.queue.length?next():stop(); }
+      if(url) URL.revokeObjectURL(url); url=URL.createObjectURL(new Blob([rec.data],{type:rec.type})); media.src=url;
+      await g; if(S.now!==me) return; tune(); await media.play().catch(()=>toast("按「播放」開始唱"));
+    } else {
+      const first=!yt, p=await player(me.id); if(S.now!==me) return;
+      if(!first||p.getVideoData?.().video_id!==me.id) p.loadVideoById(me.id);
+    }
+  } catch { if(S.now===me){ toast("播放器載入失敗，請確認網路後再點一次"); stop(); } }
+}
+function next(){ const q=S.queue.shift(); q?open(q):stop(); }
+const put = (song,front) => { if(!S.now){ open(song); return toast("開始唱："+song.title); } S.queue[front?"unshift":"push"]({...song,uid:uid()}); save(); draw(); toast(front?"下一首就唱這首":"已加入待唱"); };
+const isFav=(id)=>S.favs.some(f=>f.id===id);
+const fav=(s)=>{ S.favs=isFav(s.id)?S.favs.filter(f=>f.id!==s.id):[{id:s.id,title:s.title,by:s.by||"",file:!!s.file,video:!!s.video},...S.favs]; save(); draw(); };
+
+const btn=(t,f,x={})=>el("button",{type:"button",textContent:t,onclick:f,...x});
+const heart=(s)=>{ const b=btn("",()=>fav(s),{className:"heart push"}); b.setAttribute("aria-label","收藏"); b.setAttribute("aria-pressed",isFav(s.id)); return b; };
+function row(s,i){
+  const box=el("div",{className:"song"}); if(!s.file) box.append(el("img",{src:`https://i.ytimg.com/vi/${s.id}/mqdefault.jpg`,alt:"",loading:"lazy"}));
+  box.append(el("div",{},el("strong",{textContent:s.title}),el("small",{textContent:s.file?"我的伴奏":s.by||""})));
+  const a=el("div",{className:"act"});
+  if(tab==="queue"){ const mv=(d)=>()=>{ S.queue.splice(i+d,0,S.queue.splice(i,1)[0]); save(); draw(); };
+    a.append(btn("馬上唱",()=>open(S.queue.splice(i,1)[0])),btn("上移",mv(-1),{disabled:!i}),btn("下移",mv(1),{disabled:i===S.queue.length-1}),btn("刪除",()=>{S.queue.splice(i,1);save();draw();},{className:"push"})); }
+  else { a.append(btn("點歌",()=>put(s)),btn("插播",()=>put(s,true)));
+    if(tab==="files") a.append(btn("刪除",async(e)=>{ const b=e.currentTarget; if(!b.dataset.sure){ b.dataset.sure=1; b.textContent="確定刪除"; return; } await store("readwrite",o=>o.delete(s.id)); S.queue=S.queue.filter(q=>q.id!==s.id); S.favs=S.favs.filter(q=>q.id!==s.id); save(); await loadFiles(); draw(); }));
+    a.append(heart(s)); }
+  return el("li",{},box,a);
+}
+for(let i=-6;i<=6;i++) $("bulbs").append(el("i",{className:i?"":"mid"}));
+const state=()=>{ $("toggle").textContent=playing?"暫停":"播放"; $("sign").classList.toggle("on",playing); };
+function draw(){
+  const n=S.now,k=key(); $("nowTitle").textContent=n?n.title:"還沒點歌"; $("line").textContent=n?LINES[n.uid.charCodeAt(1)%LINES.length]:"今晚想唱哪一首？";
+  $("nowFav").hidden=!n; $("nowFav").setAttribute("aria-pressed",!!n&&isFav(n.id)); $("restart").disabled=$("toggle").disabled=!n; $("next").disabled=!n&&!S.queue.length;
+  $("keybox").hidden=!n?.file; $("keyVal").textContent=k?(k>0?"升 ":"降 ")+Math.abs(k):"原調"; $("down").disabled=k<=-6; $("up").disabled=k>=6; $("vocal").setAttribute("aria-pressed",S.vocal);
+  [...$("bulbs").children].forEach((b,i)=>{const x=i-6;b.classList.toggle("lit",x===0||(k>0?x>0&&x<=k:x<0&&x>=k));});
+  $("qn").textContent=S.queue.length||""; document.querySelectorAll("[data-tab]").forEach(b=>b.setAttribute("aria-selected",b.dataset.tab===tab));
+  $("p-find").hidden=tab!=="find"; $("p-files").hidden=tab!=="files"; $("how").hidden=!!S.api; $("setup").textContent=S.api?"更換搜尋金鑰":"想直接在這裡看搜尋結果？";
+  const list={find:results,queue:S.queue,favs:S.favs,files}[tab]; $("list").replaceChildren(...list.map(row));
+  $("empty").textContent=tab==="find"?msg:list.length?"":{queue:"待唱清單是空的，到「點歌」找一首吧。",favs:"按歌曲旁的愛心，就會收在這裡。",files:"還沒有伴奏檔。"}[tab]; state();
+}
+function vid(t){ const m=String(t||"").match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?(?:[^\s#]*&)?v=|shorts\/|live\/|embed\/))([\w-]{11})/); return m&&m[1]; }
+async function lookup(id){ try { const j=await (await fetch("https://www.youtube.com/oembed?format=json&url="+encodeURIComponent("https://www.youtube.com/watch?v="+id))).json(); return {id,title:j.title,by:j.author_name}; } catch { return {id,title:"YouTube 影片 "+id}; } }
+async function fromLink(t){ const id=vid(t); if(!id) return false; msg="讀取歌名中……"; results=[]; tab="find"; draw(); results=[await lookup(id)]; msg=""; $("q").value=""; draw(); return true; }
+const plain=(h)=>new DOMParser().parseFromString(h,"text/html").documentElement.textContent;
+async function search(e){
+  e.preventDefault(); const q=$("q").value.trim(); if(!q) return $("q").focus(); if(vid(q)) return fromLink(q);
+  const full=(q+" "+document.querySelector("[name=k]:checked").value).trim();
+  if(!S.api){ window.open("https://www.youtube.com/results?search_query="+encodeURIComponent(full),"_blank","noopener"); return; }
+  $("q").blur(); const me=++seq; results=[]; msg="搜尋中……"; draw();
+  try { const r=await fetch("https://www.googleapis.com/youtube/v3/search?part=snippet&type=video&videoEmbeddable=true&maxResults=15&regionCode=TW&relevanceLanguage=zh-Hant&q="+encodeURIComponent(full)+"&key="+encodeURIComponent(S.api)); const j=await r.json(); if(me!==seq) return;
+    if(!r.ok) throw r.status; results=j.items.map(i=>({id:i.id.videoId,title:plain(i.snippet.title),by:plain(i.snippet.channelTitle)})); msg=results.length?"":"找不到這首，換個關鍵字試試。"; }
+  catch(x){ if(me!==seq) return; msg=x===403||x===429?"搜尋金鑰今天的次數用完了，或是沒有開放給這個網站。可以先用貼連結的方式點歌。":x===400?"搜尋金鑰不正確，請按「更換搜尋金鑰」重新貼上。":"搜尋沒有成功，請確認網路後再試。"; }
+  draw();
+}
+$("find").onsubmit=search;
+$("paste").onclick=async()=>{ let t=""; try{ t=await navigator.clipboard.readText(); }catch{ toast("請長按上面的輸入框，選「貼上」"); return $("q").focus(); } if(!await fromLink(t)) toast("剪貼簿裡沒有 YouTube 連結"); };
+$("q").oninput=()=>{ if(vid($("q").value)) fromLink($("q").value); };
+$("setup").onclick=()=>{ $("apikey").value=S.api; $("dlg").showModal(); }; $("dlgNo").onclick=()=>$("dlg").close(); $("dlgOk").onclick=()=>{ S.api=$("apikey").value.trim(); save(); $("dlg").close(); draw(); toast(S.api?"設定好了，可以直接搜尋":"已改回貼連結點歌"); };
+$("tabs").onclick=(e)=>{ const b=e.target.closest("[data-tab]"); if(b){ tab=b.dataset.tab; draw(); document.querySelector("main").scrollTop=0; } };
+$("file").onchange=async(e)=>{ let n=0; for(const f of [...e.target.files]){ try{ const data=await f.arrayBuffer(); await store("readwrite",s=>s.put({id:"f-"+uid(),title:f.name.replace(/\.[^.]+$/,""),type:f.type,video:f.type.startsWith("video/"),data,at:Date.now()+n})); n++; }catch{ toast("「"+f.name+"」存不進手機，可能是空間不足"); } } e.target.value=""; if(n){ navigator.storage?.persist?.().catch(()=>{}); toast("已加入 "+n+" 個伴奏檔"); } await loadFiles(); draw(); };
+$("toggle").onclick=()=>{ if(S.now.file){ ctx?.resume(); media.paused?media.play().catch(()=>{}):media.pause(); } else playing?yt?.pauseVideo():yt?.playVideo(); };
+$("restart").onclick=()=>{ if(S.now.file){ media.currentTime=0; media.play().catch(()=>{}); } else { yt?.seekTo(0,true); yt?.playVideo(); } };
+$("next").onclick=next; $("nowFav").onclick=()=>fav(S.now);
+const shift=(d)=>{ const k=key()+d; if(k) S.keys[S.now.id]=k; else delete S.keys[S.now.id]; tune(); save(); draw(); };
+$("up").onclick=()=>shift(1); $("down").onclick=()=>shift(-1); $("vocal").onclick=()=>{ S.vocal=!S.vocal; tune(); save(); draw(); };
+loadFiles().then(draw);
+/* 安卓手機可以從 YouTube 直接分享到這裡 */
+const qs=new URLSearchParams(location.search), shared=["url","text","title"].map(k=>qs.get(k)).find(vid); if(shared){ history.replaceState(null,"",location.pathname); fromLink(shared); }
+window.__ktv={get ctx(){return ctx},get node(){return node},get S(){return S}};
+})();
+</script></body></html>
