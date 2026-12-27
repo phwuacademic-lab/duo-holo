@@ -41,7 +41,7 @@ label{display:block;font-weight:700}label>*{font-weight:400}.ck{display:flex;gap
 .it.last{border-color:var(--red)}.it.last .tr{font-size:var(--fs,24px);font-weight:900}.it.live{border-color:var(--cy)}.it.live .zh{font-size:18px;color:var(--ink)}
 .wait{margin:auto;text-align:center;display:grid;gap:12px;width:100%;max-width:520px}.wait img{width:calc(100% + 32px);margin:0 -16px;display:block}
 .join{margin:auto;width:min(100% - 32px,440px);display:grid;gap:14px}.join input{font:400 44px/1 Anton,sans-serif;letter-spacing:.1em;text-align:center;text-transform:uppercase;min-height:76px}
-.sf{border-top:4px solid var(--ink);padding:10px 16px calc(10px + env(safe-area-inset-bottom,0px));display:flex;gap:8px}.sf .go{flex:1;margin:0 5px 5px 0}.sf .on{background:var(--ink)}
+.sf{border-top:4px solid var(--ink);padding:10px 16px calc(10px + env(safe-area-inset-bottom,0px));display:flex;gap:8px}.sf .go{flex:1;margin:0 5px 5px 0}.sf .on{background:var(--ink)}.sf button{white-space:nowrap;padding:6px 12px;font-size:16px}#zh[aria-pressed=true]{background:var(--cy)}
 #toast{position:fixed;left:50%;bottom:170px;transform:translateX(-50%);background:var(--ink);color:#fff;border:3px solid var(--cy);padding:10px 18px;font-weight:700;width:max-content;max-width:92vw;z-index:9}
 @media(max-width:860px){#setup{grid-template-columns:minmax(0,1fr)}.poster div{padding:18px 16px 24px}#live{height:100dvh}.stage{grid-template-columns:minmax(0,1fr)}.cap{min-height:0}#live .hd b{display:none}#live .hd{padding:6px 12px}#live .hd .r{width:100%;margin:0}#cnt{margin-right:auto;font-size:15px}#live .hd button{padding:2px 10px;font-size:15px}
  .side{display:none;position:fixed;inset:0;z-index:5;background:#fff;border:0;align-content:center;padding:20px}.side.open{display:grid}.qr{width:min(100% - 16px,300px,44dvh);justify-self:center}#qx{order:9;margin:0 5px 5px 0}.foot{padding:10px 12px calc(12px + env(safe-area-inset-bottom,0px));gap:10px}#mic{width:calc(100% - 5px);min-height:60px;font-size:20px}.foot form{flex:1 1 100%}}
@@ -2453,7 +2453,7 @@ function push(text){text=text.trim();if(!text)return;const it={i:++seq,zh:text,t
 const cast=m=>{conns.forEach(c=>{if(c.open)c.send(m)});if(!rly||!rids.size&&m.t!=='bye')return;if(m.t==='live'&&m.s){const n=Date.now();if(n-lastLive<700)return;lastLive=n}rly.send(m)};
 const hello=()=>({t:'hi',langs:picked,items:items.slice(-40)});
 function relayHost(){relay(room,'d','u',m=>{if(typeof m.id!=='string'||m.id.length>32)return;const nw=!rids.has(m.id);if(rids.size>300&&nw)return;if(m.t==='out')rids.delete(m.id);else{rids.set(m.id,Date.now());if(m.t==='join')rly.send({...hello(),to:m.id})}count()},()=>{stat('on','教室已開');rly?.send({t:'hb',i:seq})}).then(x=>rly=x);
- setInterval(()=>{const n=Date.now();rids.forEach((t,k)=>{if(n-t>45000)rids.delete(k)});count();if(rids.size)rly?.send({t:'hb',i:seq})},10000)}
+ setInterval(()=>{const n=Date.now();rids.forEach((t,k)=>{if(n-t>25000)rids.delete(k)});count();if(rids.size)rly?.send({t:'hb',i:seq})},10000)}
 function draw(){const L=$('show').value,c=$('cap'),r=items.slice(-3);c.replaceChildren();
  if(!r.length&&!interim){c.append(el('p','tr',mic?'請開始說話':'按「開始收音」，開始上課'));return}
  r.forEach((x,k)=>{const d=el('div',k<r.length-1||interim?'old':'pop');d.append(el('p','zh',x.zh),el('p','tr',x.tr[L]||(x.s===2?'（這一句沒有譯文）':x.s?'':'翻譯中')));c.append(d)});
@@ -2469,15 +2469,15 @@ function openRoom(){
  $('show').replaceChildren(...picked.map(k=>new Option(LANG[k][0],k)));show('live');draw();$('side').classList.add('open');host()}
 function host(){stat('bad','連線中');relayHost();peer=new Peer(PRE+room,peerOpt());
  peer.on('open',()=>stat('on','教室已開'));
- peer.on('connection',c=>{c.on('open',()=>{conns.add(c);count();c.send(hello())});const x=()=>{conns.delete(c);count()};c.on('close',x);c.on('error',x);c.on('iceStateChanged',s=>{if(s==='failed'||s==='closed')x()})});
+ peer.on('connection',c=>{c.on('open',()=>{conns.add(c);count();c.send(hello())});const x=()=>{conns.delete(c);rids.delete(c.metadata?.id);count()};c.on('close',x);c.on('error',x);c.on('iceStateChanged',s=>{if(s==='failed'||s==='closed')x()})});
  peer.on('disconnected',()=>{if(!peer.destroyed){if(!rly?.up)stat('bad','新同學暫時無法加入，重新連線中');setTimeout(()=>{if(!peer.destroyed&&peer.disconnected)peer.reconnect()},2500)}});
  peer.on('error',e=>{if(['network','server-error','socket-error','socket-closed'].includes(e.type)&&!rly?.up)stat('bad','連線服務不通，請檢查網路')})}
-setInterval(()=>{let n=0;conns.forEach(c=>{const s=c.peerConnection?.iceConnectionState;if(!c.open||['disconnected','failed','closed'].includes(s)){n++;conns.delete(c);try{c.close()}catch{}}});if(n)count()},3000);
+setInterval(()=>{let n=0;conns.forEach(c=>{const s=c.peerConnection?.iceConnectionState;if(!c.open||['disconnected','failed','closed'].includes(s)){n++;conns.delete(c);rids.delete(c.metadata?.id);try{c.close()}catch{}}});if(n)count()},3000);
 const stat=(c,s)=>$('lstat').replaceChildren(el('span','dot '+c),s),count=()=>{const z=new Set(rids.keys());conns.forEach(c=>z.add(c.metadata?.id||c.peer));$('cnt').textContent=z.size+' 位學生'};
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;let lastSend=0;
 const MOB=/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)||(navigator.maxTouchPoints>1&&/Mac/.test(navigator.platform));let quiet;
 function newRec(){const me=rec=new SR;me.lang='zh-TW';me.continuous=!MOB;me.interimResults=true;
- me.onresult=e=>{if(rec!==me)return;clearTimeout(quiet);let s='';for(let i=e.resultIndex;i<e.results.length;i++){const r=e.results[i];if(r.isFinal)push(r[0].transcript);else s+=r[0].transcript}interim=s;draw();const n=Date.now();if(n-lastSend>250||!s){lastSend=n;cast({t:'live',s})}
+ me.onresult=e=>{if(rec!==me)return;clearTimeout(quiet);let s='';for(let i=e.resultIndex;i<e.results.length;i++){const r=e.results[i];if(r.isFinal)push(r[0].transcript);else s+=r[0].transcript}interim=s;draw();const n=Date.now();if(n-lastSend>250||!s){lastSend=n;cast({t:'live',s,i:seq})}
   if(MOB&&s)quiet=setTimeout(()=>{if(rec!==me||!interim)return;push(interim);cast({t:'live',s:''});draw();rec=null;try{me.abort()}catch{}if(mic)setTimeout(()=>{if(mic&&!rec)newRec()},250)},1800)};
  me.onerror=e=>{if(rec!==me)return;if(['not-allowed','service-not-allowed'].includes(e.error)){stopMic();toast(MOB?'麥克風被擋住了，請在瀏覽器設定允許麥克風與語音辨識':'麥克風被擋住了，請在網址列允許使用麥克風')}else if(e.error==='audio-capture'){stopMic();toast('找不到麥克風')}else if(e.error==='network')toast('語音辨識連不上網路')};
  me.onend=()=>{if(rec!==me)return;clearTimeout(quiet);if(interim)push(interim);cast({t:'live',s:''});draw();if(mic)setTimeout(()=>{if(mic&&rec===me)newRec()},200)};
@@ -2503,9 +2503,9 @@ function initStudent(r){show('stu');const j=$('join');sstat('','尚未連線');
  const enter=c=>{room=c;j.hidden=true;$('room').hidden=false;sdraw();connect()};
  j.onsubmit=e=>{e.preventDefault();const c=$('jc').value.trim().toUpperCase();if(!/^[A-Z0-9]{6}$/.test(c))return $('jerr').textContent='代碼是 6 個英文字母或數字。';$('jerr').textContent='';enter(c)};
  $('fs').onclick=()=>{const a=[24,32,20],n=a[(a.indexOf(+(store.get('znr-fs')||24))+1)%3];store.set('znr-fs',n);$('stu').style.setProperty('--fs',n+'px')};$('stu').style.setProperty('--fs',(store.get('znr-fs')||24)+'px');
- $('zh').onclick=()=>{zhOn=!zhOn;$('zh').setAttribute('aria-pressed',zhOn);$('zh').textContent=zhOn?'原文':'顯示原文';sdraw()};
+ $('zh').onclick=()=>{zhOn=!zhOn;$('zh').setAttribute('aria-pressed',zhOn);sdraw()};
  $('sl').onchange=()=>{lang=$('sl').value;store.set('znr-lang',lang);speechSynthesis?.cancel();sdraw()};
- $('tts').onclick=()=>{if(!('speechSynthesis'in window))return toast('這支手機的瀏覽器不能播放口譯');talk=!talk;ttsUI();$('tts').classList.toggle('on',talk);speechSynthesis.cancel();if(talk){spoken=sitems.at(-1)?.i||0;const u=new SpeechSynthesisUtterance(' ');speechSynthesis.speak(u);toast('請戴上耳機，下一句開始播放')}};
+ $('tts').onclick=()=>{if(!('speechSynthesis'in window))return toast('這支手機的瀏覽器不能播放口譯');talk=!talk;ttsUI();$('tts').classList.toggle('on',talk);speechSynthesis.cancel();if(talk){spoken=sitems.at(-1)?.i||0;const u=new SpeechSynthesisUtterance(' ');speechSynthesis.speak(u);const vs=speechSynthesis.getVoices();toast(vs.length&&!vs.some(v=>v.lang.toLowerCase().startsWith(lang))?'這支手機沒有這個語言的語音，可能聽不到':'請戴上耳機，下一句開始播放')}};
  addEventListener('visibilitychange',()=>{if(document.hidden||over)return;sr?.send({t:'join',id:myId});if(!sc?.open&&!rok())connect()});
  if(/^[A-Z0-9]{6}$/.test(r))enter(r);else{$('room').hidden=true;$('room').style.display='none';j.hidden=false;const o=enter;j.addEventListener('submit',()=>{if(j.hidden)$('room').style.display='contents'})}}
 const ttsUI=()=>$('tts').textContent=(talk?'停止口譯':'開始聽口譯')+(UI[lang]?'　'+UI[lang][talk?1:0]:'');
@@ -2516,17 +2516,17 @@ function relayJoin(){if(sr)return;sr={send(){}};let ask;relay(room,'u','d',m=>{i
 function again(){if(over)return;clearTimeout(retry);p2pBad++;if(rok()){if(p2pBad<3)retry=setTimeout(connect,20000);return}ready=false;tries++;sstat('bad',tries>3?'找不到教室，持續重試':'重新連線中');sdraw();retry=setTimeout(connect,Math.min(1500*tries,6000))}
 function connect(){if(over)return;relayJoin();clearTimeout(retry);sp?.destroy();if(!ready)sstat('bad',tries>3?'找不到教室，持續重試':'連線中');
  const p=sp=new Peer(peerOpt());let guard=setTimeout(()=>{if(sp===p)again()},12000);
- p.on('error',e=>{if(sp===p){if(e.type==='peer-unavailable'&&tries>0)tries=Math.max(tries,3);clearTimeout(guard);again()}});
+ p.on('error',e=>{if(sp===p){if(e.type==='peer-unavailable')tries=Math.max(tries,3);clearTimeout(guard);again()}});
  p.on('open',()=>{const c=sc=p.connect(PRE+room,{reliable:true,metadata:{id:myId}});
   c.on('open',()=>{clearTimeout(guard);tries=0;ready=true;sstat('on','已連線')});c.on('data',m=>{if(sp===p)got(m)});c.on('close',()=>{if(sp===p)again()});c.on('iceStateChanged',s=>{if(sp===p&&s==='failed')again()})})}
 function got(m){
- if(m.t==='hi'){sitems=m.items;const ls=m.langs.filter(l=>LANG[l]);const w=store.get('znr-lang');lang=ls.includes(lang)?lang:ls.includes(w)?w:ls[0];$('sl').replaceChildren(...ls.map(l=>new Option(`${LANG[l][1]}（${LANG[l][0]}）`,l)));$('sl').value=lang;spoken=Math.max(spoken,sitems.at(-1)?.i||0)}
+ if(m.t==='hi'){sitems=m.items;const ls=m.langs.filter(l=>LANG[l]);const w=store.get('znr-lang');lang=ls.includes(lang)?lang:ls.includes(w)?w:ls.find(l=>(navigator.languages||[]).some(n=>n.toLowerCase().split('-')[0]===l))||ls[0];$('sl').replaceChildren(...ls.map(l=>new Option(`${LANG[l][1]}（${LANG[l][0]}）`,l)));$('sl').value=lang;spoken=Math.max(spoken,sitems.at(-1)?.i||0)}
  else if(m.t==='item'){const k=sitems.findIndex(x=>x.i===m.it.i);if(k<0)sitems.push(m.it);else if(sitems[k].s!==1)sitems[k]=m.it;slive='';if(sitems.length>200)sitems.shift();
   if(talk&&m.it.tr[lang]&&m.it.i>spoken){spoken=m.it.i;const u=new SpeechSynthesisUtterance(m.it.tr[lang]);u.lang=LANG[lang][2];speechSynthesis.speak(u)}}
- else if(m.t==='live')slive=m.s;else if(m.t==='bye'){over=true;sstat('','已下課');toast('老師下課了')}
+ else if(m.t==='live'){if((m.i??1e9)>=(sitems.at(-1)?.i||0))slive=m.s}else if(m.t==='bye'){over=true;sstat('','已下課');toast('老師下課了')}
  sdraw()}
 function sdraw(){ttsUI();const b=$('log'),near=b.scrollHeight-b.scrollTop-b.clientHeight<140;b.replaceChildren();
- if(!sitems.length&&!slive){const w=el('div','wait'),i=el('img');i.src=IMG.wink;i.alt='真南人眨眼指向你';w.append(i,el('h2','',ready?'等老師開口':tries>3?'找不到這間教室':'正在進教室'),el('p','',ready?(UI[lang]?.[2]||'字幕會自動出現在這裡。'):tries>3?'請確認代碼，或請老師先開教室。學校網路擋住時，改用手機行動網路試試。':'請稍等幾秒。'));b.append(w);return}
+ if(!sitems.length&&!slive){const w=el('div','wait'),i=el('img');i.src=IMG.wink;i.alt='真南人眨眼指向你';w.append(i,el('h2','',ready?'等老師開口':tries>3?'找不到這間教室':'正在進教室'),el('p','',ready?(UI[lang]?.[2]||'字幕會自動出現在這裡。'):tries>3?'請確認代碼，或請老師先開教室。學校網路擋住時，改用手機行動網路試試。':'請稍等幾秒。'));if(!ready&&tries>3){w.append(el('p','','Room not found. Please check the code.'));const z=el('button','go','重新輸入代碼　Try again');z.onclick=()=>{location.href=base()+'?room='};w.append(z)}b.append(w);return}
  sitems.forEach((x,k)=>{const d=el('div','it'+(k===sitems.length-1&&!slive?' last pop':'')),t=x.tr[lang];d.append(el('p','tr',t||(x.s===2?'（這一句沒有譯文）':x.s?'':'…')));d.firstChild.lang=lang||'en';if(zhOn||x.s===2)d.append(el('p','zh',x.zh));b.append(d)});
  if(slive&&zhOn){const d=el('div','it live');d.append(el('p','zh',slive));b.append(d)}
  if(near)b.scrollTop=b.scrollHeight}
