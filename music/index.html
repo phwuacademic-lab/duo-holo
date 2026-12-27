@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>老師的 Vibe Coding 音樂課</title>
-<meta name="claude:search" content="給音樂老師的 vibe coding 手把手實作課程網站，用說話的方式請 AI 做出音樂教學軟體。包含鋼琴花園、琴鍵和弦課、管樂器樂譜視覺化、管樂伴奏練習四個案例，每個案例有逐步提示詞與可以發聲的體驗區，作品展廳可直接內嵌操作四件完整作品。珊瑚橘主色、四個案例各自色帶的研習講義風格。">
+<meta name="claude:search" content="給音樂老師的 vibe coding 手把手實作課程網站，用說話的方式請 AI 做出音樂教學軟體。包含鋼琴花園、琴鍵和弦課、管樂器樂譜視覺化、管樂伴奏練習四個案例，每個案例有逐步提示詞與可以發聲的體驗區，作品展廳可直接內嵌操作四件完整作品。紅、青、黑、白的漫畫動作風格，有速度線、網點和指向觀眾的真南人，貼圖當主持人。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#fff8f3,#15131c);--ink:light-dark(#1f1a2b,#f3eee8);--soft:light-dark(#5e5868,#b9b2aa);--card:light-dark(#fff,#211e2b);--line:light-dark(#eadccf,#363244);--sun:#ff8a5c;--hot:#d6336c;--gd:#2f9e5b;--ch:#e4572e;--sc:#2a6fdb;--ac:#9b3dc8}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+/* 真南人風格：紅、青、黑、白的漫畫動作感，全站固定同一組顏色 */
+:root,:root[data-theme=light],:root[data-theme=dark]{color-scheme:light;--bg:#fff;--ink:#0a0a0f;--soft:#50505c;--card:#fff;--line:#0a0a0f;--red:#d4000a;--cy:#12edf4;--sun:#d4000a;--hot:#d4000a;--gd:#d4000a;--ch:#0a0a0f;--sc:#00838a;--ac:#d4000a}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.7 "Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;overflow-x:clip}
 h1,h2,h3{line-height:1.15;margin:0 0 .4em;font-weight:900}h2{font-size:clamp(28px,5vw,42px)}h3{font-size:20px;font-weight:700}
@@ -49,16 +49,18 @@ nav.top a:hover{background:#1f1a2b;color:var(--sun)}
 
 <header class="hero"><div class="w">
 <div>
+<p class="kick">真南人的 Vibe Coding 音樂課</p>
 <h1>老師不用會寫程式，<br>也能做出會發聲的音樂教材</h1>
 <p>這是一套給音樂老師的 vibe coding 實作課：用平常說話的方式告訴 AI 你要什麼，一步步改到合用。四個案例都是在 Claude 上實際做出來的音樂作品，每個都附上可以照抄的提示詞，以及能直接按出聲音的體驗區。</p>
 <div class="meta"><span>對象：國中小音樂老師、管樂團指導老師</span><span>時數：3 小時（可拆兩次）</span><span>工具：Claude</span><span>先備：會打字、看得懂簡單五線譜</span></div>
 <a class="btn" href="#hall">先玩作品</a> <a class="btn" href="#plan" style="background:transparent;color:#1f1a2b;border:2px solid #1f1a2b">看課程規劃</a>
 </div>
+<figure class="pic"><img src="img/hero.webp" alt="真南人指著你：一起來上音樂課" width="1120" height="630"></figure>
 <div class="tiles">
-<a class="tile" href="#case-gd"><svg viewBox="0 0 160 90" aria-hidden="true"><rect width="160" height="90" fill="#e3f5e9"/><rect y="58" width="160" height="32" fill="#e8d6b0"/><path d="M40 58V30M80 58V18M120 58V36" stroke="#2f9e5b" stroke-width="3"/><circle cx="40" cy="27" r="7" fill="#ff7aa2"/><circle cx="80" cy="15" r="10" fill="#2f9e5b"/><circle cx="120" cy="33" r="6" fill="#ffd23f"/><g fill="#fff" stroke="#1f1a2b" stroke-width="1.5"><rect x="14" y="66" width="22" height="22"/><rect x="36" y="66" width="22" height="22"/><rect x="58" y="66" width="22" height="22"/><rect x="80" y="66" width="22" height="22"/><rect x="102" y="66" width="22" height="22"/><rect x="124" y="66" width="22" height="22"/></g><g fill="#1f1a2b"><rect x="30" y="66" width="12" height="13"/><rect x="52" y="66" width="12" height="13"/><rect x="96" y="66" width="12" height="13"/><rect x="118" y="66" width="12" height="13"/></g></svg><b>鋼琴花園</b><span>彈一個音，種出一朵花</span></a>
-<a class="tile" href="#case-ch"><svg viewBox="0 0 160 90" aria-hidden="true"><rect width="160" height="90" fill="#fde7df"/><g fill="#fff" stroke="#1f1a2b" stroke-width="1.5"><rect x="10" y="20" width="20" height="56"/><rect x="30" y="20" width="20" height="56"/><rect x="50" y="20" width="20" height="56"/><rect x="70" y="20" width="20" height="56"/><rect x="90" y="20" width="20" height="56"/><rect x="110" y="20" width="20" height="56"/><rect x="130" y="20" width="20" height="56"/></g><rect x="10" y="20" width="20" height="56" fill="#e4572e"/><rect x="50" y="20" width="20" height="56" fill="#f2b134"/><rect x="90" y="20" width="20" height="56" fill="#2a9d8f"/><g fill="#1f1a2b"><rect x="24" y="20" width="12" height="32"/><rect x="44" y="20" width="12" height="32"/><rect x="84" y="20" width="12" height="32"/><rect x="104" y="20" width="12" height="32"/><rect x="124" y="20" width="12" height="32"/></g></svg><b>琴鍵和弦課</b><span>看公式、按琴鍵、即時批改</span></a>
-<a class="tile" href="#case-sc"><svg viewBox="0 0 160 90" aria-hidden="true"><rect width="160" height="90" fill="#e4edfc"/><g stroke="#55607a" stroke-width="1.2"><path d="M10 25h140M10 35h140M10 45h140M10 55h140M10 65h140"/></g><g fill="#1f1a2b"><ellipse cx="40" cy="60" rx="6" ry="4.5"/><ellipse cx="62" cy="60" rx="6" ry="4.5"/><ellipse cx="84" cy="40" rx="6" ry="4.5"/></g><ellipse cx="106" cy="40" rx="6" ry="4.5" fill="#2a6fdb"/><rect x="100" y="14" width="12" height="62" rx="4" fill="#2a6fdb" opacity=".18"/><text x="132" y="84" font-size="11" text-anchor="middle" fill="#2a6fdb" font-weight="700">移調</text></svg><b>管樂器樂譜視覺化</b><span>游標走譜，自動換成樂器記譜</span></a>
-<a class="tile" href="#case-ac"><svg viewBox="0 0 160 90" aria-hidden="true"><rect width="160" height="90" fill="#f3e6fa"/><circle cx="36" cy="44" r="20" fill="#9b3dc8"/><circle cx="36" cy="44" r="9" fill="#fff" opacity=".6"/><g fill="#9b3dc8"><rect x="70" y="50" width="10" height="20" rx="3"/><rect x="86" y="34" width="10" height="36" rx="3"/><rect x="102" y="42" width="10" height="28" rx="3"/><rect x="118" y="26" width="10" height="44" rx="3"/><rect x="134" y="46" width="10" height="24" rx="3"/></g><text x="108" y="20" font-size="11" text-anchor="middle" fill="#1f1a2b" font-weight="700">低音・和弦・節拍</text></svg><b>管樂伴奏練習</b><span>分譜變成有伴奏的練習機</span></a>
+<a class="tile" href="#case-gd"><svg viewBox="0 0 160 90" aria-hidden="true"><rect width="160" height="90" fill="#e7fdfe"/><rect y="58" width="160" height="32" fill="#e8d6b0"/><path d="M40 58V30M80 58V18M120 58V36" stroke="#0a0a0f" stroke-width="3"/><circle cx="40" cy="27" r="7" fill="#d4000a"/><circle cx="80" cy="15" r="10" fill="#0a0a0f"/><circle cx="120" cy="33" r="6" fill="#12edf4"/><g fill="#fff" stroke="#1f1a2b" stroke-width="1.5"><rect x="14" y="66" width="22" height="22"/><rect x="36" y="66" width="22" height="22"/><rect x="58" y="66" width="22" height="22"/><rect x="80" y="66" width="22" height="22"/><rect x="102" y="66" width="22" height="22"/><rect x="124" y="66" width="22" height="22"/></g><g fill="#1f1a2b"><rect x="30" y="66" width="12" height="13"/><rect x="52" y="66" width="12" height="13"/><rect x="96" y="66" width="12" height="13"/><rect x="118" y="66" width="12" height="13"/></g></svg><b>鋼琴花園</b><span>彈一個音，種出一朵花</span></a>
+<a class="tile" href="#case-ch"><svg viewBox="0 0 160 90" aria-hidden="true"><rect width="160" height="90" fill="#ffe5e6"/><g fill="#fff" stroke="#1f1a2b" stroke-width="1.5"><rect x="10" y="20" width="20" height="56"/><rect x="30" y="20" width="20" height="56"/><rect x="50" y="20" width="20" height="56"/><rect x="70" y="20" width="20" height="56"/><rect x="90" y="20" width="20" height="56"/><rect x="110" y="20" width="20" height="56"/><rect x="130" y="20" width="20" height="56"/></g><rect x="10" y="20" width="20" height="56" fill="#d4000a"/><rect x="50" y="20" width="20" height="56" fill="#12edf4"/><rect x="90" y="20" width="20" height="56" fill="#0a0a0f"/><g fill="#1f1a2b"><rect x="24" y="20" width="12" height="32"/><rect x="44" y="20" width="12" height="32"/><rect x="84" y="20" width="12" height="32"/><rect x="104" y="20" width="12" height="32"/><rect x="124" y="20" width="12" height="32"/></g></svg><b>琴鍵和弦課</b><span>看公式、按琴鍵、即時批改</span></a>
+<a class="tile" href="#case-sc"><svg viewBox="0 0 160 90" aria-hidden="true"><rect width="160" height="90" fill="#e7fdfe"/><g stroke="#0a0a0f" stroke-width="1.2"><path d="M10 25h140M10 35h140M10 45h140M10 55h140M10 65h140"/></g><g fill="#1f1a2b"><ellipse cx="40" cy="60" rx="6" ry="4.5"/><ellipse cx="62" cy="60" rx="6" ry="4.5"/><ellipse cx="84" cy="40" rx="6" ry="4.5"/></g><ellipse cx="106" cy="40" rx="6" ry="4.5" fill="#00838a"/><rect x="100" y="14" width="12" height="62" rx="4" fill="#00838a" opacity=".18"/><text x="132" y="84" font-size="11" text-anchor="middle" fill="#00838a" font-weight="700">移調</text></svg><b>管樂器樂譜視覺化</b><span>游標走譜，自動換成樂器記譜</span></a>
+<a class="tile" href="#case-ac"><svg viewBox="0 0 160 90" aria-hidden="true"><rect width="160" height="90" fill="#ffe5e6"/><circle cx="36" cy="44" r="20" fill="#d4000a"/><circle cx="36" cy="44" r="9" fill="#fff" opacity=".6"/><g fill="#d4000a"><rect x="70" y="50" width="10" height="20" rx="3"/><rect x="86" y="34" width="10" height="36" rx="3"/><rect x="102" y="42" width="10" height="28" rx="3"/><rect x="118" y="26" width="10" height="44" rx="3"/><rect x="134" y="46" width="10" height="24" rx="3"/></g><text x="108" y="20" font-size="11" text-anchor="middle" fill="#1f1a2b" font-weight="700">低音・和弦・節拍</text></svg><b>管樂伴奏練習</b><span>分譜變成有伴奏的練習機</span></a>
 </div>
 </div></header>
 
@@ -75,7 +77,7 @@ nav.top a:hover{background:#1f1a2b;color:var(--sun)}
 .hbar .btn{background:var(--hc);color:#fff}
 </style>
 <section id="hall"><div class="w">
-<h2>作品展廳：四件完整作品，直接在這裡玩</h2>
+<div class="mhead"><h2>作品展廳：四件完整作品，直接在這裡玩</h2><img src="img/s-letsgo.webp" alt="" width="320" height="296"></div>
 <p class="muted">下面四個分頁就是案例裡提到的完整成品，不用另開網頁就能彈、能聽、能練。想要更大的畫面，按「全螢幕開啟」。</p>
 <div class="htabs" id="htabs"></div>
 <div class="frame" id="hframe"></div>
@@ -116,7 +118,7 @@ nav.top a:hover{background:#1f1a2b;color:var(--sun)}
 @media(max-width:760px){.four{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
 <section id="method"><div class="w">
-<h2>四步心法：說、聽、改、分享</h2>
+<div class="mhead"><h2>四步心法：說、聽、改、分享</h2><img src="img/s-working.webp" alt="" width="320" height="271"></div>
 <div class="four">
 <div><b>說</b><h3>把情境講清楚</h3>誰要用、用什麼裝置、要練什麼。說「五年級學生用平板練大小三和弦」比說「做一個鋼琴網頁」有用十倍。</div>
 <div><b>聽</b><h3>先彈第一版</h3>戴上耳機當學生玩一次：音準不準、延遲大不大、按鍵好不好按，記下來。</div>
@@ -164,7 +166,7 @@ details.trap summary{font-weight:700;cursor:pointer}
 #garden{width:100%;height:220px;display:block;border-radius:14px;background:linear-gradient(#bfe6f5,#eaf6ea 70%)}
 </style>
 <section class="case" id="case-gd"><div class="w">
-<div class="band" style="background:var(--gd)"><span class="k">案例一｜最容易上手</span><h2>鋼琴花園：彈琴就會長出花</h2><p>網頁上的琴鍵一按就出聲，同時在花園裡種下一株植物：音越高、植物越往右；按得越久、長得越高。原作還加了蜘蛛打音遊戲、答題種花、節拍器、錄音與 MIDI 鍵盤。不需要 AI 判斷，純網頁就能做到。</p><a href="https://phwuacademic-lab.github.io/duo-holo/music/piano-garden/">開啟完整作品 →</a></div>
+<div class="band" style="background:var(--gd)"><img class="stk" src="img/s-great.webp" alt="" width="320" height="314"><span class="k">案例一｜最容易上手</span><h2>鋼琴花園：彈琴就會長出花</h2><p>網頁上的琴鍵一按就出聲，同時在花園裡種下一株植物：音越高、植物越往右；按得越久、長得越高。原作還加了蜘蛛打音遊戲、答題種花、節拍器、錄音與 MIDI 鍵盤。不需要 AI 判斷，純網頁就能做到。</p><a href="https://phwuacademic-lab.github.io/duo-holo/music/piano-garden/">開啟完整作品 →</a></div>
 <div class="cols">
 <div>
 <ol class="steps">
@@ -198,7 +200,7 @@ details.trap summary{font-weight:700;cursor:pointer}
 .qz .q{font-size:22px;font-weight:900}
 </style>
 <section class="case" id="case-ch"><div class="w">
-<div class="band" style="background:var(--ch)"><span class="k">案例二｜把樂理變成規則</span><h2>琴鍵和弦課：看公式、按出和弦、立刻批改</h2><p>樂理其實是一組規則：大三和弦是「大三度＋小三度」。把規則交給 AI 寫成程式，網頁就能自動畫出任何根音的和弦、播放聲音、出題並批改。原作有九個單元，從認識十二個音走到大調順階和弦，連對五題就標記精熟。</p><a href="https://phwuacademic-lab.github.io/duo-holo/music/chord-lesson/">開啟完整作品 →</a></div>
+<div class="band" style="background:var(--ch)"><img class="stk" src="img/s-idea.webp" alt="" width="320" height="282"><span class="k">案例二｜把樂理變成規則</span><h2>琴鍵和弦課：看公式、按出和弦、立刻批改</h2><p>樂理其實是一組規則：大三和弦是「大三度＋小三度」。把規則交給 AI 寫成程式，網頁就能自動畫出任何根音的和弦、播放聲音、出題並批改。原作有九個單元，從認識十二個音走到大調順階和弦，連對五題就標記精熟。</p><a href="https://phwuacademic-lab.github.io/duo-holo/music/chord-lesson/">開啟完整作品 →</a></div>
 <div class="cols">
 <div>
 <ol class="steps">
@@ -237,7 +239,7 @@ details.trap summary{font-weight:700;cursor:pointer}
 input[type=range]{accent-color:var(--c);width:140px}
 </style>
 <section class="case" id="case-sc"><div class="w">
-<div class="band" style="background:var(--sc)"><span class="k">案例三｜五線譜與移調</span><h2>管樂器樂譜視覺化：譜上的音會亮</h2><p>豎笛、薩克斯風、小號、法國號都是移調樂器，學生拿到的分譜和鋼琴的實際音高不同。網頁把旋律畫成五線譜，播放時游標一個音一個音前進，並依樂器自動換成記譜音。原作還有豎笛管身與指法圖跟著發光、分段循環和排練記號。</p><a href="https://phwuacademic-lab.github.io/duo-holo/music/wind-score/">開啟完整作品 →</a></div>
+<div class="band" style="background:var(--sc)"><img class="stk" src="img/s-wow.webp" alt="" width="320" height="288"><span class="k">案例三｜五線譜與移調</span><h2>管樂器樂譜視覺化：譜上的音會亮</h2><p>豎笛、薩克斯風、小號、法國號都是移調樂器，學生拿到的分譜和鋼琴的實際音高不同。網頁把旋律畫成五線譜，播放時游標一個音一個音前進，並依樂器自動換成記譜音。原作還有豎笛管身與指法圖跟著發光、分段循環和排練記號。</p><a href="https://phwuacademic-lab.github.io/duo-holo/music/wind-score/">開啟完整作品 →</a></div>
 <div class="cols">
 <div>
 <ol class="steps">
@@ -281,7 +283,7 @@ input[type=range]{accent-color:var(--c);width:140px}
 @media(max-width:520px){.stage{grid-template-columns:minmax(0,1fr)}#orb{margin:0 auto}.bars{grid-template-columns:repeat(6,minmax(0,1fr))}}
 </style>
 <section class="case" id="case-ac"><div class="w">
-<div class="band" style="background:var(--ac)"><span class="k">案例四｜AI 看分譜照片</span><h2>管樂伴奏練習：一張分譜變成練習機</h2><p>學生在家練團練曲目，常常只有自己的分譜、沒有伴奏。把分譜拍照給 Claude，它把旋律轉成網頁可以播放的資料，再配上低音、和弦與節拍器；學生可以調速度、選小節循環，還能依自己的樂器切換移調後的譜面。原作是一首流行曲的豎笛分譜，配了八件伴奏樂器；公開版改用貝多芬〈歡樂頌〉示範。</p><a href="https://phwuacademic-lab.github.io/duo-holo/music/band-accomp/">開啟完整作品（公開版：歡樂頌）→</a></div>
+<div class="band" style="background:var(--ac)"><img class="stk" src="img/s-fight.webp" alt="" width="317" height="320"><span class="k">案例四｜AI 看分譜照片</span><h2>管樂伴奏練習：一張分譜變成練習機</h2><p>學生在家練團練曲目，常常只有自己的分譜、沒有伴奏。把分譜拍照給 Claude，它把旋律轉成網頁可以播放的資料，再配上低音、和弦與節拍器；學生可以調速度、選小節循環，還能依自己的樂器切換移調後的譜面。原作是一首流行曲的豎笛分譜，配了八件伴奏樂器；公開版改用貝多芬〈歡樂頌〉示範。</p><a href="https://phwuacademic-lab.github.io/duo-holo/music/band-accomp/">開啟完整作品（公開版：歡樂頌）→</a></div>
 <div class="cols">
 <div>
 <ol class="steps">
@@ -350,7 +352,69 @@ footer{background:var(--sun);color:#1f1a2b;padding:28px 0;font-weight:700}
 <div><b>把好用的提示詞存起來</b><br>同一個工具，換一首曲子只要改一句話，累積下來就是自己的音樂教學工具箱。</div>
 </div>
 </div></section>
-<footer><div class="w">老師的 Vibe Coding 音樂課｜四個案例的體驗區都在本頁，直接分享這個網址即可。</div></footer>
+<footer><div class="w"><img src="img/stand.webp" alt="真南人" width="1120" height="630"><div><b>真南人在課堂等你</b><p>老師的 Vibe Coding 音樂課｜四個案例的體驗區和作品展廳都在本頁，直接分享這個網址即可。</p></div><img class="fs" src="img/s-thanks.webp" alt="" width="317" height="320"></div></footer>
+
+<style>
+/* ---- 真南人風格覆寫 ---- */
+h1,h2{text-wrap:balance}
+button,.btn{border-radius:0;border:3px solid var(--ink)}
+button.ghost,.btn.ghost{border:3px solid var(--ink)}
+.cbtn,.hero .btn,.hbar .btn{box-shadow:5px 5px 0 var(--cy)}
+select{border-radius:0;border:3px solid var(--ink)}
+nav.top{background:var(--ink);border-bottom:0}
+nav.top a{color:#fff}nav.top a:hover{background:var(--red);color:#fff;clip-path:polygon(9px 0,100% 0,calc(100% - 9px) 100%,0 100%)}
+.hero{position:relative;color:var(--ink);overflow:clip;background:
+ radial-gradient(circle,var(--ink) 1.6px,transparent 2px) 0 0/16px 16px,#fff;padding:34px 0 46px}
+.hero::before{content:"";position:absolute;inset:-40%;background:repeating-conic-gradient(from 0deg at 62% 42%,#fff 0 4deg,transparent 4deg 9deg);pointer-events:none}
+.hero .w{position:relative;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);grid-template-areas:"t p" "s s"}
+.hero .w>div:first-child{grid-area:t;background:#fff;border:4px solid var(--ink);box-shadow:8px 8px 0 var(--red);padding:22px 24px}
+.hero .kick{display:inline-block;background:var(--ink);color:#fff;font-weight:900;padding:4px 14px;margin:0 0 12px;clip-path:polygon(8px 0,100% 0,calc(100% - 8px) 100%,0 100%)}
+.hero h1{text-shadow:-4px 0 0 var(--cy),4px 0 0 var(--red)}
+.hero .btn{background:var(--red);color:#fff;border-color:var(--ink)}
+.hero .btn+.btn{background:#fff!important;color:var(--ink)!important;border:3px solid var(--ink)!important;box-shadow:none}
+.pic{grid-area:p;margin:0;border:5px solid var(--ink);box-shadow:-8px 8px 0 var(--cy),8px -8px 0 var(--red);background:#fff}
+.pic img{display:block;width:100%;height:auto}
+.tiles{grid-area:s;grid-template-columns:repeat(4,minmax(0,1fr))}
+.tile{border-radius:0;border:3px solid var(--ink);box-shadow:6px 6px 0 var(--cy)}
+.tile svg{border-radius:0}
+@media(max-width:820px){.hero .w{grid-template-columns:minmax(0,1fr);grid-template-areas:"p" "t" "s"}.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.bar{border-radius:0;clip-path:polygon(0 0,100% 0,calc(100% - 10px) 100%,0 100%)}
+.order,.demo,details.trap,.grid3>div,.p{border-radius:0}
+.order{border:3px solid var(--ink);box-shadow:6px 6px 0 var(--cy)}
+#method{background:var(--ink);color:#fff;border:0}
+#method .muted{color:#c9c9d2}
+.four div{border-top:6px solid var(--cy)}.four b{color:var(--cy)}
+.formula{background:var(--red);color:#fff;border-radius:0;box-shadow:6px 6px 0 var(--cy)}
+.formula code{color:var(--ink)}
+.mhead{display:flex;align-items:flex-end;justify-content:space-between;gap:12px}
+.mhead img{width:clamp(90px,16vw,150px);height:auto;flex:none;margin-bottom:-6px}
+.band{position:relative;border-radius:0;border:4px solid var(--ink);box-shadow:8px 8px 0 var(--cy);padding-right:clamp(26px,18vw,220px);overflow:visible}
+#case-ch .band{box-shadow:8px 8px 0 var(--red)}
+.band h2{text-shadow:-3px 0 0 rgba(18,237,244,.55),3px 0 0 rgba(0,0,0,.35)}
+.band .stk{position:absolute;right:12px;bottom:-14px;width:clamp(96px,16vw,190px);height:auto;filter:drop-shadow(4px 4px 0 var(--ink))}
+@media(max-width:600px){.band{padding-bottom:110px}}
+.demo{border:4px solid var(--ink);box-shadow:8px 8px 0 var(--c)}
+#case-ch .demo{box-shadow:8px 8px 0 var(--red)}
+ol.steps li::before{border-radius:0;clip-path:polygon(6px 0,100% 0,calc(100% - 6px) 100%,0 100%)}
+.p{border:2px dashed var(--ink);background:#fff}
+.p .cp{border-radius:0;background:var(--ink)}
+details.trap{border:3px solid var(--ink)}
+.msg{background:#e7fdfe;border-left:5px solid var(--cy);border-radius:0}
+.kbw{border-radius:0;background:var(--ink)}
+#garden,#staff,.now div,.bars button,.mix label,.pills button{border-radius:0}
+.now div{background:#e7fdfe}.now b{color:var(--sc)}
+.pills button{border:3px solid var(--ink)}
+#hall{background:var(--ink)}
+.htabs button{border-radius:0;border-color:#fff}
+.frame{border-radius:0;border:4px solid #fff;box-shadow:8px 8px 0 var(--cy)}
+.grid3>div{border:3px solid var(--ink);box-shadow:5px 5px 0 var(--cy)}
+.tips div{border-left:6px solid var(--red)}
+footer{background:var(--red);color:#fff;padding:28px 0}
+footer .w{display:grid;grid-template-columns:minmax(0,260px) minmax(0,1fr) auto;gap:20px;align-items:center}
+footer img{width:100%;height:auto;border:4px solid var(--ink);display:block}
+footer .fs{width:120px;border:0}footer b{font-size:26px;font-weight:900}footer p{margin:4px 0 0;font-weight:500}
+@media(max-width:700px){footer .w{grid-template-columns:minmax(0,1fr)}footer .fs{display:none}}
+</style>
 
 <script>
 {
