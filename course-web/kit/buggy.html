@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>讀書心得留言板（有問題的版本，只供課堂練習）</title>
+<style>
+body { font-family: "Noto Sans TC", "Microsoft JhengHei", sans-serif; margin: 24px; line-height: 1.6; }
+input { outline: none; }
+.btn { background: #e8e8e8; color: #bdbdbd; padding: 8px 16px; display: inline-block; }
+</style>
+</head>
+<body>
+<h1>讀書心得留言板</h1>
+<input id="msg" placeholder="寫下心得">
+<div class="btn" onclick="add()">送出</div>
+<div id="list"></div>
+<script>
+const ADMIN_PASSWORD = "class-demo";
+const data = JSON.parse(localStorage.getItem("notes"));
+function add() {
+  const text = document.querySelector("#msg").value;
+  data.push(text);
+  localStorage.setItem("notes", JSON.stringify(data));
+  show();
+}
+function show() {
+  const list = document.querySelector("#list");
+  list.innerHTML = "";
+  data.forEach(t => { list.innerHTML += "<p>" + t + "</p>"; });
+}
+show();
+</script>
+</body>
+</html>

@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>青蛙跳分數（歷程紀錄版）</title>
+<style>
+body { font-family: "Noto Sans TC", "Microsoft JhengHei", sans-serif; margin: 24px auto; max-width: 640px; padding: 0 16px; line-height: 1.6; }
+input { width: 100%; } button { font-size: 18px; padding: 10px 20px; } #line { width: 100%; background: #d8fcfd; border-radius: 0; }
+#task b { font-size: 32px; }
+</style>
+</head>
+<body>
+<h1>青蛙跳分數</h1>
+<p id="task"></p>
+<svg id="line" viewBox="0 0 400 110" role="img" aria-label="0 到 1 的數線"></svg>
+<label for="pos">拉動滑桿決定落點</label>
+<input id="pos" type="range" min="0" max="100" value="0">
+<button id="jump">跳！</button>
+<p id="feedback" aria-live="polite"></p>
+<h2>遊玩紀錄</h2>
+<label for="player">玩家代號（不要填姓名）</label> <input id="player" value="P1" style="width:6em">
+<button id="copy">複製成表格</button> <button id="clear">清除</button>
+<pre id="log" style="white-space:pre-wrap"></pre>
+<script>
+// ===== 設計者可以調整的地方 =====
+const LEVELS = {                                             // 難度分級：[分子, 分母]
+  1: [[1, 2], [1, 4], [3, 4], [1, 3]],
+  2: [[2, 3], [1, 5], [4, 5], [1, 6]],
+  3: [[2, 5], [3, 5], [5, 6], [1, 8]],
+  4: [[3, 8], [5, 8], [7, 8], [3, 10]],
+  5: [[2, 7], [5, 7], [4, 9], [7, 10]]
+};
+const START_LEVEL = 3;                                       // 從第幾級開始
+const STREAK_UP = 2;                                         // 連續跳準幾次就升一級
+const CLOSE_ENOUGH = 0.04;                                   // 差多少以內算跳準
+// ================================
+let level = START_LEVEL, streak = 0, question = [1, 2], startedAt = 0, jumped = false;
+const log = []; // 只留在這個頁面，重新整理就會消失
+const pos = document.querySelector("#pos"), button = document.querySelector("#jump");
+const feedback = document.querySelector("#feedback");
+function draw(target) {
+  const x = value => 30 + value * 340;
+  let svg = '<path d="M30 70H370" stroke="#0a0a0f" stroke-width="4"/><text x="26" y="98">0</text><text x="366" y="98">1</text>';
+  if (target !== undefined) svg += `<path d="M${x(target)} 25V70" stroke="#d4000a" stroke-width="4"/>`;
+  svg += `<circle cx="${x(pos.value / 100)}" cy="58" r="11" fill="#2f8a4e"/>`;
+  document.querySelector("#line").innerHTML = svg;
+}
+function start() {
+  const pool = LEVELS[level].filter(q => q.join() !== question.join()); // 不連續出現同一題
+  question = pool[Math.floor(Math.random() * pool.length)];
+  const [a, b] = question; startedAt = Date.now();
+  document.querySelector("#task").innerHTML = `青蛙要跳到 <b>${a}/${b}</b>`;
+  feedback.textContent = ""; pos.value = 0; pos.disabled = false; button.textContent = "跳！"; jumped = false; draw();
+}
+button.onclick = () => {
+  if (jumped) { start(); return; }
+  const [a, b] = question, target = a / b, gap = pos.value / 100 - target;
+  const ok = Math.abs(gap) <= CLOSE_ENOUGH;
+  log.push([document.querySelector("#player").value.trim() || "未填", level, a + "/" + b, ok ? 1 : 0, Math.abs(gap).toFixed(2), ((Date.now() - startedAt) / 1000).toFixed(1)]);
+  showLog();
+  // 難度規則：連續跳準就升級，跳不準就降級
+  streak = ok ? streak + 1 : 0;
+  if (!ok) level = Math.max(1, level - 1);
+  else if (streak >= STREAK_UP) { level = Math.min(5, level + 1); streak = 0; }
+  // 回饋說明「差在哪裡」，不只說對或錯
+  feedback.textContent = ok ? "跳準了！"
+    : `跳得${gap < 0 ? "太近" : "太遠"}了，差全長的 ${Math.round(Math.abs(gap) * 100)}%。把 0 到 1 分成 ${b} 等分，再數 ${a} 份。`;
+  draw(target); pos.disabled = true; jumped = true; button.textContent = "下一題";
+};
+const toText = () => ["玩家,難度,題目,是否正確,誤差,秒數", ...log.map(row => row.join(","))].join("\n");
+function showLog() { document.querySelector("#log").textContent = toText(); }
+document.querySelector("#copy").onclick = async event => {
+  try { await navigator.clipboard.writeText(toText()); event.target.textContent = "已複製"; }
+  catch (error) { event.target.textContent = "請手動選取下方文字"; }
+};
+document.querySelector("#clear").onclick = () => { log.length = 0; showLog(); };
+pos.oninput = () => draw();
+start();
+</script>
+</body>
+</html>

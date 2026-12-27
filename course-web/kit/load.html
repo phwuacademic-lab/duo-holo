@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>讀取練習檔</title>
+<style>
+body { font-family: "Noto Sans TC", "Microsoft JhengHei", sans-serif; margin: 24px auto; max-width: 640px; padding: 0 16px; line-height: 1.6; color: #0a0a0f; }
+select, button { font-size: 16px; padding: 8px 16px; border: 3px solid #0a0a0f; background: #fff; }
+</style>
+</head>
+<body>
+<h1>讀取練習檔</h1>
+<p>切換三種情況再按「讀取」。現在只有成功時正常，讀取失敗和空清單都沒有提示，請你補上。</p>
+<label>模擬情況
+  <select id="mode">
+    <option value="ok">成功</option>
+    <option value="fail">失敗</option>
+    <option value="empty">空清單</option>
+  </select>
+</label>
+<button id="load">讀取</button>
+<p id="status" aria-live="polite"></p>
+<ul id="list"></ul>
+<script>
+// ===== 把這個函式複製到你的作品 =====
+// mode 可以是 "ok"、"fail" 或 "empty"。0.8 秒後才有結果，和真的從網路讀取一樣要等待。
+function loadEvents(mode) {
+  return new Promise((resolve, reject) => {
+    setTimeout(() => {
+      if (mode === "fail") reject(new Error("模擬讀取失敗"));
+      else if (mode === "empty") resolve([]);
+      else resolve([
+        { name: "桌遊之夜", place: "學生活動中心", seats: 6 },
+        { name: "攝影外拍", place: "孔廟周邊", seats: 0 }
+      ]);
+    }, 800);
+  });
+}
+// ====================================
+const list = document.querySelector("#list");
+document.querySelector("#load").onclick = async () => {
+  list.replaceChildren();
+  // 任務：加上「讀取中」、「讀取失敗」和「空清單」的文字，顯示在 #status
+  const events = await loadEvents(document.querySelector("#mode").value);
+  for (const e of events) {
+    const item = document.createElement("li");
+    item.textContent = e.name + "｜" + e.place;
+    list.append(item);
+  }
+};
+</script>
+</body>
+</html>

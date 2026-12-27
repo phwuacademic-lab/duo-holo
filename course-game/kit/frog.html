@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>青蛙跳分數（核心玩法範例）</title>
+<style>
+body { font-family: "Noto Sans TC", "Microsoft JhengHei", sans-serif; margin: 24px auto; max-width: 640px; padding: 0 16px; line-height: 1.6; }
+input { width: 100%; } button { font-size: 18px; padding: 10px 20px; } #line { width: 100%; background: #d8fcfd; border-radius: 0; }
+#task b { font-size: 32px; }
+</style>
+</head>
+<body>
+<h1>青蛙跳分數</h1>
+<p id="task"></p>
+<svg id="line" viewBox="0 0 400 110" role="img" aria-label="0 到 1 的數線"></svg>
+<label for="pos">拉動滑桿決定落點</label>
+<input id="pos" type="range" min="0" max="100" value="0">
+<button id="jump">跳！</button>
+<p id="feedback" aria-live="polite"></p>
+<script>
+// ===== 設計者可以調整的地方 =====
+const QUESTIONS = [[1, 2], [3, 4], [1, 3], [2, 5], [5, 8]]; // [分子, 分母]
+const CLOSE_ENOUGH = 0.04;                                   // 差多少以內算跳準
+// ================================
+let round = 0, jumped = false;
+const pos = document.querySelector("#pos"), button = document.querySelector("#jump");
+const feedback = document.querySelector("#feedback");
+function draw(target) {
+  const x = value => 30 + value * 340;
+  let svg = '<path d="M30 70H370" stroke="#0a0a0f" stroke-width="4"/><text x="26" y="98">0</text><text x="366" y="98">1</text>';
+  if (target !== undefined) svg += `<path d="M${x(target)} 25V70" stroke="#d4000a" stroke-width="4"/>`;
+  svg += `<circle cx="${x(pos.value / 100)}" cy="58" r="11" fill="#2f8a4e"/>`;
+  document.querySelector("#line").innerHTML = svg;
+}
+function start() {
+  const [a, b] = QUESTIONS[round % QUESTIONS.length];
+  document.querySelector("#task").innerHTML = `青蛙要跳到 <b>${a}/${b}</b>`;
+  feedback.textContent = ""; pos.value = 0; pos.disabled = false; button.textContent = "跳！"; jumped = false; draw();
+}
+button.onclick = () => {
+  if (jumped) { round++; start(); return; }
+  const [a, b] = QUESTIONS[round % QUESTIONS.length], target = a / b, gap = pos.value / 100 - target;
+  // 回饋說明「差在哪裡」，不只說對或錯
+  feedback.textContent = Math.abs(gap) <= CLOSE_ENOUGH ? "跳準了！"
+    : `跳得${gap < 0 ? "太近" : "太遠"}了，差全長的 ${Math.round(Math.abs(gap) * 100)}%。把 0 到 1 分成 ${b} 等分，再數 ${a} 份。`;
+  draw(target); pos.disabled = true; jumped = true; button.textContent = "下一題";
+};
+pos.oninput = () => draw();
+start();
+</script>
+</body>
+</html>

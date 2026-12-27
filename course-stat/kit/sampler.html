@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>抽樣與信賴區間模擬器</title>
+<style>
+body { font-family: "Noto Sans TC", "Microsoft JhengHei", sans-serif; margin: 24px auto; max-width: 720px; padding: 0 16px; line-height: 1.6; }
+input { font-size: 16px; } button { font-size: 16px; padding: 8px 16px; } svg { width: 100%; background: #ffffff; border-radius: 0; }
+</style>
+</head>
+<body>
+<h1>抽樣與信賴區間模擬器</h1>
+<p>母群：平均數 100、標準差 15。</p>
+<p><label>樣本數（5 到 200）<input id="n" type="number" min="5" max="200" value="10"></label>
+<label>母群形狀 <select id="shape"><option value="normal">常態</option><option value="skew">右偏</option></select></label></p>
+<button id="go">抽 100 次</button> <button id="go1000">抽 1000 次</button> <button id="reset">清除</button>
+<p id="result" aria-live="polite"></p>
+<svg id="plot" viewBox="0 0 400 240" role="img" aria-label="最近 100 個信賴區間"></svg>
+<script>
+const MU = 100, SIGMA = 15;
+let all = [];
+// 常態亂數（Box-Muller）與右偏亂數（指數分配平移，平均數與標準差維持不變）
+const normal = () => Math.sqrt(-2 * Math.log(1 - Math.random())) * Math.cos(2 * Math.PI * Math.random());
+const draw = shape => shape === "skew" ? MU + SIGMA * (-Math.log(1 - Math.random()) - 1) : MU + SIGMA * normal();
+// t 分配的 97.5 百分位：先用數值積分求累積機率，再用二分法找臨界值
+function tCritical(df) {
+  let logC = 0; // log[ Γ((df+1)/2) / Γ(df/2) ]，用遞迴避免數字過大
+  let k = df; while (k > 2) { logC += Math.log((k - 1) / (k - 2)); k -= 2; }
+  logC += k === 2 ? Math.log(Math.sqrt(Math.PI) / 2) : -Math.log(Math.sqrt(Math.PI));
+  const c = Math.exp(logC) / Math.sqrt(df * Math.PI);
+  const f = x => c * Math.pow(1 + x * x / df, -(df + 1) / 2);
+  const area = t => { const m = 400, h = t / m; let s = f(0) + f(t); for (let i = 1; i < m; i++) s += f(i * h) * (i % 2 ? 4 : 2); return s * h / 3; };
+  let lo = 0, hi = 20;
+  for (let i = 0; i < 60; i++) { const mid = (lo + hi) / 2; if (area(mid) < 0.475) lo = mid; else hi = mid; }
+  return (lo + hi) / 2;
+}
+function interval(sample, t) {
+  const n = sample.length, mean = sample.reduce((a, b) => a + b, 0) / n;
+  const sd = Math.sqrt(sample.reduce((a, b) => a + (b - mean) ** 2, 0) / (n - 1)); // 除以 n − 1
+  const half = t * sd / Math.sqrt(n);
+  return [mean - half, mean + half];
+}
+function show() {
+  const hit = all.filter(([a, b]) => a <= MU && b >= MU).length;
+  document.querySelector("#result").textContent = all.length ? `共 ${all.length} 個區間，涵蓋真值 ${(hit / all.length * 100).toFixed(1)}%，平均寬度 ${(all.reduce((s, [a, b]) => s + b - a, 0) / all.length).toFixed(1)}` : "還沒有抽樣。";
+  const x = v => 200 + (v - MU) * 5;
+  document.querySelector("#plot").innerHTML = '<path d="M200 0V240" stroke="#0a0a0f" stroke-width="2"/>' + all.slice(-100).map(([a, b], i) => `<path d="M${x(a)} ${6 + i * 2.3}H${x(b)}" stroke="${a <= MU && b >= MU ? "#0a0a0f" : "#d4000a"}" stroke-width="1.6"/>`).join("");
+}
+const nInput = document.querySelector("#n"), shape = document.querySelector("#shape");
+const run = times => {
+  const n = Math.max(5, Math.min(200, Math.round(+nInput.value) || 10)); nInput.value = n;
+  const t = tCritical(n - 1);
+  for (let i = 0; i < times; i++) all.push(interval(Array.from({ length: n }, () => draw(shape.value)), t));
+  show();
+};
+document.querySelector("#go").onclick = () => run(100);
+document.querySelector("#go1000").onclick = () => run(1000);
+nInput.onchange = shape.onchange = document.querySelector("#reset").onclick = () => { all = []; show(); };
+show();
+</script>
+</body>
+</html>
