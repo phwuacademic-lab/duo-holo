@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>光圈互動實驗室</title>
+<meta name="description" content="光圈與景深的互動教學網頁，深藍綠底配白色線稿相機與橘色標註。可拖動焦距與 f 值，看視角、開孔大小、光圈葉片和背景虛化即時變化，也能按導覽播放聽中文配音並看中英雙字幕。類似攝影科普短片的互動版。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#1d3a43;--bg2:#16303a;--ink:#eef4f5;--dim:#9fb9bf;--line:#e9f1f2;--acc:#f2a33a;--blue:#4f7fc4}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:linear-gradient(#24454f,var(--bg2));min-height:100vh;color:var(--ink);font:16px/1.55 "Noto Sans TC",system-ui,sans-serif;overflow-x:clip}
+button,input{font:inherit}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+main{max-width:520px;margin:0 auto;padding:16px 16px 40px}
+h1{font-size:32px;line-height:1.1;margin:6px 0 4px;font-weight:700}
+h1 small{display:block;font-size:15px;color:var(--acc);font-weight:500;margin-top:6px}
+.tabs{display:flex;gap:6px;margin:14px 0 10px;overflow-x:auto}
+.tabs button{flex:1 0 auto;min-height:44px;padding:0 12px;border:1px solid #ffffff33;background:transparent;color:var(--dim);border-radius:22px;cursor:pointer}
+.tabs button[aria-selected=true]{background:var(--acc);border-color:var(--acc);color:#1b1b1b;font-weight:700}
+.stage{position:relative;border:1px solid #ffffff22;border-radius:14px;overflow:hidden;background:radial-gradient(circle at 50% 35%,#2c5560,#1a343d 75%)}
+canvas{display:block;width:100%;aspect-ratio:1/1}
+.sub{position:absolute;left:8px;right:8px;bottom:8px;text-align:center;pointer-events:none;opacity:0;transition:opacity .3s}
+.sub.on{opacity:1}
+.sub span{display:inline;background:#0b1a1fcc;padding:2px 8px;border-radius:6px;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.sub .zh{font-size:17px;line-height:1.7}
+.sub .en{font-size:13px;color:#cfe0e3;line-height:1.7}
+.play{display:flex;gap:8px;margin:12px 0}
+.play button{min-height:46px;border-radius:12px;border:0;cursor:pointer;font-weight:700}
+#tour{flex:1;background:var(--acc);color:#1b1b1b}
+#mute{width:110px;background:#ffffff1a;color:var(--ink)}
+.preview{position:relative;margin-top:12px;border-radius:12px;overflow:hidden;aspect-ratio:16/10;background:#7fb0d8;border:2px solid #ffffff55}
+.preview .lab{position:absolute;left:8px;top:6px;font-size:13px;background:#0b1a1faa;padding:1px 8px;border-radius:6px;z-index:5}
+#pano{position:absolute;inset:0;transform-origin:50% 50%}
+#pano svg,.dof svg{width:100%;height:100%;display:block}
+.dof{position:absolute;inset:0}
+.ctrl{margin-top:14px;display:grid;gap:14px}
+.ctrl label{display:grid;gap:4px}
+.ctrl .row{display:flex;justify-content:space-between;font-size:15px;color:var(--dim)}
+.ctrl b{color:var(--acc);font-size:18px}
+input[type=range]{width:100%;height:44px;accent-color:var(--acc);background:transparent}
+.note{color:var(--dim);font-size:14px;margin-top:10px}
+.info{margin-top:12px;padding:12px 14px;border-left:3px solid var(--acc);background:#ffffff0d;border-radius:0 10px 10px 0;font-size:15px}
+.hide{display:none!important}
+button:focus-visible,input:focus-visible{outline:3px solid #fff;outline-offset:2px}
+</style>
+<main>
+<h1>光圈互動實驗室<small>亮度、視角、開孔大小與景深，一次看懂</small></h1>
+
+<div class="tabs" role="tablist">
+<button role="tab" data-s="0" aria-selected="true">① 焦距與視角</button>
+<button role="tab" data-s="1" aria-selected="false">② 開孔大小</button>
+<button role="tab" data-s="2" aria-selected="false">③ f 值與葉片</button>
+<button role="tab" data-s="3" aria-selected="false">④ 景深與虛化</button>
+</div>
+
+<div class="stage">
+<canvas id="cv" aria-label="光圈原理示意圖"></canvas>
+<div class="sub" id="sub"><div class="zh"><span id="szh"></span></div><div class="en"><span id="sen"></span></div></div>
+</div>
+
+<div class="play">
+<button id="tour">▶ 導覽播放（中文配音）</button>
+<button id="mute" aria-pressed="false">配音：開</button>
+</div>
+
+<div class="preview" id="pv1">
+<div class="lab">相機看到的畫面</div>
+<div id="pano"><svg viewBox="0 0 640 400" preserveAspectRatio="xMidYMid slice">
+<defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4f8fcf"/><stop offset="1" stop-color="#bcdcf0"/></linearGradient></defs>
+<rect width="640" height="400" fill="url(#sky)"/>
+<g fill="#fff" opacity=".95"><ellipse cx="120" cy="90" rx="60" ry="22"/><ellipse cx="150" cy="75" rx="38" ry="26"/><ellipse cx="500" cy="70" rx="70" ry="24"/><ellipse cx="470" cy="58" rx="36" ry="24"/></g>
+<path d="M0 260 L90 190 L170 240 L260 170 L330 230 L420 160 L520 235 L640 180 L640 400 L0 400Z" fill="#5f7f8f"/>
+<path d="M0 300 Q160 260 320 290 T640 280 L640 400 L0 400Z" fill="#6c9b5a"/>
+<rect y="330" width="640" height="70" fill="#4f7d43"/>
+<g transform="translate(320 214)"><rect x="-2.2" y="-16" width="4.4" height="20" fill="#f4f1ea"/><rect x="-2.2" y="-12" width="4.4" height="3" fill="#d9483b"/><rect x="-2.2" y="-5" width="4.4" height="3" fill="#d9483b"/><rect x="-3" y="-19" width="6" height="3.4" fill="#333"/><circle cy="-17.5" r="1.3" fill="#ffd34d"/></g>
+<g fill="#2f5b2a"><circle cx="60" cy="318" r="26"/><circle cx="90" cy="326" r="20"/><circle cx="560" cy="316" r="28"/><circle cx="596" cy="326" r="18"/></g>
+<g fill="#3b2b20"><rect x="58" y="330" width="5" height="22"/><rect x="558" y="330" width="6" height="22"/></g>
+</svg></div>
+</div>
+
+<div class="preview hide" id="pv4">
+<div class="lab">相機看到的畫面（以 85mm 鏡頭、對焦 2 公尺計算）</div>
+<div class="dof" id="lbg"><svg viewBox="0 0 640 400" preserveAspectRatio="xMidYMid slice">
+<rect width="640" height="400" fill="#1d2a33"/>
+<g fill="#ffcf6b"><circle cx="70" cy="80" r="11"/><circle cx="150" cy="60" r="11"/><circle cx="235" cy="74" r="11"/><circle cx="330" cy="58" r="11"/><circle cx="420" cy="76" r="11"/><circle cx="505" cy="60" r="11"/><circle cx="590" cy="80" r="11"/></g>
+<g fill="#ffe2a8" opacity=".8"><circle cx="110" cy="150" r="8"/><circle cx="270" cy="140" r="8"/><circle cx="460" cy="150" r="8"/><circle cx="560" cy="135" r="8"/></g>
+<rect y="250" width="640" height="150" fill="#3a2c24"/>
+</svg></div>
+<div class="dof" id="lfg"><svg viewBox="0 0 640 400" preserveAspectRatio="xMidYMid slice">
+<g transform="translate(320 300)"><rect x="-26" y="-120" width="52" height="125" rx="4" fill="#9b3a3a"/><rect x="-26" y="-120" width="52" height="10" rx="4" fill="#b85252"/><rect x="-1.5" y="-134" width="3" height="16" fill="#222"/><path d="M0 -176 C14 -150 12 -136 0 -132 C-12 -136 -14 -150 0 -176Z" fill="#ffb02e"/><path d="M0 -160 C6 -148 5 -140 0 -138 C-5 -140 -6 -148 0 -160Z" fill="#fff2c4"/></g>
+</svg></div>
+</div>
+
+<div class="ctrl" id="ctrl"></div>
+<div class="info" id="info"></div>
+<p class="note">提示：先按「導覽播放」聽一遍，再自己拖動滑桿玩玩看。配音使用手機或電腦內建的語音。</p>
+</main>
+
+<script>
+{
+const cv=document.getElementById('cv'),ctx=cv.getContext('2d');
+const STOPS=[1,1.4,2,2.8,4,5.6,8,11,16,22,32];
+const stopLabel=i=>{const n=STOPS[Math.round(i)];return 'f/'+(n<10&&Number.isInteger(n)?n.toFixed(1):n)};
+const Nof=i=>Math.pow(2,i/2);
+const S={scene:0,focal:0,ap2:2,ap3:2,ap4:1,dist:200};
+const focalMM=v=>16*Math.pow(200/16,v/1000);
+
+const CTRL=[
+ [['focal','焦距',0,1000,1,()=>Math.round(focalMM(S.focal))+' mm']],
+ [['focal','焦距',0,1000,1,()=>Math.round(focalMM(S.focal))+' mm'],['ap2','光圈',0,9,1,()=>stopLabel(S.ap2)]],
+ [['ap3','光圈',0,9,1,()=>stopLabel(S.ap3)]],
+ [['ap4','光圈',1,10,1,()=>stopLabel(S.ap4)],['dist','物體距離',130,330,1,()=>(S.dist/100).toFixed(2)+' 公尺']]
+];
+
+function buildCtrl(){
+ const c=document.getElementById('ctrl');
+ c.innerHTML=CTRL[S.scene].map(([k,l,mn,mx,st])=>`<label for="r_${k}"><span class="row"><span>${l}</span><b id="v_${k}"></b></span><input type="range" id="r_${k}" min="${mn}" max="${mx}" step="${st}" value="${S[k]}"></label>`).join('');
+ CTRL[S.scene].forEach(([k])=>document.getElementById('r_'+k).addEventListener('input',e=>{stopTour();S[k]=+e.target.value;draw()}));
+}
+function syncCtrl(){CTRL[S.scene].forEach(([k,,,,,f])=>{const r=document.getElementById('r_'+k);if(r&&document.activeElement!==r)r.value=S[k];const v=document.getElementById('v_'+k);if(v)v.textContent=f()})}
+
+function setScene(i){
+ S.scene=i;
+ document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-selected',+b.dataset.s===i));
+ document.getElementById('pv1').classList.toggle('hide',!(i===0||i===1));
+ document.getElementById('pv4').classList.toggle('hide',i!==3);
+ buildCtrl();draw();
+}
+document.querySelectorAll('.tabs button').forEach(b=>b.addEventListener('click',()=>{stopTour();setScene(+b.dataset.s)}));
+
+let W=400;
+function resize(){const r=cv.getBoundingClientRect(),d=window.devicePixelRatio||1;cv.width=r.width*d;cv.height=r.width*d;W=r.width;draw()}
+const ro=new ResizeObserver(resize);ro.observe(cv);
+
+function line(x1,y1,x2,y2,c,w,dash){ctx.beginPath();ctx.setLineDash(dash||[]);ctx.strokeStyle=c||'#e9f1f2';ctx.lineWidth=w||1.4;ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke();ctx.setLineDash([])}
+function text(t,x,y,c,s,a){ctx.fillStyle=c||'#eef4f5';ctx.font=`${s||14}px "Noto Sans TC",sans-serif`;ctx.textAlign=a||'center';ctx.fillText(t,x,y)}
+const ACC='#f2a33a',WH='#e9f1f2';
+
+/* 俯視相機：鏡頭朝上 */
+function topCamera(lensLen,barrelW,cx,baseY){
+ ctx.strokeStyle=WH;ctx.lineWidth=1.5;
+ // body
+ ctx.beginPath();ctx.moveTo(cx-110,baseY);ctx.lineTo(cx-110,baseY+50);ctx.lineTo(cx+70,baseY+50);ctx.lineTo(cx+70,baseY);ctx.closePath();ctx.stroke();
+ ctx.beginPath();ctx.moveTo(cx+70,baseY+40);ctx.quadraticCurveTo(cx+120,baseY+40,cx+118,baseY-10);ctx.quadraticCurveTo(cx+110,baseY-60,cx+70,baseY-50);ctx.lineTo(cx+70,baseY);ctx.stroke();
+ // mount
+ ctx.fillStyle='#d2552e';ctx.fillRect(cx-barrelW/2-6,baseY-6,14,5);ctx.fillRect(cx+barrelW/2-8,baseY-6,14,5);
+ // barrel
+ ctx.strokeRect(cx-barrelW/2,baseY-lensLen,barrelW,lensLen-6);
+ ctx.strokeRect(cx-barrelW/2-6,baseY-lensLen-14,barrelW+12,16);
+ // sensor
+ line(cx-40,baseY+18,cx+40,baseY+18,WH,1.2);
+ return {sx:cx,sy:baseY+18,top:baseY-lensLen-14};
+}
+function fovCone(sx,sy,f){
+ const half=Math.atan(18/f);const h=sy-6;const dx=Math.tan(half)*h;
+ line(sx,sy,sx-dx,0,WH,1,[4,4]);line(sx,sy,sx+dx,0,WH,1,[4,4]);
+ return half*2*180/Math.PI;
+}
+
+function drawScene0(){
+ const f=focalMM(S.focal);const t=Math.log(f/16)/Math.log(200/16);
+ const lensLen=50+150*t,bw=80+30*t;
+ const g=topCamera(lensLen,bw,200,320);
+ const deg=fovCone(g.sx,g.sy,f);
+ ctx.fillStyle='#4f7fc499';ctx.beginPath();ctx.ellipse(200,320-lensLen*0.55,bw/2-6,9,0,0,7);ctx.fill();
+ text(Math.round(f)+'mm',200,320-lensLen*0.55+5,'#fff',12);
+ line(200,g.sy,200,320-lensLen*0.55,ACC,1.2);
+ text('視角 '+deg.toFixed(0)+'°',200,g.top-16,ACC,17);
+ document.getElementById('pano').style.transform=`scale(${f/16})`;
+ info(`焦距 ${Math.round(f)}mm 的水平視角約 ${deg.toFixed(0)}°。焦距越長，視角越窄，遠方的燈塔就被拉得越近。`);
+}
+
+function drawScene1(){
+ const f=focalMM(S.focal),N=Nof(S.ap2),D=f/N;const t=Math.log(f/16)/Math.log(200/16);
+ const Dpx=Math.min(170,D*1.6);
+ const lensLen=50+150*t,bw=Math.max(80+30*t,Dpx+24);
+ const g=topCamera(lensLen,bw,200,320);
+ fovCone(g.sx,g.sy,f);
+ const ay=320-lensLen*0.55;
+ ctx.fillStyle='#111a';ctx.beginPath();ctx.ellipse(200,ay,bw/2-4,10,0,0,7);ctx.fill();
+ ctx.fillStyle='#4f7fc4cc';ctx.beginPath();ctx.ellipse(200,ay,Dpx/2,8,0,0,7);ctx.fill();
+ text(Math.round(f)+'mm '+stopLabel(S.ap2),200,g.top-34,ACC,17);
+ text('開孔直徑 '+D.toFixed(D<10?1:0)+' mm',200,g.top-12,ACC,14);
+ // 亮度條
+ const rel=1/(N*N);const bar=Math.max(4,Math.min(1,(Math.log2(rel)+9)/9)*160);
+ text('畫面亮度',20,30,WH,12,'left');ctx.fillStyle='#ffffff22';ctx.fillRect(76,21,120,10);ctx.fillStyle=ACC;ctx.fillRect(76,21,bar*0.75,10);
+ document.getElementById('pano').style.transform=`scale(${f/16})`;
+ info(`開孔直徑 D ＝ 焦距 ÷ f 值 ＝ ${Math.round(f)} ÷ ${N.toFixed(1)} ≈ ${D.toFixed(1)} mm。同一個 f 值下畫面亮度一樣，但長焦要做出大很多的開孔，所以大光圈長焦鏡又大又貴。`);
+}
+
+function iris(cx,cy,R,N){
+ const r=Math.max(2,R*0.94/N),n=9,rot=0.35*Math.log(N);
+ const pts=[...Array(n)].map((_,i)=>{const a=rot+i*2*Math.PI/n;return [cx+r*Math.cos(a),cy+r*Math.sin(a),a]});
+ ctx.save();ctx.beginPath();ctx.arc(cx,cy,R,0,7);ctx.clip();
+ for(let i=0;i<n;i++){const p=pts[i],q=pts[(i+1)%n];const a1=p[2]+1.1,a2=q[2]+1.1;
+  ctx.beginPath();ctx.moveTo(p[0],p[1]);ctx.lineTo(q[0],q[1]);ctx.lineTo(cx+R*1.3*Math.cos(a2),cy+R*1.3*Math.sin(a2));ctx.lineTo(cx+R*1.3*Math.cos(a1),cy+R*1.3*Math.sin(a1));ctx.closePath();
+  ctx.fillStyle=i%2?'#232628':'#2b2f31';ctx.fill();ctx.strokeStyle='#3c4245';ctx.lineWidth=1;ctx.stroke()}
+ ctx.restore();
+ ctx.beginPath();ctx.arc(cx,cy,R,0,7);ctx.strokeStyle='#ffffff55';ctx.lineWidth=1.5;ctx.stroke();
+ return r;
+}
+function drawScene2(){
+ const N=Nof(S.ap3);
+ iris(200,160,120,N);
+ const L=200,x0=100;
+ line(x0,330,x0+L,330,ACC,1.4);line(x0,324,x0,336,ACC);line(x0+L,324,x0+L,336,ACC);
+ text('焦距 f',x0+L+12,335,ACC,14,'left');
+ const d=L/N;line(x0,305,x0+d,305,ACC,2);line(x0,299,x0,311,ACC);line(x0+d,299,x0+d,311,ACC);
+ text(stopLabel(S.ap3),x0+d+12,311,ACC,18,'left');
+ const st=S.ap3;
+ text(st===0?'開孔直徑 ＝ 焦距':'開孔直徑 ＝ 焦距 ÷ '+N.toFixed(1),200,365,WH,14);
+ info(`${stopLabel(S.ap3)}：開孔直徑是焦距的 1/${N.toFixed(1)}，進光量約是 f/1.0 的 1/${Math.round(N*N)}。f 值每大一級，進光量就減半。`);
+}
+
+function drawScene3(){
+ const N=Nof(S.ap4),axisY=190,xL=210,F=40,u0=115,v0=1/(1/F-1/u0),xs=xL+v0;
+ const u=S.dist*0.575,v=1/(1/F-1/u),xc=xL-u,fy=axisY-40;
+ // camera outline (side view)
+ ctx.strokeStyle=WH;ctx.lineWidth=1.4;
+ ctx.strokeRect(xL-30,axisY-85,60,170);ctx.strokeRect(xL+30,axisY-110,130,205);
+ ctx.beginPath();ctx.moveTo(xL+70,axisY-110);ctx.lineTo(xL+90,axisY-140);ctx.lineTo(xL+135,axisY-140);ctx.lineTo(xL+150,axisY-110);ctx.stroke();
+ // sensor
+ const grd=ctx.createLinearGradient(0,axisY-50,0,axisY+50);['#e05a9b','#f2c14e','#5ad1a0','#4f7fc4'].forEach((c,i)=>grd.addColorStop(i/3,c));
+ ctx.fillStyle=grd;ctx.fillRect(xs,axisY-48,5,96);
+ // candle
+ ctx.fillStyle='#8f3434';ctx.fillRect(xc-6,fy+6,12,70);
+ ctx.fillStyle='#ffb02e';ctx.beginPath();ctx.moveTo(xc,fy-14);ctx.quadraticCurveTo(xc+8,fy,xc,fy+5);ctx.quadraticCurveTo(xc-8,fy,xc,fy-14);ctx.fill();
+ // aperture + lens
+ const A=Math.max(1.5,Math.min(78,78/N));
+ ctx.fillStyle='#151b1e';ctx.fillRect(xL-14,axisY-82,9,82-A);ctx.fillRect(xL-14,axisY+A,9,82-A);
+ ctx.fillStyle='#4f7fc4aa';ctx.beginPath();ctx.ellipse(xL,axisY,10,80,0,0,7);ctx.fill();
+ // rays
+ const yi=axisY+(axisY-fy)*v/u;let lo=1e9,hi=-1e9;const n=Math.max(3,Math.round(A/3));
+ for(let k=0;k<=n;k++){const yl=axisY-A+2*A*k/n;
+  ctx.globalAlpha=.55;line(xc,fy,xL,yl,WH,.8);
+  const ys=yl+(yi-yl)*(v0/v);line(xL,yl,xs,ys,WH,.8);ctx.globalAlpha=1;
+  lo=Math.min(lo,ys);hi=Math.max(hi,ys)}
+ ctx.fillStyle='#fff';ctx.fillRect(xs-3,lo,3,Math.max(2,hi-lo));
+ const blur=hi-lo;
+ text(stopLabel(S.ap4),xL,axisY+125,ACC,19);
+ text(blur<4?'成像：清楚的一點':'成像：模糊光斑',xs+20,axisY+125,blur<4?'#9be3b5':ACC,13);
+ line(xL-u0,axisY+100,xL-u0,axisY+112,'#ffffff88');text('對焦位置',xL-u0,axisY+96,'#ffffffaa',11);
+ // preview blur（85mm，對焦 2 m）
+ const fm=85,s=2000,d=S.dist*10,c=(fm*fm/N)*Math.abs(d-s)/(d*(s-fm));
+ const pw=document.getElementById('pv4').clientWidth||300;
+ const cpx=c/36*pw;
+ const db=8000,cb=(fm*fm/N)*Math.abs(db-s)/(db*(s-fm))*pw/36;
+ document.getElementById('lfg').style.filter=`blur(${(cpx/2).toFixed(1)}px)`;
+ document.getElementById('lbg').style.filter=`blur(${(cb/2).toFixed(1)}px)`;
+ info(`光圈 ${stopLabel(S.ap4)}、蠟燭在 ${(S.dist/100).toFixed(2)} 公尺：大光圈光錐寬，物體一離開對焦位置就散成光斑（景深淺、背景虛化強）；小光圈光錐細，前後移動仍接近一點（景深深、前後都清楚）。`);
+}
+
+function info(t){document.getElementById('info').textContent=t}
+
+function draw(){
+ const d=window.devicePixelRatio||1;ctx.setTransform(d*W/400,0,0,d*W/400,0,0);ctx.clearRect(0,0,400,400);
+ [drawScene0,drawScene1,drawScene2,drawScene3][S.scene]();syncCtrl();
+}
+
+/* 導覽 */
+const TOUR=[
+ {s:0,set:{focal:300},zh:'光圈不只決定亮度，也左右景深和背景虛化。先從焦距開始。',en:'Aperture controls more than brightness. It also shapes depth of field. Let us start with focal length.'},
+ {s:0,set:{focal:0},zh:'焦距短，視角很廣，畫面能裝進很多東西。',en:'A short focal length gives a wide view that fits a lot into the frame.'},
+ {s:0,set:{focal:1000},zh:'焦距越長，視角越窄，遠方的景物被拉近放大。',en:'The longer the focal length, the narrower the view, and distant things are pulled closer.'},
+ {s:1,set:{focal:150,ap2:2},zh:'視角變窄，代表鏡頭只收集一小塊景物的光，卻要鋪滿整片感光元件。',en:'A narrow view collects light from a small slice of the scene, yet must cover the whole sensor.'},
+ {s:1,set:{focal:1000,ap2:2},zh:'所以長焦需要更大的開孔，才能維持一樣的亮度。兩百毫米在 f/2.0，開孔要一百毫米。',en:'So a long lens needs a bigger opening to stay as bright. At 200mm and f/2, the opening is 100mm.'},
+ {s:2,set:{ap3:0},zh:'如果開孔直徑和焦距一樣大，就叫做 f/1.0。',en:'If the opening is as wide as the focal length, that is f/1.0.'},
+ {s:2,set:{ap3:2},zh:'開孔只有焦距的一半，就是 f/2.0。',en:'An opening half the focal length is f/2.0.'},
+ {s:2,set:{ap3:6},zh:'所以 f 值越大，開孔反而越小，每大一級，進光量就減半。',en:'So a bigger f-number means a smaller opening, and each full stop halves the light.'},
+ {s:3,set:{ap4:1,dist:200},zh:'大光圈時，光線從很寬的角度匯聚到感光元件上。',en:'With a wide aperture, light converges onto the sensor from a wide cone.'},
+ {s:3,set:{ap4:1,dist:140},zh:'物體只要前後移動一點，焦點就偏掉，變成一團模糊光斑，這就是景深淺、虛化強。',en:'Move the subject a little and focus slips into a blurry spot. That is shallow depth of field.'},
+ {s:3,set:{ap4:9,dist:140},zh:'把光圈縮小，光錐細得像一條線，物體前後移動，成像依然清楚。',en:'Stop down and the cone becomes a thin line, so the image stays sharp as the subject moves.'},
+ {s:3,set:{ap4:9,dist:320},zh:'大光圈讓主體從背景跳出來，小光圈讓前後景都清晰，看你想拍出什麼感覺。',en:'A wide aperture separates the subject; a small one keeps everything sharp. Choose the look you want.'}
+];
+let touring=false,stepI=0,muted=false,timer=null,anim=null,voice=null;
+const synth=window.speechSynthesis;
+function pickVoice(){if(!synth)return;const vs=synth.getVoices();voice=vs.find(v=>/zh[-_]TW/i.test(v.lang))||vs.find(v=>/zh[-_]HK/i.test(v.lang))||vs.find(v=>/^zh/i.test(v.lang))||null}
+if(synth){pickVoice();synth.addEventListener?.('voiceschanged',pickVoice)}
+
+function tween(set,ms){
+ cancelAnimationFrame(anim);const from={};for(const k in set)from[k]=S[k];const t0=performance.now();
+ const go=now=>{const p=Math.min(1,(now-t0)/ms),e=p<.5?2*p*p:1-((-2*p+2)**2)/2;for(const k in set)S[k]=from[k]+(set[k]-from[k])*e;draw();if(p<1)anim=requestAnimationFrame(go)};
+ anim=requestAnimationFrame(go);
+}
+function showSub(zh,en){document.getElementById('szh').textContent=zh;document.getElementById('sen').textContent=en;document.getElementById('sub').classList.toggle('on',!!zh)}
+
+function runStep(){
+ if(!touring)return;
+ if(stepI>=TOUR.length){stopTour();return}
+ const st=TOUR[stepI];
+ if(S.scene!==st.s)setScene(st.s);
+ tween(st.set,1400);showSub(st.zh,st.en);
+ let done=false;const next=()=>{if(done||!touring)return;done=true;clearTimeout(timer);timer=setTimeout(()=>{stepI++;runStep()},600)};
+ const est=st.zh.length*260+1200;
+ if(!muted&&synth){
+  synth.cancel();const u=new SpeechSynthesisUtterance(st.zh);u.lang='zh-TW';if(voice)u.voice=voice;u.rate=1;
+  u.onend=next;u.onerror=next;synth.speak(u);
+  timer=setTimeout(next,est+4000);
+ } else timer=setTimeout(next,est);
+}
+function stopTour(){touring=false;clearTimeout(timer);synth&&synth.cancel();showSub('','');document.getElementById('tour').textContent='▶ 導覽播放（中文配音）'}
+document.getElementById('tour').addEventListener('click',()=>{
+ if(touring){stopTour();return}
+ touring=true;stepI=0;document.getElementById('tour').textContent='■ 停止導覽';runStep();
+});
+document.getElementById('mute').addEventListener('click',e=>{
+ muted=!muted;e.currentTarget.textContent=muted?'配音：關':'配音：開';e.currentTarget.setAttribute('aria-pressed',muted);
+ if(muted&&synth)synth.cancel();
+});
+addEventListener('resize',()=>draw());
+setScene(0);
+}
+</script>
+</body>
+</html>

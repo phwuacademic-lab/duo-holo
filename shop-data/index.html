@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<title>福利社資料分析課</title>
+<meta name="description" content="繁體中文的資料分析互動課程，用一份校園福利社銷售資料練習。學習者依序清理資料、提出問題、認識統計、逐行看懂 Python、組合 SQL 查詢、設計儀表板並寫成報告，每課附可複製的 AI 提示詞與小測驗。黃底黑字的福利社風格，也稱為資料素養教學網站、儀表板入門課。">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;700;900&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#15130b);--ink:light-dark(#17140a,#f7f1dc);--soft:light-dark(#fff6cf,#292410);--line:light-dark(#17140a,#6d6340);--dim:light-dark(#5b5439,#c2b88f);--y:#ffd21f;--k:#17140a;--r:light-dark(#d3261c,#ff8074);--ok:light-dark(#0a5fb4,#7dbcff)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 "Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;overflow-x:clip}
+.band{padding:clamp(26px,4vw,56px) max(5vw,16px)}.in{max-width:1180px;margin:auto}
+h1{font-weight:900;font-size:clamp(34px,5.4vw,52px);line-height:1.12;margin:0 0 14px;text-wrap:balance}
+h2{font-weight:900;font-size:clamp(28px,4vw,40px);line-height:1.2;margin:0 0 8px}h3{font-size:20px;line-height:1.4;margin:0 0 10px}
+p{margin:0 0 12px;max-width:42em}small,.dim{color:var(--dim);font-size:14px}
+button,select,input,textarea{font:inherit;color:inherit;border:2px solid var(--line);border-radius:6px;background:var(--bg);min-height:44px;padding:8px 14px}
+button{cursor:pointer;font-weight:700}button[aria-pressed=true],button.main{background:var(--y);color:var(--k);border-color:var(--k)}
+textarea,input:not([type=range]),select{width:100%}input[type=range]{width:100%;padding:0;border:0;accent-color:var(--r);background:none}
+:focus-visible{outline:3px solid var(--ok);outline-offset:2px}label{display:block;font-weight:700}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:clamp(20px,3vw,40px);align-items:start}
+pre,.scroll{overflow-x:auto}table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}th,td{text-align:left;padding:7px 6px;border-bottom:1px solid var(--line)}th{font-size:14px}
+.no{color:var(--r);font-weight:700}.yes{color:var(--ok);font-weight:700}.fb{min-height:1.7em;margin:8px 0 0}
+@media(max-width:600px){table{font-size:14px}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+nav{background:var(--k);color:#fff;padding:0 max(5vw,16px)}nav div{display:flex;gap:4px;overflow-x:auto;max-width:1180px;margin:auto}
+nav a{flex:none;color:#fff;text-decoration:none;padding:12px 11px;font-size:15px;border-bottom:4px solid transparent}nav a[aria-current]{border-color:var(--y);font-weight:700}nav a.done::after{content:" ✓";color:var(--y)}
+@media(min-width:900px){nav{position:sticky;top:0;z-index:5}}
+</style>
+<nav aria-label="課程"><div id="nav"></div></nav>
+
+<main id="home">
+<style>
+.hero{background:var(--y);color:var(--k)}.hero .in{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr));gap:clamp(22px,4vw,56px);align-items:center}
+.slip{background:#fff;color:#17140a;padding:18px 16px 14px;box-shadow:10px 10px 0 #17140a;border:2px solid #17140a}.slip h3{margin:0 0 4px}
+.slip th,.slip td{border-color:#cfc9b4;padding:3px 4px}.slip td button{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;min-height:38px;width:100%;padding:0 3px;border-radius:4px}
+.slip td button:hover{background:#fff3b8}.slip td button:focus-visible{outline:3px solid #0a5fb4}.slip td button.hit{background:#d3261c;color:#fff;font-weight:700}
+.slip .fb{min-height:3.4em;font-weight:700}
+.path{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:0 32px;list-style:none;margin:20px 0 0;padding:0}
+.path a{display:block;color:inherit;text-decoration:none;border-top:3px solid var(--line);padding:14px 0 20px;height:100%}.path b{display:block;font-size:20px}.path a:hover b{text-decoration:underline;text-decoration-color:var(--r);text-decoration-thickness:3px}
+</style>
+<section class="band hero"><div class="in">
+<div><h1>福利社的帳有問題，<br>你找得到嗎？</h1>
+<p>右邊（手機在下方）是一週銷售紀錄的一部分，藏了五個錯誤。點出可疑的格子，就開始了你的第一堂資料分析課。</p>
+<p>八堂課之後，你會把這份亂資料變成一張儀表板，再用兩分鐘說給主管聽。</p>
+<div class="row"><a id="go" href="#plan" style="background:var(--k);color:#fff;padding:12px 20px;border-radius:6px;font-weight:700;text-decoration:none">從第一課開始</a><span id="prog"></span></div></div>
+<div class="slip"><h3>找出五個錯誤</h3><table><thead><tr><th>編號<th>日期<th>商品<th>數量<th>單價</tr></thead><tbody id="hunt"></tbody></table><p class="fb" id="huntfb" aria-live="polite">點一下你覺得不對勁的格子。</p><small style="color:#5b5439">銷售資料為教學虛構。</small></div>
+</div></section>
+<section class="band"><div class="in"><h2>八堂課，用同一份資料走完</h2><p>每課都有動手操作、一題小測驗，以及一則可以貼到 Gemini、Claude 或 ChatGPT 的提示詞。答對測驗就算完成。</p><ol class="path" id="path"></ol></div></section>
+<section class="band" style="background:var(--soft)"><div class="in two"><div><h2>上傳資料之前</h2><p>用自己的檔案練習時，先刪除姓名、學號、電話和地址，再交給 AI。學生成績、輔導紀錄這類資料，請先確認學校的規定。</p></div><div><h2>AI 算完之後</h2><p>AI 可能刪錯資料，也可能算錯。每次都比對處理前後的筆數，再挑一兩個數字親手驗算。</p></div></div></section>
+</main>
+
+<main id="lesson" hidden>
+<style>
+.top{background:var(--y);color:var(--k);padding-block:clamp(22px,3vw,40px)}.top p{margin:0;font-size:18px}
+.lab{border-bottom:2px solid var(--line)}.opts{display:grid;gap:8px}.opts button{text-align:left;font-weight:400}.opts button.good{border-color:var(--ok);box-shadow:inset 0 0 0 2px var(--ok)}.opts button.bad{border-color:var(--r);text-decoration:line-through}
+.card{border-top:3px solid var(--line);padding:14px 0 18px}.prompt{background:var(--soft);padding:18px;white-space:pre-wrap;margin:0 0 12px}
+.bar{display:grid;grid-template-columns:6.5em minmax(0,1fr) 5em;gap:10px;align-items:center;margin:8px 0}.bar i{display:block;height:26px;background:var(--y);border:1px solid var(--k)}.bar b{text-align:right}
+.cols{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:10px;align-items:end;height:230px;margin-top:10px}.cols div{display:flex;flex-direction:column;justify-content:flex-end;height:100%;text-align:center;font-size:14px}.cols i{display:block;background:var(--y);border:1px solid var(--k)}.cols i.low{background:#d3261c}
+.nums{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:16px;margin:14px 0}.nums div{border-top:3px solid var(--line);padding-top:6px}.nums b{display:block;font-size:30px;line-height:1.2;font-weight:900;font-variant-numeric:tabular-nums}
+pre{background:#17140a;color:#fff6cf;padding:14px;margin:0 0 10px;font:15px/1.7 ui-monospace,Menlo,Consolas,monospace}pre .on{background:#ffd21f;color:#17140a;display:inline-block;min-width:100%}
+.foot a{color:inherit;font-weight:700}.foot{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}.flag{color:var(--r)}
+</style>
+<section class="band top"><div class="in"><h2 id="lt" tabindex="-1" style="outline:0"></h2><p id="lg"></p></div></section>
+<section class="band lab"><div class="in" id="lab"></div></section>
+<section class="band"><div class="in two">
+<div><h3>小測驗</h3><p id="qq"></p><div class="opts" id="qo"></div><p class="fb" id="qf" aria-live="polite"></p></div>
+<div><h3>換你用自己的資料</h3><p class="dim">複製後連同檔案一起交給 AI。內容會帶入你在第一課填的資料。</p><div class="prompt" id="pt"></div><button id="copyp" class="main">複製提示詞</button> <span id="copyf" aria-live="polite"></span></div>
+</div></section>
+<section class="band" style="background:var(--soft)"><div class="in foot" id="foot"></div></section>
+</main>
+
+<main id="teach" hidden>
+<style>.time{display:grid;grid-template-columns:5em minmax(0,1fr);gap:4px 16px}.time>b{font-size:24px;font-weight:900;border-top:2px solid var(--line);padding-top:10px}.time>div{border-top:2px solid var(--line);padding:12px 0}.time p{margin:0}</style>
+<section class="band top"><div class="in"><h2>兩小時教案</h2><p>濃縮版走五課：清理、提問、統計、儀表板、報告。Python 和 SQL 留作進階作業。</p></div></section>
+<section class="band"><div class="in two"><div><h3>時間分配（共 120 分鐘）</h3><div class="time" id="time"></div></div>
+<div><h3>評量規準</h3><div id="rub"></div><h3 style="margin-top:20px">帶課提醒</h3><p>兩人共用一台裝置，一人操作、一人說理由，每課交換。</p><p>先讓學生作答，再讓他們問 AI。這樣才看得出 AI 補了什麼、又漏了什麼。</p><p>進度只存在各自的瀏覽器，老師端看不到。需要收作業時，請學生複製第八課的報告繳交。</p></div></div></section>
+</main>
+
+<footer class="band" style="background:var(--k);color:#fff;padding-block:24px"><div class="in"><small style="color:#e9dfb8">課程架構參考 <a style="color:var(--y)" href="https://www.threads.com/@agentprompts.ai/post/DhZXfnylvpi">agentprompts.ai 的 Threads 貼文</a>，提示詞已用繁體中文重寫，並加入驗證步驟。</small> <button id="reset" style="background:none;color:#fff;border-color:#fff;margin-left:8px">清除學習進度</button></div></footer>
+
+<script>
+{
+const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),nf=n=>Math.round(n).toLocaleString('zh-TW');
+/* 資料 */
+const G=[['鮮奶茶',25,'飲料'],['飯糰',30,'主食'],['麵包',20,'主食'],['礦泉水',10,'飲料']],D=['12-14','12-15','12-16','12-17','12-18'],W=['一','二','三','四','五'],
+M=[[32,18,22,14],[30,20,19,12],[35,17,24,20],[28,21,18,13],[41,16,26,15]];
+const base=[];D.forEach((d,i)=>G.forEach((g,j)=>base.push({id:'A'+String(i*4+j+1).padStart(2,'0'),d:'2026-'+d,p:g[0],q:M[i][j],u:g[1],k:g[2]})));
+const raw=[];base.forEach(r=>{const x={...r};if(x.id=='A09')x.p='奶茶';if(x.id=='A11')x.d='12/16';if(x.id=='A12')x.q='';if(x.id=='A15')x.q=-18;raw.push(x);if(x.id=='A06')raw.push({...x,dup:1})});
+const clean=base.filter(r=>r.id!='A12'&&r.id!='A15').map(r=>({...r,a:r.q*r.u}));
+const sum=(a,f)=>a.reduce((s,r)=>s+f(r),0),by=(k,f=r=>r.a)=>{const o={};clean.forEach(r=>o[r[k]]=(o[r[k]]||0)+f(r));return Object.entries(o)},top1=a=>[...a].sort((x,y)=>y[1]-x[1])[0];
+const total=sum(clean,r=>r.a),qty=sum(clean,r=>r.q);
+/* 狀態 */
+const KEY='coop-data-lab',init=()=>({done:{},role:'老師',file:'銷售紀錄表',level:'完全沒學過',hours:2,hit:[],fix:{},judge:{},qk:'compare',out:41,n:4,step:0,sg:'none',sw:'',so:'id',kpi:['total','qty','best','avg'],tr:'a',cmp:'p',th:1700,head:0,rec:'',talk:''});
+let S=init();try{Object.assign(S,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const bars=(a,u='')=>{const m=Math.max(1,...a.map(x=>x[1]));return a.map(x=>`<div class="bar"><span>${esc(x[0])}</span><i style="width:${x[1]/m*100}%"></i><b>${nf(x[1])}${u}</b></div>`).join('')};
+const opt=(o,v)=>o.map(([a,b])=>`<option value="${a}"${a==v?' selected':''}>${b}</option>`).join('');
+const copy=async(t,el)=>{try{await navigator.clipboard.writeText(t);el.textContent='已複製'}catch(e){el.textContent='無法自動複製，請長按文字選取'}setTimeout(()=>el.textContent='',4000)};
+
+/* 課程 */
+const L=[
+{k:'plan',n:'學習計畫',g:'先說清楚你是誰、有什麼檔案、每週多少時間，計畫才會適合你。',
+q:'請 AI 排學習計畫時，哪一項資訊最能讓練習貼近你的工作？',o:['你實際要處理的檔案','AI 的版本','你喜歡的圖表顏色'],a:0,w:'用自己的檔案練習，學完馬上用得到。',
+p:()=>`你是有耐心的資料分析老師。我的身分是${S.role}，程度是「${S.level}」，每週可以學 ${S.hours} 小時，我會上傳「${S.file}」。\n請先問我三個問題確認需求，再安排學習計畫，讓我最後能用這份檔案做出一張儀表板。\n每課請列出：目標、一個小任務、新名詞的白話解釋、完成標準。一次只教一課，等我交出任務再繼續。`},
+{k:'clean',n:'清理資料',g:'每個錯誤都要決定怎麼處理。難的不是找到它，而是不亂猜。',
+q:'清理後，哪個做法最能確認沒有誤刪資料？',o:['看表格是不是變整齊','比對處理前後的筆數，並能說明差異','請 AI 再說一次「已完成」'],a:1,w:'筆數有變化，就要說得出每一筆去了哪裡。',
+p:()=>`你是資料清理老師，請看我上傳的「${S.file}」。\n先列出重複、空白、日期格式不一、名稱不一致、不合理數值，每項用一句話說明並建議做法，等我同意再修改。\n不要直接刪除或猜測數值，有疑問的列請標記「待確認」。\n完成後用表格列出處理前後的總筆數、重複筆數、空格數和計算方式，並給我一份下次可用的檢查清單。`},
+{k:'ask',n:'問對問題',g:'把模糊的擔心，變成這份資料答得出來的問題。',
+q:'哪一個是資料分析的好問題？',o:['生意好不好？','哪項商品這週營業額最低，下週要不要少進一點？','大家覺得福利社怎麼樣？'],a:1,w:'它指出了欄位、期間，也說明答案會影響什麼決定。',
+p:()=>`你是資料分析顧問。請看我上傳的「${S.file}」，提出十個問題，涵蓋比較、趨勢、異常、可能原因和預測。\n每題請列出：需要的欄位、計算方式、適合的圖表、答案會改變哪個決定。\n如果現有資料無法回答，請直接說明還缺什麼，不要勉強推論。最後請我選三題，再開始分析。`},
+{k:'stats',n:'看懂統計',g:'拉動數字，看平均數怎麼被一天帶走，也看樣本太少有多不可靠。',
+q:'某天賣出 200 杯，其他天約 30 杯。要描述「平常一天」，哪個數字較合適？',o:['平均數','最大值','中位數'],a:2,w:'中位數只看排在中間的值，不容易被單一極端值拉走。',
+p:()=>`你是統計老師。請只用「${S.file}」裡的數字，教我平均數、中位數、分散程度、相關和樣本數。\n每個概念請給：一句白話定義、用我的資料算出的結果和算式、一個常見誤解、一題練習。\n我作答後再批改。請特別提醒我：有相關不代表有因果，並告訴我這份資料的樣本夠不夠。`},
+{k:'python',n:'Python 入門',g:'一步一步執行七行程式，看每一行對資料做了什麼。',
+q:'哪一行會算出每項商品的營業額總和？',o:['df["數量"] * df["單價"]','df.groupby("商品")["金額"].sum()','pd.read_csv("sales.csv")'],a:1,w:'先依商品分組，再把每組的金額加總。',
+p:()=>`你是程式設計家教。請帶我用 Python 分析「${S.file}」，我會使用免費的線上筆記本。\n依序教我：開啟筆記本、讀取檔案、篩選、分組加總、畫一張圖。\n每次只給一段程式，每行加上白話註解，並預告可能出現的錯誤和解法。我回報結果後再給下一段。最後出一題小挑戰，先不要給答案。`},
+{k:'sql',n:'資料庫查詢',g:'選擇你要的條件，查詢語法和結果會同步改變。',
+q:'想知道「每一天」的營業額，要用哪個語法把資料分組？',o:['ORDER BY','WHERE','GROUP BY'],a:2,w:'GROUP BY 負責分組，WHERE 負責篩選，ORDER BY 負責排序。',
+p:()=>`你是資料庫老師。請參考我的工作（${S.role}）和「${S.file}」，設計兩張小型練習資料表。\n依序教我選取欄位、篩選、排序、合併兩張表、分組彙總。每項給一個範例並逐字解釋，再出兩題練習。\n等我寫完答案再批改，答對才進入下一項。`},
+{k:'dash',n:'組儀表板',g:'只留四個關鍵數字、一個趨勢、一個比較、一個警示。',
+q:'儀表板上有兩筆資料待確認，最好的做法是？',o:['在畫面上註明，讓看的人知道限制','不提，免得影響觀感','自己補一個合理的數字'],a:0,w:'把限制說清楚，別人才知道能相信到什麼程度。',
+p:()=>`你是儀表板設計師。請用我清理好的「${S.file}」設計一頁式儀表板，讓忙碌的人十秒內看懂。\n只放四個關鍵數字、一個主要趨勢、一個比較、一個警示。先說明每一項為什麼重要，等我同意再寫成可以直接開啟的網頁。\n請在畫面註明資料期間、待確認筆數，並附上每個數字的計算方式，讓我抽查。`},
+{k:'report',n:'說給主管聽',g:'先講結論，再講依據和限制，最後提出建議。',
+q:'兩分鐘報告的第一句應該說什麼？',o:['資料清理的過程','最重要的發現和建議','使用了哪些工具'],a:1,w:'聽的人最先需要的是結論。過程等對方問到再說。',
+p:()=>`你是擅長說故事的資料分析師。請把我的分析整理成一頁報告，讀者是不喜歡看試算表的主管。\n內容包括：一句話標題、三個發現、一則圖表說明、資料限制、一項建議，以及兩分鐘口語講稿。\n每個數字都要能在「${S.file}」找到來源。不確定的原因請寫「可能」，不要當成事實。`}
+];
+
+/* 首頁找錯 */
+const HI={'A06b':'重複：A06 出現兩次，營業額會多算。','A09p':'名稱不一致：「奶茶」和「鮮奶茶」會被當成兩種商品。','A11d':'日期格式不同：電腦可能無法正確排序。','A12q':'空白：沒寫不等於賣出 0 份。','A15q':'不合理：賣出的數量不會是負數。'};
+const drawHunt=()=>{const ex=raw.filter(r=>['A06','A08','A09','A11','A12','A14','A15'].includes(r.id));
+$('hunt').innerHTML=ex.map(r=>'<tr>'+['id','d','p','q','u'].map(c=>{const key=r.id=='A06'?(c=='id'?'A06b':''):r.id+c,h=HI[key]?key:'';return `<td><button data-h="${h}" class="${h&&S.hit.includes(h)?'hit':''}" aria-label="${r.id} ${esc(r[c]===''?'空白':r[c])}">${esc(r[c]===''?'　':c=='d'?r[c].replace('2026-',''):r[c])}</button></td>`}).join('')+'</tr>').join('')};
+$('hunt').onclick=e=>{const b=e.target.closest('button');if(!b)return;const h=b.dataset.h;if(!h){$('huntfb').textContent='這格看起來正常，再找找看。';return}if(!S.hit.includes(h))S.hit.push(h);save();drawHunt();$('huntfb').textContent=HI[h]+(S.hit.length==5?' 五個都找到了，第二課會決定怎麼處理。':` 已找到 ${S.hit.length}／5。`)};
+
+/* 各課操作區 */
+const lab=$('lab'),R={};
+R.plan=()=>{lab.innerHTML=`<div class="two"><div><h3>填寫你的情況</h3><label for="role">你的身分</label><input id="role" value="${esc(S.role)}" maxlength="30"><br><br><label for="file">想分析的檔案</label><input id="file" value="${esc(S.file)}" maxlength="40"><br><br><label for="level">目前程度</label><select id="level">${opt(['完全沒學過','會用試算表','寫過一點程式'].map(x=>[x,x]),S.level)}</select><br><br><label for="hours">每週學習時間：<span id="hv"></span> 小時</label><input id="hours" type="range" min="1" max="8" value="${S.hours}"></div><div><h3 id="pw"></h3><div id="pl"></div></div></div>`;
+const T={'完全沒學過':[1,2,2,3,4,4,3,1],'會用試算表':[1,1,1,2,4,4,3,1],'寫過一點程式':[1,1,1,2,2,3,3,1]};
+const d=()=>{$('hv').textContent=S.hours;const t=T[S.level]||T['完全沒學過'];let c=0;const all=t.reduce((a,b)=>a+b);$('pw').textContent=`預估 ${Math.ceil(all/S.hours)} 週，共 ${all} 小時`;$('pl').innerHTML=L.map((l,i)=>{const s=Math.floor(c/S.hours)+1;c+=t[i];const e=Math.ceil(c/S.hours);return `<div class="bar" style="grid-template-columns:6.5em minmax(0,1fr) 7em"><span>${l.n}</span><i style="width:${t[i]/4*100}%"></i><b style="font-size:14px">第 ${s}${e>s?'–'+e:''} 週</b></div>`}).join('')+'<small>時數是教學估計，可依自己的速度調整。</small>';drawPrompt()};
+['role','file','level','hours'].forEach(k=>$(k).oninput=e=>{S[k]=k=='hours'?+e.target.value:e.target.value;save();d()});d()};
+
+const FX=[['dup','A06 出現兩次，內容完全相同',['保留兩筆','刪除其中一筆','兩筆都刪除'],1,'內容和編號都相同，留一筆就好。'],
+['name','A09 寫「奶茶」，其他列寫「鮮奶茶」',['當成新商品','刪除這一列','統一改成「鮮奶茶」'],2,'單價同樣是 25 元，且商品清單沒有「奶茶」，可以統一名稱。'],
+['date','A11 的日期寫「12/16」',['改成 2026-12-16','保持原樣','改成今天日期'],0,'前後編號都是 12 月 16 日，統一格式即可。'],
+['empty','A12 的數量是空白',['填入 0','填入平均數','標記待確認，先不列入計算'],2,'沒有紀錄不代表沒賣出，填任何數字都是猜測。'],
+['neg','A15 的數量是 -18',['直接改成 18','標記待確認，先不列入計算','保持原樣'],1,'可能是打錯，也可能是退貨。查證前不要自行更正。']];
+const cur=()=>{const f=S.fix,ok=k=>f[k]===FX.find(x=>x[0]==k)[3];return raw.filter(r=>!(r.dup&&ok('dup'))).map(r=>({...r,p:r.id=='A09'&&ok('name')?'鮮奶茶':r.p,d:r.id=='A11'&&ok('date')?'2026-12-16':r.d,flag:(r.id=='A12'&&ok('empty'))||(r.id=='A15'&&ok('neg'))}))};
+const cnt=a=>{const u=a.filter(r=>!r.flag);return [['總筆數',a.length],['重複筆數',a.length-new Set(a.map(r=>r.id)).size],['名稱或日期不一致',a.filter(r=>!G.some(g=>g[0]==r.p)).length+a.filter(r=>!/^\d{4}-/.test(r.d)).length],['未處理的空白或負數',u.filter(r=>r.q===''||r.q<0).length],['待確認',a.length-u.length],['可用於計算',u.filter(r=>r.q!==''&&r.q>=0).length]]};
+R.clean=()=>{const c=cur(),A=cnt(raw),B=cnt(c);lab.innerHTML=`<div class="two"><div><h3>五個決定</h3>${FX.map(([k,t,o,a,w])=>`<div class="card"><p><b>${t}</b></p><div class="opts">${o.map((x,i)=>`<button data-k="${k}" data-i="${i}" class="${S.fix[k]===i?(i==a?'good':'bad'):''}">${x}</button>`).join('')}</div>${S.fix[k]!=null?`<p class="fb ${S.fix[k]==a?'yes':'no'}">${S.fix[k]==a?'可以。'+w:'再想想：這樣做會讓結果失真。'}</p>`:''}</div>`).join('')}</div>
+<div><h3>處理前後對照</h3><table><thead><tr><th>項目<th>處理前<th>現在</tr></thead><tbody>${A.map((x,i)=>`<tr><td>${x[0]}<td>${x[1]}<td><b class="${x[1]!=B[i][1]?'yes':''}">${B[i][1]}</b></tr>`).join('')}</tbody></table><p></p><h3>目前的資料</h3><div class="scroll" style="max-height:560px;overflow-y:auto" tabindex="0"><table><thead><tr><th>編號<th>日期<th>商品<th>數量</tr></thead><tbody>${c.map(r=>`<tr class="${r.flag?'flag':''}"><td>${r.id}<td>${r.d}<td>${r.p}<td>${r.flag?'待確認':r.q===''?'（空白）':r.q}</tr>`).join('')}</tbody></table></div></div></div>`;
+lab.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{const {k,i}=b.dataset;S.fix[k]=+i;save();R.clean();lab.querySelector(`[data-k=${k}][data-i="${i}"]`).focus({preventScroll:true})})};
+
+const JD=[['哪項商品賣出的數量最多？',1,'有商品和數量兩欄，加總就能比較。'],['星期五的營業額有比星期一高嗎？',1,'用日期、數量和單價就能算出來。'],['學生為什麼喜歡鮮奶茶？',0,'銷售數字只說明買了多少，原因要靠問卷或訪談。'],['天氣變熱，礦泉水會賣得更好嗎？',0,'資料裡沒有氣溫，要先補上這個欄位。'],['下學期每天會賣幾個飯糰？',0,'只有五天的紀錄，不足以預測一整個學期。']];
+const QK={compare:['比較商品','哪項商品的營業額最低？','商品、數量、單價','數量 × 單價，再依商品加總','長條圖','下週要不要減少進貨',()=>bars(by('p'),' 元')],trend:['看出趨勢','這週每天的營業額怎麼變化？','日期、數量、單價','數量 × 單價，再依日期加總','折線圖或直條圖','哪一天要多安排人手',()=>bars(by('d').map(x=>['週'+W[D.indexOf(x[0].slice(5))],x[1]]),' 元')],odd:['找出異常','鮮奶茶哪一天賣得特別多？','日期、商品、數量','篩選鮮奶茶，逐日比較數量','長條圖','要不要查那天是否有活動',()=>bars(clean.filter(r=>r.p=='鮮奶茶').map(r=>['週'+W[D.indexOf(r.d.slice(5))],r.q]),' 杯')]};
+R.ask=()=>{const q=QK[S.qk];lab.innerHTML=`<div class="two"><div><h3>這份資料答得出來嗎？</h3><p class="dim">資料欄位只有：編號、日期、商品、數量、單價。</p>${JD.map((j,i)=>`<div class="card"><p><b>${j[0]}</b></p><div class="row"><button data-j="${i}" data-v="1" aria-pressed="${S.judge[i]===1}">答得出來</button><button data-j="${i}" data-v="0" aria-pressed="${S.judge[i]===0}">答不出來</button></div>${S.judge[i]!=null?`<p class="fb ${S.judge[i]==j[1]?'yes':'no'}">${S.judge[i]==j[1]?'對。':'再看一次。'}${j[2]}</p>`:''}</div>`).join('')}</div>
+<div><h3>把擔心拆成可以算的問題</h3><p>擔心：「福利社的備貨好像不太對。」你想從哪裡下手？</p><div class="row">${Object.entries(QK).map(([k,v])=>`<button data-q="${k}" aria-pressed="${k==S.qk}">${v[0]}</button>`).join('')}</div><p></p><h3>${q[1]}</h3><table>${['需要的欄位','計算方式','適合的圖','會影響的決定'].map((x,i)=>`<tr><th>${x}<td>${q[i+2]}</tr>`).join('')}</table><p></p>${q[6]()}<small>已排除 2 筆待確認資料（週三礦泉水、週四麵包）。</small></div></div>`;
+lab.querySelectorAll('[data-j]').forEach(b=>b.onclick=()=>{const {j,v}=b.dataset;S.judge[j]=+v;save();R.ask();lab.querySelector(`[data-j="${j}"][data-v="${v}"]`).focus({preventScroll:true})});lab.querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>{S.qk=b.dataset.q;save();R.ask();lab.querySelector(`[data-q=${S.qk}]`).focus({preventScroll:true})})};
+
+const TX=[19,22,24,21,17,26,28,23,20,25],TY=[14,12,20,13,15,22,25,15,16,17];
+const corr=(x,y)=>{const n=x.length,a=x.reduce((s,v)=>s+v)/n,b=y.reduce((s,v)=>s+v)/n;let p=0,q=0,r=0;x.forEach((v,i)=>{p+=(v-a)*(y[i]-b);q+=(v-a)**2;r+=(y[i]-b)**2});return p/Math.sqrt(q*r)};
+R.stats=()=>{lab.innerHTML=`<div class="two"><div><h3>平均數和中位數</h3><p>這是五天的鮮奶茶銷量。假設週五遇到校慶，拉高它看看。</p><label for="out">週五賣出 <span id="ov"></span> 杯</label><input id="out" type="range" min="20" max="200" value="${S.out}"><div class="cols" id="oc"></div><div class="nums" id="on"></div><p id="ot" aria-live="polite"></p></div>
+<div><h3>相關和樣本數</h3><p>另一份虛構資料：每天的氣溫，和礦泉水銷量。增加天數，看相關係數怎麼跳動。</p><label for="n">採用前 <span id="nv"></span> 天的資料</label><input id="n" type="range" min="3" max="10" value="${S.n}"><svg id="sc" viewBox="0 0 340 236" style="width:100%" role="img" aria-label="氣溫與礦泉水銷量散布圖"></svg><div class="nums" id="nn"></div><p>相關係數越接近 1 或 -1，兩者越同步。就算很接近 1，也只表示一起變動，不能證明誰造成誰。</p></div></div>`;
+const d1=()=>{const v=[32,30,35,28,S.out],s=[...v].sort((a,b)=>a-b),m=v.reduce((a,b)=>a+b)/5,mx=s[4];$('ov').textContent=S.out;$('oc').innerHTML=v.map((x,i)=>`<div>${x}<i style="height:${x/mx*170}px"></i>週${W[i]}</div>`).join('');$('on').innerHTML=[['平均數',m.toFixed(1)],['中位數',s[2]],['全距（最大減最小）',s[4]-s[0]]].map(x=>`<div>${x[0]}<b>${x[1]}</b></div>`).join('');const g=Math.abs(m-s[2]);$('ot').textContent=g>5?`平均數和中位數差了 ${g.toFixed(1)}，表示有極端值在拉動。只報平均數會誤導人。`:'兩個數字很接近，用哪一個描述平常的一天都可以。'};
+const d2=()=>{$('nv').textContent=S.n;const x=TX.slice(0,S.n),y=TY.slice(0,S.n),X=v=>40+(v-15)/15*285,Y=v=>200-(v-8)/20*185;$('sc').innerHTML=`<path d="M40 10V200H330" fill="none" stroke="var(--line)" stroke-width="2"/>${[15,20,25,30].map(v=>`<text x="${X(v)}" y="217" font-size="13" text-anchor="middle" fill="var(--ink)">${v}</text>`).join('')}${[10,20].map(v=>`<text x="32" y="${Y(v)+4}" font-size="13" text-anchor="end" fill="var(--ink)">${v}</text>`).join('')}<text x="330" y="233" font-size="13" text-anchor="end" fill="var(--ink)">氣溫（度）</text><text x="46" y="20" font-size="13" fill="var(--ink)">銷量（瓶）</text>${x.map((v,i)=>`<circle cx="${X(v)}" cy="${Y(y[i])}" r="8" fill="#ffd21f" stroke="var(--ink)" stroke-width="2"/>`).join('')}`;$('nn').innerHTML=`<div>相關係數<b>${corr(x,y).toFixed(2)}</b></div><div>樣本數<b>${S.n} 天</b></div>`};
+$('out').oninput=e=>{S.out=+e.target.value;save();d1()};$('n').oninput=e=>{S.n=+e.target.value;save();d2()};d1();d2()};
+
+const csv='編號,日期,商品,數量,單價\n'+clean.map(r=>[r.id,r.d,r.p,r.q,r.u].join()).join('\n');
+const tb=(h,a)=>`<div class="scroll"><table><thead><tr>${h.map(x=>`<th>${x}`).join('')}</tr></thead><tbody>${a.map(r=>'<tr>'+r.map(x=>`<td>${esc(x)}`).join('')+'</tr>').join('')}</tbody></table></div>`;
+const PY=[['import pandas as pd','載入資料分析工具 pandas，並取個短名 pd。',()=>'<p>沒有輸出是正常的。</p>','ModuleNotFoundError：環境沒有安裝 pandas。Google Colab 已內建。'],
+['df = pd.read_csv("sales.csv")','讀取檔案，存進名為 df 的表格。',()=>`<p>讀進 ${clean.length} 筆資料，前三筆：</p>`+tb(['編號','日期','商品','數量','單價'],clean.slice(0,3).map(r=>[r.id,r.d,r.p,r.q,r.u])),'FileNotFoundError：檔案還沒上傳，或檔名打錯。'],
+['df["金額"] = df["數量"] * df["單價"]','每一列的數量乘單價，新增「金額」欄。',()=>tb(['商品','數量','單價','金額'],clean.slice(0,4).map(r=>[r.p,r.q,r.u,r.a])),'KeyError：欄位名稱不符，常見原因是多了空格。'],
+['milk = df[df["商品"] == "鮮奶茶"]','只留下商品是鮮奶茶的列。',()=>tb(['日期','數量','金額'],clean.filter(r=>r.p=='鮮奶茶').map(r=>[r.d,r.q,r.a])),'比較要用兩個等號。只寫一個會出現 SyntaxError。'],
+['total = df.groupby("商品")["金額"].sum()','依商品分組，再把每組的金額加總。',()=>tb(['商品','金額'],by('p').map(x=>[x[0],nf(x[1])])),'漏掉 .sum() 就只有分組，看不到結果。'],
+['total = total.sort_values(ascending=False)','由大到小排序。',()=>tb(['商品','金額'],by('p').sort((a,b)=>b[1]-a[1]).map(x=>[x[0],nf(x[1])])),'沒有存回 total，排序結果就不會保留。'],
+['total.plot.bar()','把結果畫成長條圖。',()=>bars(by('p').sort((a,b)=>b[1]-a[1]),' 元'),'中文變成方框，是圖表字型不支援中文，需另外設定字型。']];
+R.python=()=>{const s=PY[S.step];lab.innerHTML=`<div class="two"><div><h3>程式</h3><pre tabindex="0">${PY.map((x,i)=>`<span class="${i==S.step?'on':''}" style="${i>S.step?'opacity:.55':''}">${esc(x[0])}</span>`).join('\n')}</pre><div class="row"><button id="pb" ${S.step?'':'disabled'}>上一步</button><button id="pn" class="main" ${S.step<6?'':'disabled'}>執行下一行</button><span>第 ${S.step+1}／7 行</span></div><p></p><p class="dim">這裡是逐步示範，結果由網頁算出，並未真的執行 Python。想親手跑，請複製資料存成 sales.csv，再上傳到 Google Colab。</p><div class="row"><button id="cc">複製練習資料</button><button id="cy">複製程式</button><span id="cf" aria-live="polite"></span></div></div><div><h3>${s[1]}</h3>${s[2]()}<div class="card" style="margin-top:18px"><b class="no">常見錯誤</b><p>${s[3]}</p></div></div></div>`;
+$('pb').onclick=()=>{S.step--;save();R.python();($('pb').disabled?$('pn'):$('pb')).focus({preventScroll:true})};$('pn').onclick=()=>{S.step++;save();R.python();($('pn').disabled?$('pb'):$('pn')).focus({preventScroll:true})};$('cc').onclick=()=>copy(csv,$('cf'));$('cy').onclick=()=>copy(PY.map(x=>x[0]).join('\n'),$('cf'))};
+
+R.sql=()=>{lab.innerHTML=`<div class="two"><div><h3>組合查詢</h3><label for="sw">只看哪項商品（WHERE）</label><select id="sw">${opt([['','全部商品'],...G.map(g=>[g[0],g[0]])],S.sw)}</select><p></p><label for="sg">怎麼分組（GROUP BY）</label><select id="sg">${opt([['none','不分組'],['p','每項商品'],['d','每一天'],['k','每個類別（合併商品表）']],S.sg)}</select><p></p><label for="so">怎麼排序（ORDER BY）</label><select id="so">${opt([['id','依原本順序'],['desc','金額由大到小'],['asc','金額由小到大']],S.so)}</select><p></p><h3>商品表</h3><p class="dim">銷售表沒有「類別」，要靠商品名稱和這張表合併。</p>${tb(['商品','類別'],G.map(g=>[g[0],g[2]]))}</div><div><h3>查詢語法</h3><pre id="sq" tabindex="0"></pre><div id="sr"></div><div class="card" style="margin-top:18px"><b>挑戰</b><p>找出營業額最高的類別，並讓它排在第一列。</p><p id="sf" class="fb" aria-live="polite"></p></div></div></div>`;
+const d=()=>{const N={p:'商品',d:'日期',k:'類別'},g=S.sg,j=g=='k';let a=clean.filter(r=>!S.sw||r.p==S.sw),q;const jn=j?'\nJOIN 商品表 ON 銷售.商品 = 商品表.商品':'',w=S.sw?`\nWHERE 銷售.商品 = '${S.sw}'`:'',col=g=='k'?'商品表.類別':'銷售.'+N[g],o=S.so=='id'?'':`\nORDER BY 金額 ${S.so=='desc'?'DESC':'ASC'}`;
+let rows;if(g=='none'){q=`SELECT 日期, 商品, 數量,\n       數量 * 單價 AS 金額\nFROM 銷售${w}${o}`;rows=a.map(r=>[r.d,r.p,r.q,r.a])}else{q=`SELECT ${col},\n       SUM(數量 * 單價) AS 金額\nFROM 銷售${jn}${w}\nGROUP BY ${col}${o}`;const m={};a.forEach(r=>m[r[g]]=(m[r[g]]||0)+r.a);rows=Object.entries(m)}
+if(S.so!='id')rows.sort((x,y)=>(S.so=='desc'?-1:1)*(x[x.length-1]-y[y.length-1]));$('sq').textContent=q+';';$('sr').innerHTML=tb(g=='none'?['日期','商品','數量','金額']:[N[g],'金額'],rows.map(r=>r.map((x,i)=>i==r.length-1?nf(x):x)))+`<small>共 ${rows.length} 列</small>`;
+const ok=j&&S.so=='desc'&&!S.sw;$('sf').className='fb '+(ok?'yes':'');$('sf').textContent=ok?`完成！${rows[0][0]}最高，共 ${nf(rows[0][1])} 元。`:'提示：類別在另一張表裡，排序也要調整。'};
+['sw','sg','so'].forEach(k=>$(k).onchange=e=>{S[k]=e.target.value;save();d()});d()};
+
+const KP={total:['總營業額',()=>nf(total)+' 元'],qty:['總銷量',()=>nf(qty)+' 份'],best:['營業額最高商品',()=>top1(by('p'))[0]],avg:['平均每日營業額',()=>nf(total/5)+' 元'],day:['營業額最高日',()=>'週'+W[D.indexOf(top1(by('d'))[0].slice(5))]],pend:['待確認資料',()=>'2 筆']};
+R.dash=()=>{lab.innerHTML=`<div class="two"><div><h3>選四個關鍵數字</h3><div class="row">${Object.entries(KP).map(([k,v])=>`<button data-kp="${k}" aria-pressed="${S.kpi.includes(k)}">${v[0]}</button>`).join('')}</div><p class="fb" id="kf" aria-live="polite"></p><label for="tr">趨勢要看</label><select id="tr">${opt([['a','每日營業額'],['q','每日銷量']],S.tr)}</select><p></p><label for="cmp">比較要看</label><select id="cmp">${opt([['p','各商品營業額'],['k','各類別營業額']],S.cmp)}</select><p></p><label for="th">警示：每日營業額低於 <span id="tv"></span> 元</label><input id="th" type="range" min="1200" max="2600" step="50" value="${S.th}"></div><div style="border:2px solid var(--line);padding:clamp(14px,2vw,24px)"><h3>福利社一週概況</h3><small>2026 年 12 月 14 日至 18 日</small><div id="db"></div></div></div>`;
+const d=()=>{$('tv').textContent=nf(S.th);$('kf').textContent=S.kpi.length==4?'':`目前選了 ${S.kpi.length} 個，剛好四個最容易看懂。`;const rev=by('d'),t=S.tr=='a'?rev:by('d',r=>r.q),m=Math.max(...t.map(x=>x[1])),low=rev.filter(x=>x[1]<S.th),wk=x=>'週'+W[D.indexOf(x[0].slice(5))];
+$('db').innerHTML=`<div class="nums">${S.kpi.map(k=>`<div>${KP[k][0]}<b>${KP[k][1]()}</b></div>`).join('')}</div><p class="${low.length?'no':'yes'}">${low.length?`警示：${low.map(wk).join('、')}低於 ${nf(S.th)} 元${low.some(x=>/1[67]$/.test(x[0]))?'。先別急著下結論：標 * 的日子少算了 1 筆，可能不是真的賣得差。':''}`:`每天都達到 ${nf(S.th)} 元`}</p><b>${S.tr=='a'?'每日營業額（元）':'每日銷量（份）'}</b><div class="cols">${t.map((x,i)=>`<div>${nf(x[1])}<i class="${rev[i][1]<S.th?'low':''}" style="height:${x[1]/m*165}px"></i>${wk(x)}${i==2||i==3?'*':''}</div>`).join('')}</div><p></p><b>${S.cmp=='p'?'各商品':'各類別'}營業額</b>${bars(by(S.cmp).sort((a,b)=>b[1]-a[1]),' 元')}<small>* 當天有 1 筆資料待確認，未列入計算，實際數字可能不同。</small>`};
+lab.querySelectorAll('[data-kp]').forEach(b=>b.onclick=()=>{const k=b.dataset.kp,i=S.kpi.indexOf(k);if(i>=0)S.kpi.splice(i,1);else if(S.kpi.length<4)S.kpi.push(k);else{$('kf').textContent='已經有四個了，先取消一個再換。';return}save();b.setAttribute('aria-pressed',i<0);d()});
+$('tr').onchange=e=>{S.tr=e.target.value;save();d()};$('cmp').onchange=e=>{S.cmp=e.target.value;save();d()};$('th').oninput=e=>{S.th=+e.target.value;save();d()};d()};
+
+let tick=0;
+R.report=()=>{const bp=top1(by('p')),bd=top1(by('d')),mw=by('p').find(x=>x[0]=='礦泉水'),dy='週'+W[D.indexOf(bd[0].slice(5))],F=[`${bp[0]}貢獻了 ${Math.round(bp[1]/total*100)}% 的營業額`,`${dy}營業額最高，達 ${nf(bd[1])} 元`,`礦泉水營業額最低，只有 ${nf(mw[1])} 元`],
+rec=S.rec||`下週先依${dy}的銷量準備${bp[0]}，觀察兩週再決定是否固定增加。`,mk=()=>`${F[S.head]}\n\n三個發現\n${F.map(x=>'・'+x).join('\n')}\n\n資料限制\n・只有五天的紀錄，不能代表整個學期\n・週三礦泉水、週四麵包各有 1 筆待確認，未列入計算\n\n建議\n${$('rec').value}`;
+const def=`這週最值得注意的是：${F[S.head]}。\n這週總營業額是 ${nf(total)} 元，其中${dy}最高。\n要提醒的是，資料只有五天，還有兩筆待確認，所以先不下長期結論。\n我的建議是：${rec}`;
+lab.innerHTML=`<div class="two"><div><h3>選一個當標題</h3><div class="opts">${F.map((x,i)=>`<button data-f="${i}" aria-pressed="${i==S.head}">${x}</button>`).join('')}</div><p></p><label for="rec">你的建議</label><textarea id="rec" rows="3">${esc(rec)}</textarea><p></p><h3>一頁報告</h3><div class="prompt" id="rp"></div><button id="rc" class="main">複製報告</button> <span id="rf" aria-live="polite"></span></div><div><h3>兩分鐘講稿</h3><label for="talk">改成你自己的說法</label><textarea id="talk" rows="11">${esc(S.talk||def)}</textarea><p id="tl"></p><h3>練習計時</h3><div class="nums"><div>剩餘時間<b id="tm">2:00</b></div></div><div class="row"><button id="ts" class="main">開始</button><button id="tz">重設</button></div></div></div>`;
+let left=120;const d=()=>{$('rp').textContent=mk();const n=$('talk').value.replace(/\s/g,'').length,s=Math.round(n/4);$('tl').textContent=`共 ${n} 字，以每秒約 4 字估計，約 ${Math.floor(s/60)} 分 ${s%60} 秒。${s>120?'超過兩分鐘了，刪掉過程，留下結論。':''}`},sh=()=>$('tm').textContent=Math.floor(left/60)+':'+String(left%60).padStart(2,'0'),stop=()=>{clearInterval(tick);tick=0;$('ts').textContent='開始'};
+lab.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{S.head=+b.dataset.f;save();clearInterval(tick);tick=0;R.report();lab.querySelector(`[data-f="${S.head}"]`).focus({preventScroll:true})});
+$('rec').oninput=e=>{S.rec=e.target.value;save();d()};$('talk').oninput=e=>{S.talk=e.target.value;save();d()};$('rc').onclick=()=>copy(mk(),$('rf'));
+$('ts').onclick=()=>{if(tick)return stop();if(!left)left=120;const end=Date.now()+left*1000;$('ts').textContent='暫停';tick=setInterval(()=>{left=Math.max(0,Math.ceil((end-Date.now())/1000));sh();if(!left)stop()},250)};$('tz').onclick=()=>{stop();left=120;sh()};d()};
+
+/* 教案 */
+$('time').innerHTML=[[5,'暖身','全班一起玩首頁的找錯。'],[25,'清理資料','兩人討論五個決定，說明為什麼不能猜。'],[15,'問對問題','判斷哪些問題答得出來，再寫一個自己的問題。'],[20,'看懂統計','拉動銷量，比較平均數和中位數。'],[30,'組儀表板','選四個數字，向隔壁組說明取捨。'],[20,'兩分鐘報告','每組上台，其他人找出報告中的限制。'],[5,'回饋','寫下一個今天學到、一個還想知道的。']].map(x=>`<b>${x[0]} 分</b><div><p><strong>${x[1]}</strong></p><p>${x[2]}</p></div>`).join('');
+$('rub').innerHTML=[['資料判斷','能說明每個處理決定的理由','能找到錯誤，但理由不完整','直接刪除或猜測數值'],['證據使用','結論都有數字，並說明限制','有數字，但沒提到限制','結論找不到依據'],['表達','一句話說清結論和建議','有結論，建議不夠具體','只描述過程']].map(x=>`<div class="card"><b>${x[0]}</b><table>${['優良','達標','待加強'].map((t,i)=>`<tr><th style="width:5em">${t}<td>${x[i+1]}</tr>`).join('')}</table></div>`).join('');
+
+/* 共用 */
+let at=null;const drawPrompt=()=>{if(at)$('pt').textContent=at.p()};
+const nav=()=>{const h=location.hash.slice(1)||'home';$('nav').innerHTML=[['home','首頁'],...L.map(l=>[l.k,l.n]),['teach','教案']].map(x=>`<a href="#${x[0]}" class="${S.done[x[0]]?'done':''}" ${x[0]==h?'aria-current="page"':''}>${x[1]}</a>`).join('');const n=L.filter(l=>S.done[l.k]).length,nx=L.find(l=>!S.done[l.k]);$('prog').textContent=n?`已完成 ${n}／8 課`:'';$('go').textContent=!n?'從第一課開始':nx?'繼續：'+nx.n:'重看第一課';$('go').href='#'+(nx||L[0]).k;$('path').innerHTML=L.map((l,i)=>`<li><a href="#${l.k}"><b>${i+1}　${l.n}${S.done[l.k]?' ✓':''}</b>${l.g}</a></li>`).join('')};
+const quiz=()=>{$('qq').textContent=at.q;$('qf').textContent=S.done[at.k]?'這課已完成。':'';$('qf').className='fb yes';$('qo').innerHTML=at.o.map((x,i)=>`<button data-i="${i}">${esc(x)}</button>`).join('')};
+$('qo').onclick=e=>{const b=e.target.closest('button');if(!b)return;const ok=+b.dataset.i==at.a;b.className=ok?'good':'bad';$('qf').className='fb '+(ok?'yes':'no');$('qf').textContent=ok?'答對了。'+at.w:'不是這個，再試一次。';if(ok){S.done[at.k]=1;save();nav()}};
+$('copyp').onclick=()=>copy(at.p(),$('copyf'));
+const route=(e)=>{clearInterval(tick);tick=0;const h=location.hash.slice(1),i=L.findIndex(l=>l.k==h);at=L[i]||null;$('home').hidden=!!at||h=='teach';$('teach').hidden=h!='teach';$('lesson').hidden=!at;if(at){$('lt').textContent=`第 ${i+1} 課　${at.n}`;$('lg').textContent=at.g;R[h]();quiz();drawPrompt();const a=L[i-1],b=L[i+1];$('foot').innerHTML=`<a href="#${a?a.k:'home'}">← ${a?a.n:'首頁'}</a><a href="#${b?b.k:'teach'}">${b?'下一課：'+b.n:'看教案'} →</a>`}nav();const c=$('nav').querySelector('[aria-current]');if(c)$('nav').scrollLeft=c.offsetLeft-60;if(e){scrollTo(0,0);if(at)$('lt').focus({preventScroll:true})}};
+let arm=0;$('reset').onclick=()=>{if(!arm){arm=setTimeout(()=>{arm=0;$('reset').textContent='清除學習進度'},4000);$('reset').textContent='再按一次確定清除';return}clearTimeout(arm);arm=0;S=init();save();$('reset').textContent='已清除';drawHunt();$('huntfb').textContent='點一下你覺得不對勁的格子。';route()};
+addEventListener('hashchange',route);drawHunt();route();
+}
+</script>
+</body>
+</html>

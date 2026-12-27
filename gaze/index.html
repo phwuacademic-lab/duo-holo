@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>視線分析器</title>
+<meta name="description" content="上傳一段有人臉的影片，工具會推算畫面中人物的視線方向，畫出準心、視線線、眼睛特寫、眼球移動曲線和時間軸。可以設定慢動作起點和暫停點，匯出成短影片。外觀像一個白色卡片式的眼動追蹤分析介面。">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#eef0f3,#111418);--card:light-dark(#fff,#1b1f25);--ink:light-dark(#15181d,#e9ecf1);--mut:light-dark(#5d6470,#9aa3af);--line:light-dark(#d9dde3,#2c323b);--blue:#2f5bd3;--org:#e8742c}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 -apple-system,"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif;overflow-x:clip}
+button,select,input{font:inherit;color:inherit}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{max-width:1240px;margin:0 auto;padding:22px 16px 6px}
+h1{font-size:clamp(32px,6vw,46px);line-height:1.05;margin:0 0 6px;letter-spacing:-.01em}
+header p{margin:0;color:var(--mut);max-width:68ch}
+main{max-width:1240px;margin:0 auto;padding:12px 16px 40px;display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:18px;align-items:start}
+@media(max-width:860px){main{grid-template-columns:minmax(0,1fr)}}
+#stage{position:relative;border-radius:22px;overflow:hidden;background:#eef0f3;box-shadow:0 1px 0 var(--line)}
+#cv{display:block;width:100%;height:auto;touch-action:manipulation;cursor:pointer}
+#vid{position:absolute;left:0;top:0;width:2px;height:2px;opacity:0;pointer-events:none}
+#drop{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none}
+</style>
+<header>
+  <h1>視線分析器</h1>
+  <p>上傳一段有人臉的影片，推算人物看向哪裡，畫出準心、視線線、眼睛特寫和眼球移動曲線，再匯出成短影片。</p>
+</header>
+<main>
+  <section>
+    <div id="stage">
+      <canvas id="cv" width="1080" height="1180" aria-label="視線分析畫面"></canvas>
+      <video id="vid" playsinline muted preload="auto"></video>
+    </div>
+  </section>
+
+<style>
+aside{display:grid;gap:14px}
+.box{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px}
+.box h2{font-size:17px;margin:0 0 10px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.btn{min-height:44px;padding:0 16px;border-radius:12px;border:1px solid var(--line);background:var(--card);cursor:pointer;font-weight:600}
+.btn.pri{background:var(--blue);border-color:var(--blue);color:#fff}
+.btn.on{outline:2px solid var(--org);outline-offset:1px}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--org);outline-offset:2px}
+label.f{display:grid;gap:4px;font-size:14px;color:var(--mut);margin-top:10px}
+label.f b{color:var(--ink);font-weight:600}
+input[type=range]{width:100%;accent-color:var(--blue);min-height:32px}
+select,input[type=text]{min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--card);padding:0 12px;font-size:16px}
+#file{position:absolute;opacity:0;width:1px;height:1px;pointer-events:none}
+.bar{height:8px;border-radius:8px;background:var(--line);overflow:hidden;margin-top:10px}
+.bar i{display:block;height:100%;width:0;background:var(--blue)}
+#msg{font-size:14px;color:var(--mut);margin:8px 0 0;min-height:1.4em}
+.note{font-size:13px;color:var(--mut);margin:8px 0 0}
+#out{display:none;margin-top:12px}
+#out video{width:100%;border-radius:12px;background:#000}
+.chk{display:flex;gap:8px;align-items:center;min-height:44px;font-size:15px}
+.chk input{width:20px;height:20px;accent-color:var(--blue)}
+</style>
+  <aside>
+    <div class="box">
+      <h2>1. 選影片並分析</h2>
+      <div class="row">
+        <label class="btn pri" for="file">選擇影片</label>
+        <input id="file" type="file" accept="video/*">
+        <button class="btn" id="go" disabled>開始分析</button>
+        <select id="fps" aria-label="分析密度">
+          <option value="10">每秒 10 格（快）</option>
+          <option value="15" selected>每秒 15 格</option>
+          <option value="30">每秒 30 格（細）</option>
+        </select>
+      </div>
+      <div class="bar"><i id="prog"></i></div>
+      <p id="msg">還沒有影片。建議用 15 秒以內、臉部清楚的片段。</p>
+    </div>
+
+    <div class="box">
+      <h2>2. 調整視線</h2>
+      <div class="row">
+        <select id="who" aria-label="追蹤對象">
+          <option value="big">追蹤：最大的臉</option>
+          <option value="left">追蹤：左邊的人</option>
+          <option value="right">追蹤：右邊的人</option>
+        </select>
+        <button class="btn" id="cal">點畫面校正</button>
+        <button class="btn" id="uncal">清除校正</button>
+      </div>
+      <p class="note">校正：暫停在一格，按「點畫面校正」，再點這一格人物正在看的位置。之後的視線會以這一格為基準移動。</p>
+      <label class="f"><span><b>靈敏度</b> <span id="sensv"></span></span><input id="sens" type="range" min="0.3" max="4" step="0.1" value="1.6"></label>
+      <label class="f"><span><b>眼球權重</b> <span id="irisv"></span></span><input id="iris" type="range" min="0" max="4" step="0.1" value="1.5"></label>
+      <label class="f"><span><b>平滑</b> <span id="smv"></span></span><input id="sm" type="range" min="0" max="8" step="1" value="3"></label>
+      <label class="f"><b>左下角來源標示</b><input id="src" type="text" placeholder="例如：自己拍攝 / 2026 校慶" maxlength="40"></label>
+    </div>
+
+    <div class="box">
+      <h2>3. 節奏與匯出</h2>
+      <div class="row">
+        <button class="btn" id="play">播放</button>
+        <button class="btn" id="slow">⅓ 倍慢動作</button>
+        <button class="btn" id="prev" aria-label="上一格">‹ 上一格</button>
+        <button class="btn" id="next" aria-label="下一格">下一格 ›</button>
+      </div>
+      <div class="row" style="margin-top:8px">
+        <button class="btn" id="mslow">設為慢動作起點</button>
+        <button class="btn" id="mstop">設為暫停點</button>
+        <button class="btn" id="mclr">清除節奏</button>
+      </div>
+      <p class="note" id="marks">沒設節奏時，匯出會用 1 倍速播完整段。</p>
+      <label class="chk"><input type="checkbox" id="aud" checked> 包含聲音</label>
+      <button class="btn pri" id="rec" disabled>匯出影片</button>
+      <div id="out"><video id="outv" controls playsinline></video><p class="note">如果沒有跳出下載，可以長按或右鍵這段影片另存。</p></div>
+      <p class="note">視線是用頭部角度和瞳孔位置推算的，不是眼動儀量測，所以畫面標成「模擬視線」。</p>
+    </div>
+  </aside>
+</main>
+
+<script src="mp/face_mesh.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const cv=$('cv'),cx=cv.getContext('2d'),vid=$('vid');
+const BLUE='#2f5bd3',ORG='#e8742c',BG='#eef0f3';
+const FONT='-apple-system,"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif';
+const MONO='ui-monospace,Menlo,Consolas,monospace';
+const S={loaded:false,analyzed:false,fps:15,frames:[],ser:[],thumbs:[],cal:null,calMode:false,slow:false,mk:{slow:null,stop:null},rec:null,hold:0,L:{}};
+let fm=null,pend=null;
+
+/* ---------- 版面 ---------- */
+function layout(){
+  const W=1080,p=26,vw=vid.videoWidth||16,vh=vid.videoHeight||9;
+  let w=W-2*p,h=Math.round(w*vh/vw);
+  if(h>1200)h=1200;
+  const vy=p,py=vy+h+18,ph=300,ty=py+ph+18,th=108,H=ty+th+p;
+  const ew=Math.round((W-2*p-18)*0.37);
+  S.L={W,H,p,v:{x:p,y:vy,w,h},eye:{x:p,y:py,w:ew,h:ph},ch:{x:p+ew+18,y:py,w:W-2*p-ew-18,h:ph},tl:{x:p,y:ty,w:W-2*p,h:th}};
+  if(cv.width!==W||cv.height!==H){cv.width=W;cv.height=H}
+}
+function rr(x,y,w,h,r){cx.beginPath();cx.roundRect(x,y,w,h,r)}
+function card(b){cx.save();cx.shadowColor='rgba(20,30,50,.10)';cx.shadowBlur=18;cx.shadowOffsetY=4;cx.fillStyle='#fff';rr(b.x,b.y,b.w,b.h,24);cx.fill();cx.restore()}
+function pill(x,y,txt,dark,right){cx.font='600 22px '+FONT;const w=cx.measureText(txt).width+28;const X=right?x-w:x;cx.fillStyle=dark?'rgba(20,22,28,.62)':'#f0f2f5';rr(X,y,w,38,19);cx.fill();cx.fillStyle=dark?'#fff':'#3b4250';cx.textBaseline='middle';cx.fillText(txt,X+14,y+20);return w}
+
+/* ---------- 取得某時間點的視線資料 ---------- */
+function at(t){
+  const n=S.ser.length;if(!n)return null;
+  const f=Math.max(0,Math.min(n-1,t*S.fps)),i=Math.floor(f),j=Math.min(n-1,i+1),k=f-i,a=S.ser[i],b=S.ser[j];
+  if(!a||!b)return a||b;
+  const o={};for(const key in a)o[key]=a[key]+(b[key]-a[key])*k;return o;
+}
+function endPoint(d){
+  const vw=vid.videoWidth,sens=+$('sens').value;
+  if(S.cal){return{x:d.ox+S.cal.vx+(d.dx-S.cal.dx)*vw*sens,y:d.oy+S.cal.vy+(d.dy-S.cal.dy)*vw*sens}}
+  return{x:d.ox+d.dx*vw*sens,y:d.oy+d.dy*vw*sens};
+}
+function clipTo(o,e,W,H){ // 讓線段停在畫面邊緣內
+  let t=1;const dx=e.x-o.x,dy=e.y-o.y,m=8;
+  if(e.x<m)t=Math.min(t,(m-o.x)/dx);if(e.x>W-m)t=Math.min(t,(W-m-o.x)/dx);
+  if(e.y<m)t=Math.min(t,(m-o.y)/dy);if(e.y>H-m)t=Math.min(t,(H-m-o.y)/dy);
+  t=Math.max(0,t);return{x:o.x+dx*t,y:o.y+dy*t};
+}
+
+/* ---------- 繪製 ---------- */
+function reticle(x,y,r,big){
+  cx.save();cx.strokeStyle='#fff';cx.fillStyle='#fff';cx.shadowColor='rgba(0,0,0,.45)';cx.shadowBlur=6;
+  cx.lineWidth=3;cx.beginPath();cx.arc(x,y,r,0,7);cx.stroke();
+  if(big){cx.fillStyle='rgba(255,255,255,.22)';cx.beginPath();cx.arc(x,y,r,0,7);cx.fill();cx.fillStyle='#fff';cx.lineWidth=2.5;cx.beginPath();cx.arc(x,y,r*.55,0,7);cx.stroke();
+    for(const [a,b] of [[0,-1],[0,1],[-1,0],[1,0]]){cx.beginPath();cx.moveTo(x+a*r,y+b*r);cx.lineTo(x+a*(r+9),y+b*(r+9));cx.stroke()}}
+  cx.beginPath();cx.arc(x,y,big?5:4.5,0,7);cx.fill();
+  if(big){cx.fillStyle='#c0392b';cx.beginPath();cx.arc(x,y,2.4,0,7);cx.fill()}
+  cx.restore();
+}
+function drawVideo(d){
+  const v=S.L.v;cx.save();rr(v.x,v.y,v.w,v.h,22);cx.clip();
+  cx.fillStyle='#1c2230';cx.fillRect(v.x,v.y,v.w,v.h);
+  if(S.loaded)cx.drawImage(vid,v.x,v.y,v.w,v.h);
+  else{cx.fillStyle='#c8cfdb';cx.font='600 34px '+FONT;cx.textAlign='center';cx.textBaseline='middle';cx.fillText('選一支影片開始',v.x+v.w/2,v.y+v.h/2);cx.textAlign='left'}
+  if(d&&S.analyzed){
+    const s=v.w/vid.videoWidth,o={x:v.x+d.ox*s,y:v.y+d.oy*s},e0=endPoint(d);
+    let e={x:v.x+e0.x*s,y:v.y+e0.y*s};e=clipTo(o,e,v.x+v.w,v.y+v.h);e.x=Math.max(v.x+8,e.x);e.y=Math.max(v.y+8,e.y);
+    cx.save();cx.strokeStyle='rgba(255,255,255,.95)';cx.lineWidth=3;cx.shadowColor='rgba(0,0,0,.4)';cx.shadowBlur=5;
+    cx.beginPath();cx.moveTo(o.x,o.y);cx.lineTo(e.x,e.y);cx.stroke();
+    const L=Math.hypot(e.x-o.x,e.y-o.y)||1,nx=-(e.y-o.y)/L,ny=(e.x-o.x)/L;
+    for(const q of [.25,.5,.75]){const px=o.x+(e.x-o.x)*q,py=o.y+(e.y-o.y)*q;cx.beginPath();cx.moveTo(px-nx*8,py-ny*8);cx.lineTo(px+nx*8,py+ny*8);cx.stroke()}
+    cx.restore();reticle(o.x,o.y,13,false);reticle(e.x,e.y,24,true);
+  }
+  // 標示
+  const st=statusText();pill(v.x+18,v.y+18,st,true);
+  const src=$('src').value.trim();if(src){cx.font='600 19px '+FONT;cx.fillStyle='rgba(255,255,255,.9)';cx.textBaseline='alphabetic';cx.shadowColor='rgba(0,0,0,.5)';cx.shadowBlur=4;cx.fillText(src,v.x+20,v.y+v.h-22);cx.shadowBlur=0}
+  pill(v.x+v.w-18,v.y+v.h-56,'模擬視線',true,true);
+  if(S.calMode){cx.fillStyle='rgba(232,116,44,.9)';rr(v.x+v.w/2-210,v.y+18,420,44,22);cx.fill();cx.fillStyle='#fff';cx.font='700 22px '+FONT;cx.textAlign='center';cx.textBaseline='middle';cx.fillText('點人物正在看的位置',v.x+v.w/2,v.y+41);cx.textAlign='left'}
+  cx.restore();
+}
+function statusText(){
+  if(vid.paused||S.hold)return 'Ⅱ 已暫停';
+  return vid.playbackRate<0.9?'▶ ⅓×':'▶ 1×';
+}
+function drawEye(d){
+  const b=S.L.eye;card(b);
+  cx.fillStyle='#15181d';cx.font='700 28px '+FONT;cx.textBaseline='alphabetic';cx.fillText('眼睛特寫',b.x+22,b.y+46);
+  pill(b.x+b.w-18,b.y+20,'3.0×',false,true);
+  const ix=b.x+18,iy=b.y+70,iw=b.w-36,ih=b.h-88;
+  cx.save();rr(ix,iy,iw,ih,16);cx.clip();cx.fillStyle='#2a3140';cx.fillRect(ix,iy,iw,ih);
+  if(S.loaded&&d&&S.analyzed){
+    const sw=d.ew*3.4,sh=sw*ih/iw,sx=d.ex-sw/2,sy=d.ey-sh/2;
+    cx.drawImage(vid,sx,sy,sw,sh,ix,iy,iw,ih);
+    const k=iw/sw,tx=ix+(d.irx-sx)*k,ty=iy+(d.iry-sy)*k,g=Math.max(14,d.ew*k*0.16);
+    cx.fillStyle='#fff';cx.shadowColor='rgba(0,0,0,.5)';cx.shadowBlur=4;
+    cx.beginPath();cx.moveTo(tx-9,ty-g-14);cx.lineTo(tx+9,ty-g-14);cx.lineTo(tx,ty-g-3);cx.fill();
+    cx.beginPath();cx.moveTo(tx-9,ty+g+14);cx.lineTo(tx+9,ty+g+14);cx.lineTo(tx,ty+g+3);cx.fill();
+  }
+  cx.restore();
+}
+function drawChart(t){
+  const b=S.L.ch;card(b);
+  cx.fillStyle='#15181d';cx.font='700 28px '+FONT;cx.textBaseline='alphabetic';cx.fillText('眼球移動',b.x+24,b.y+46);
+  cx.font='500 21px '+FONT;let lx=b.x+b.w-24;
+  for(const [txt,c] of [['垂直',ORG],['水平',BLUE]]){const w=cx.measureText(txt).width;cx.fillStyle='#3b4250';cx.fillText(txt,lx-w,b.y+44);cx.fillStyle=c;cx.beginPath();cx.arc(lx-w-14,b.y+37,7,0,7);cx.fill();lx-=w+44}
+  const gx=b.x+22,gy=b.y+70,gw=b.w-44,gh=b.h-92;
+  cx.strokeStyle='#e6e9ee';cx.lineWidth=1.5;
+  for(let i=0;i<=8;i++){cx.beginPath();cx.moveTo(gx+gw*i/8,gy);cx.lineTo(gx+gw*i/8,gy+gh);cx.stroke()}
+  for(let i=0;i<=4;i++){cx.beginPath();cx.moveTo(gx,gy+gh*i/4);cx.lineTo(gx+gw,gy+gh*i/4);cx.stroke()}
+  const n=S.ser.length;if(!S.analyzed||n<2)return;
+  const dur=vid.duration||n/S.fps,cur=Math.min(1,t/dur);
+  for(const [key,c,band] of [['dx',BLUE,[0.06,0.5]],['dy',ORG,[0.42,0.94]]]){
+    let mn=Infinity,mx=-Infinity;for(const s of S.ser){if(s){mn=Math.min(mn,s[key]);mx=Math.max(mx,s[key])}}
+    const rg=(mx-mn)||1,Y=v=>gy+gh*(band[0]+(1-(v-mn)/rg)*(band[1]-band[0]));
+    const path=(from,to)=>{cx.beginPath();let st=false;for(let i=from;i<=to;i++){const s=S.ser[i];if(!s)continue;const X=gx+gw*i/(n-1),yy=Y(s[key]);st?cx.lineTo(X,yy):cx.moveTo(X,yy);st=true}cx.stroke()};
+    const ci=Math.round(cur*(n-1));
+    cx.lineWidth=4;cx.lineJoin='round';cx.strokeStyle=c;cx.globalAlpha=.3;path(ci,n-1);cx.globalAlpha=1;path(0,ci);
+    const d=at(t);if(d){cx.fillStyle=c;cx.strokeStyle='#fff';cx.lineWidth=3;cx.beginPath();cx.arc(gx+gw*cur,Y(d[key]),8,0,7);cx.fill();cx.stroke()}
+  }
+  cx.strokeStyle='#9aa3af';cx.lineWidth=2;cx.beginPath();cx.moveTo(gx+gw*cur,gy);cx.lineTo(gx+gw*cur,gy+gh);cx.stroke();
+}
+function drawTL(t){
+  const b=S.L.tl;card(b);const cy=b.y+b.h/2;
+  // 按鈕
+  cx.fillStyle='#15181d';const bx=b.x+30;
+  cx.fillRect(bx,cy-13,4,26);cx.beginPath();cx.moveTo(bx+26,cy-13);cx.lineTo(bx+6,cy);cx.lineTo(bx+26,cy+13);cx.fill();
+  cx.beginPath();cx.arc(bx+80,cy,30,0,7);cx.fill();cx.fillStyle='#fff';
+  if(vid.paused||S.hold){cx.beginPath();cx.moveTo(bx+71,cy-14);cx.lineTo(bx+95,cy);cx.lineTo(bx+71,cy+14);cx.fill()}else{cx.fillRect(bx+69,cy-13,7,26);cx.fillRect(bx+84,cy-13,7,26)}
+  cx.fillStyle='#15181d';cx.beginPath();cx.moveTo(bx+132,cy-13);cx.lineTo(bx+152,cy);cx.lineTo(bx+132,cy+13);cx.fill();cx.fillRect(bx+154,cy-13,4,26);
+  cx.font='600 24px '+MONO;cx.textBaseline='middle';cx.fillText(t.toFixed(2)+'s',bx+180,cy+1);
+  const n=S.ser.length||1,fi=Math.min(n,Math.round(t*S.fps)+1);
+  const ft='F '+String(S.analyzed?fi:0).padStart(3,'0')+' / '+String(S.analyzed?n:0).padStart(3,'0');
+  cx.font='500 22px '+MONO;const fw=cx.measureText(ft).width;cx.fillStyle='#3b4250';cx.fillText(ft,b.x+b.w-24-fw,cy+1);
+  const sx=bx+290,sw=b.x+b.w-24-fw-24-sx,sh=58,sy=cy-sh/2;S.L.strip={x:sx,y:sy,w:sw,h:sh};
+  cx.save();rr(sx,sy,sw,sh,10);cx.clip();cx.fillStyle='#d9dde3';cx.fillRect(sx,sy,sw,sh);
+  const k=S.thumbs.length;for(let i=0;i<k;i++){const x0=sx+sw*i/k,w0=sw/k;const th=S.thumbs[i];const r=Math.max(w0/th.width,sh/th.height);const dw=th.width*r,dh=th.height*r;cx.drawImage(th,x0+(w0-dw)/2,sy+(sh-dh)/2,dw,dh);cx.fillStyle='rgba(255,255,255,.7)';cx.fillRect(x0,sy,1.5,sh)}
+  cx.restore();
+  const dur=vid.duration||1,px=sx+sw*Math.min(1,t/dur);
+  cx.fillStyle='#fff';cx.strokeStyle='#15181d';cx.lineWidth=2.5;rr(px-6,sy-8,12,sh+16,6);cx.fill();cx.stroke();
+}
+function draw(){
+  layout();const L=S.L,t=vid.currentTime||0;
+  cx.fillStyle=BG;cx.fillRect(0,0,L.W,L.H);
+  const d=at(t);drawVideo(d);drawEye(d);drawChart(t);drawTL(t);
+}
+function loop(){tick();draw();requestAnimationFrame(loop)}
+
+/* ---------- 分析 ---------- */
+function pts(lm,i){return{x:lm[i].x*vid.videoWidth,y:lm[i].y*vid.videoHeight}}
+function dist(a,b){return Math.hypot(a.x-b.x,a.y-b.y)}
+function eye(lm,c1,c2,u,l,ir){
+  const A=pts(lm,c1),B=pts(lm,c2),U=pts(lm,u),D=pts(lm,l),I=pts(lm,ir),w=dist(A,B)||1;
+  const mx=(A.x+B.x)/2,my=(A.y+B.y)/2;
+  return{w,x:mx,y:my,irx:I.x,iry:I.y,h:(I.x-mx)/w,v:(I.y-(U.y+D.y)/2)/w,open:dist(U,D)/w};
+}
+function faceData(lm){
+  const a=eye(lm,33,133,159,145,468),b=eye(lm,362,263,386,374,473);
+  const cl=pts(lm,234),cr=pts(lm,454),nose=pts(lm,1),chin=pts(lm,152);
+  const fw=dist(cl,cr)||1,mid=(cl.x+cr.x)/2,ey=(a.y+b.y)/2;
+  const big=a.w>=b.w?a:b,ws=a.w+b.w;
+  return{cx:mid,size:fw,ox:big.x,oy:big.y,ew:big.w,ex:(a.x+b.x)/2,ey,irx:big.irx,iry:big.iry,
+    h:(a.h*a.w+b.h*b.w)/ws,v:(a.v*a.w+b.v*b.w)/ws,open:(a.open*a.w+b.open*b.w)/ws,
+    yaw:(nose.x-mid)/fw,pitch:(nose.y-ey)/Math.max(1,chin.y-ey)};
+}
+async function initFM(){
+  if(fm)return;
+  const blobOf=async(p,type)=>{const s=await (await fetch(p)).text();const bin=atob(s.trim()),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);return URL.createObjectURL(new Blob([u],{type}))};
+  const map={'face_mesh.binarypb':await blobOf('mp/graph.b64.txt','application/octet-stream'),
+    'face_mesh_solution_packed_assets.data':await blobOf('mp/assets.b64.txt','application/octet-stream'),
+    'face_mesh_solution_simd_wasm_bin.data':URL.createObjectURL(new Blob([]))};
+  fm=new FaceMesh({locateFile:f=>map[f]||('mp/'+f)});
+  fm.setOptions({maxNumFaces:2,refineLandmarks:true,minDetectionConfidence:.5,minTrackingConfidence:.5,selfieMode:false});
+  fm.onResults(r=>{if(pend){const p=pend;pend=null;p(r.multiFaceLandmarks||[])}});
+  await fm.initialize();
+}
+function seek(t){return new Promise(res=>{const on=()=>{vid.removeEventListener('seeked',on);res()};vid.addEventListener('seeked',on);vid.currentTime=t})}
+const work=document.createElement('canvas'),wx=work.getContext('2d');
+async function analyze(){
+  const go=$('go');go.disabled=true;$('rec').disabled=true;S.analyzed=false;S.cal=null;
+  try{
+    msg('載入臉部模型中…第一次約需 10 秒。');await initFM();
+    S.fps=+$('fps').value;vid.pause();vid.muted=true;
+    const dur=vid.duration,n=Math.max(2,Math.floor(dur*S.fps)),sc=Math.min(1,640/vid.videoWidth);
+    work.width=Math.round(vid.videoWidth*sc);work.height=Math.round(vid.videoHeight*sc);
+    S.frames=[];S.thumbs=[];const tk=12,tset=new Set([...Array(tk)].map((_,i)=>Math.floor(i*(n-1)/(tk-1))));
+    for(let i=0;i<n;i++){
+      await seek(Math.min(dur-0.01,i/S.fps+0.001));
+      wx.drawImage(vid,0,0,work.width,work.height);
+      const faces=await new Promise(res=>{pend=res;fm.send({image:work})});
+      S.frames.push(faces.map(faceData));
+      if(tset.has(i)){const c=document.createElement('canvas');c.width=160;c.height=Math.round(160*vid.videoHeight/vid.videoWidth);c.getContext('2d').drawImage(vid,0,0,c.width,c.height);S.thumbs.push(c)}
+      if(i%3===0){$('prog').style.width=(100*i/n).toFixed(1)+'%';msg('分析中… '+(i+1)+' / '+n+' 格')}
+    }
+    $('prog').style.width='100%';
+    const hit=S.frames.filter(f=>f.length).length;
+    if(!hit){msg('這段影片找不到人臉。換一段臉比較大、比較正面的影片試試。');return}
+    S.analyzed=true;build();await seek(0);
+    msg('完成：'+n+' 格中有 '+hit+' 格找到人臉。按播放看看，或暫停後校正視線。');
+    $('rec').disabled=false;
+  }catch(e){console.error(e);msg('分析失敗：'+(e&&e.message||e)+'。請重新整理頁面再試。')}
+  finally{go.disabled=false}
+}
+function build(){
+  const who=$('who').value,iw=+$('iris').value,sm=+$('sm').value;
+  const pick=fs=>{if(!fs.length)return null;let b=fs[0];for(const f of fs){if(who==='big'?f.size>b.size:who==='left'?f.cx<b.cx:f.cx>b.cx)b=f}return b};
+  let raw=S.frames.map(pick);
+  // 補洞：用最近一格
+  let last=raw.find(Boolean);raw=raw.map(r=>r?(last=r):last);
+  for(let i=raw.length-1,nx=null;i>=0;i--){if(raw[i])nx=raw[i];else raw[i]=nx}
+  const med=k=>{const a=raw.map(r=>r[k]).sort((x,y)=>x-y);return a[a.length>>1]};
+  const mp=med('pitch'),mo=med('open');
+  let ser=raw.map(r=>({ox:r.ox,oy:r.oy,ew:r.ew,ex:r.ex,ey:r.ey,irx:r.irx,iry:r.iry,
+    dx:r.yaw*1.2+r.h*iw,dy:(r.pitch-mp)*2+r.v*iw+(mo-r.open)*0.8}));
+  if(sm>0){const keys=Object.keys(ser[0]);ser=ser.map((_,i)=>{const o={};for(const k of keys){let s=0,c=0;for(let j=i-sm;j<=i+sm;j++){if(ser[j]){s+=ser[j][k];c++}}o[k]=s/c}return o})}
+  S.ser=ser;
+}
+
+/* ---------- 播放與節奏 ---------- */
+function tick(){
+  if(S.hold){if(performance.now()>S.hold){S.hold=0;if(S.rec)stopRec()}return}
+  if(!S.rec||vid.paused)return;
+  const t=vid.currentTime;
+  if(S.mk.stop!=null&&t>=S.mk.stop){vid.pause();S.hold=performance.now()+1600;return}
+  if(S.mk.slow!=null)vid.playbackRate=t>=S.mk.slow?1/3:1;
+}
+function setRate(){vid.playbackRate=S.slow?1/3:1;$('slow').classList.toggle('on',S.slow)}
+function togglePlay(){if(!S.loaded||S.rec)return;if(vid.paused){vid.muted=false;setRate();vid.play().catch(()=>{vid.muted=true;vid.play()})}else vid.pause()}
+function step(k){if(!S.loaded||S.rec)return;vid.pause();vid.currentTime=Math.max(0,Math.min(vid.duration-0.01,vid.currentTime+k/S.fps))}
+function marks(){const f=v=>v==null?'未設':v.toFixed(2)+' 秒';$('marks').textContent='慢動作起點：'+f(S.mk.slow)+'，暫停點：'+f(S.mk.stop)+'。匯出時會在暫停點停 1.6 秒後結束。'}
+function msg(s){$('msg').textContent=s}
+
+/* ---------- 匯出 ---------- */
+let actx=null,adst=null;
+function audioTrack(){
+  try{if(!actx){actx=new (window.AudioContext||window.webkitAudioContext)();const src=actx.createMediaElementSource(vid);adst=actx.createMediaStreamDestination();src.connect(adst);src.connect(actx.destination)}
+    actx.resume();return adst.stream.getAudioTracks()[0]||null}catch(e){return null}
+}
+async function startRec(){
+  if(S.rec||!S.analyzed)return;
+  const stream=cv.captureStream(30);
+  if($('aud').checked){const a=audioTrack();if(a)stream.addTrack(a)}
+  const types=['video/mp4;codecs=avc1','video/mp4','video/webm;codecs=vp9','video/webm'];
+  const mime=types.find(t=>window.MediaRecorder&&MediaRecorder.isTypeSupported(t))||'';
+  let mr;try{mr=new MediaRecorder(stream,mime?{mimeType:mime,videoBitsPerSecond:8e6}:{})}catch(e){msg('這個瀏覽器不支援錄製影片。');return}
+  const chunks=[];mr.ondataavailable=e=>e.data.size&&chunks.push(e.data);
+  mr.onstop=()=>finish(new Blob(chunks,{type:mr.mimeType||mime||'video/webm'}));
+  vid.pause();await seek(0);S.rec=mr;$('rec').disabled=true;$('rec').textContent='錄製中…';
+  vid.muted=!$('aud').checked;vid.playbackRate=1;S.hold=0;mr.start(250);
+  if(S.mk.slow==null&&S.slow)vid.playbackRate=1/3;
+  vid.play();msg('錄製中，請等它播完。');
+}
+function stopRec(){if(S.rec&&S.rec.state!=='inactive')S.rec.stop()}
+async function finish(blob){
+  S.rec=null;$('rec').disabled=false;$('rec').textContent='匯出影片';vid.playbackRate=1;
+  const ext=blob.type.includes('mp4')?'mp4':'webm',url=URL.createObjectURL(blob);
+  $('outv').src=url;$('out').style.display='block';
+  msg('匯出完成（'+(blob.size/1048576).toFixed(1)+' MB，'+ext+' 格式）。');
+  try{const dl=window.claude&&window.claude.use?await window.claude.use('downloads'):null;
+    if(dl)await dl.save({filename:'視線分析.'+ext,data:blob});
+    else{const k=document.createElement('a');k.href=url;k.download='視線分析.'+ext;document.body.appendChild(k);k.click();k.remove()}}catch(e){}
+}
+
+/* ---------- 事件 ---------- */
+function ready(){if(S.loaded||!vid.videoWidth)return;S.loaded=true;$('go').disabled=false;const d=isFinite(vid.duration)?vid.duration.toFixed(1)+' 秒':'';msg('影片已讀入'+(d?'，長 '+d:'')+'。按「開始分析」。')}
+function pickFile(f){if(!f)return;
+  S.loaded=false;S.analyzed=false;S.ser=[];S.thumbs=[];S.cal=null;S.mk={slow:null,stop:null};marks();
+  msg('已選擇：'+f.name+'，讀取中…');
+  vid.muted=true;vid.src=URL.createObjectURL(f);vid.load();
+  const p=vid.play();if(p&&p.then)p.then(()=>{vid.pause();vid.currentTime=0;ready()}).catch(()=>{});
+  setTimeout(()=>{if(!S.loaded){if(vid.videoWidth)ready();else msg('這支影片讀不進來（'+(vid.error?'格式不支援':'仍在讀取')+'）。可以換成 mp4，或再選一次。')}},6000);}
+$('file').addEventListener('change',e=>pickFile(e.target.files[0]));
+$('file').addEventListener('input',e=>pickFile(e.target.files[0]));
+for(const ev of ['loadedmetadata','loadeddata','canplay'])vid.addEventListener(ev,ready);
+vid.addEventListener('error',()=>msg('這支影片讀不進來，可能是格式不支援。可以換成 mp4 再試。'));
+const st=$('stage');st.addEventListener('dragover',e=>e.preventDefault());st.addEventListener('drop',e=>{e.preventDefault();pickFile(e.dataTransfer.files[0])});
+vid.addEventListener('ended',()=>{if(S.rec){S.hold=performance.now()+600}});
+$('go').addEventListener('click',()=>{vid.play().then(()=>{vid.pause();analyze()}).catch(()=>analyze())});
+for(const id of ['who','iris','sm'])$(id).addEventListener('input',()=>{if(S.analyzed){build();S.cal=null}});
+const showv=()=>{$('sensv').textContent=(+$('sens').value).toFixed(1);$('irisv').textContent=(+$('iris').value).toFixed(1);$('smv').textContent=$('sm').value};
+for(const id of ['sens','iris','sm'])$(id).addEventListener('input',showv);showv();
+$('play').addEventListener('click',togglePlay);
+$('slow').addEventListener('click',()=>{S.slow=!S.slow;setRate()});
+$('prev').addEventListener('click',()=>step(-1));$('next').addEventListener('click',()=>step(1));
+$('cal').addEventListener('click',()=>{if(!S.analyzed){msg('先完成分析再校正。');return}vid.pause();S.calMode=!S.calMode;$('cal').classList.toggle('on',S.calMode)});
+$('uncal').addEventListener('click',()=>{S.cal=null;msg('已清除校正。')});
+$('mslow').addEventListener('click',()=>{S.mk.slow=vid.currentTime;marks()});
+$('mstop').addEventListener('click',()=>{S.mk.stop=vid.currentTime;marks()});
+$('mclr').addEventListener('click',()=>{S.mk={slow:null,stop:null};$('marks').textContent='沒設節奏時，匯出會用 1 倍速播完整段。'});
+$('rec').addEventListener('click',startRec);
+vid.addEventListener('play',()=>$('play').textContent='暫停');vid.addEventListener('pause',()=>$('play').textContent='播放');
+cv.addEventListener('pointerdown',e=>{
+  const r=cv.getBoundingClientRect(),x=(e.clientX-r.left)*cv.width/r.width,y=(e.clientY-r.top)*cv.height/r.height,L=S.L,v=L.v;
+  const inb=b=>b&&x>=b.x&&x<=b.x+b.w&&y>=b.y&&y<=b.y+b.h;
+  if(S.calMode&&inb(v)){const d=at(vid.currentTime);if(d){const s=vid.videoWidth/v.w;S.cal={vx:(x-v.x)*s-d.ox,vy:(y-v.y)*s-d.oy,dx:d.dx,dy:d.dy};msg('已校正。按播放看視線跟著動。')}S.calMode=false;$('cal').classList.remove('on');return}
+  if(inb(L.strip)&&S.loaded&&!S.rec){vid.pause();vid.currentTime=Math.max(0,Math.min(vid.duration-0.01,(x-L.strip.x)/L.strip.w*vid.duration));return}
+  if(inb(L.tl)){const bx=L.tl.x+30;if(x<bx+40)step(-1);else if(x<bx+115)togglePlay();else if(x<bx+170)step(1);return}
+  if(inb(v))togglePlay();
+});
+addEventListener('keydown',e=>{if(e.target.tagName==='INPUT'&&e.target.type==='text')return;if(e.key===' '){e.preventDefault();togglePlay()}if(e.key==='ArrowLeft')step(-1);if(e.key==='ArrowRight')step(1)});
+loop();
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>找錯音聽力練習</title>
+<meta name="description" content="音樂課用的聽力練習遊戲。畫面上有一份 8 小節的樂譜初稿，裡面藏了 3 個錯音，學生比對原曲與初稿的聲音，點選音符升高或降低來修正，再交卷檢查。有五線譜與簡譜、三種難度、題號出題、隨機新曲和老師自訂旋律。另有扒歌模式，選擇音檔後由 AI 在裝置上聽寫 8 小節旋律初稿，再對照原音修正。紅、青、黑、白的漫畫風格。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+/* 與「老師的 Vibe Coding 音樂課」同一組顏色，全站固定亮色 */
+:root,:root[data-theme=light],:root[data-theme=dark]{color-scheme:light;--ink:#0a0a0f;--soft:#50505c;--red:#d4000a;--cy:#12edf4;--teal:#00757c}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#fff;color:var(--ink);font:16.5px/1.7 "Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif}
+h1,h2,h3,p{margin:0}h1,h2{font-weight:900;line-height:1.1}h2{font-size:clamp(26px,5vw,38px)}h3{font-size:19px;font-weight:900}
+.w{max-width:1080px;margin:0 auto;padding-inline:16px}
+button,select,input,textarea{font:inherit;font-size:16px;color:var(--ink)}
+button{font-weight:700;min-height:46px;padding:8px 14px;border:2px solid var(--ink);border-radius:12px;background:#fff;cursor:pointer;line-height:1.25}
+button:disabled{opacity:.38;cursor:default}
+button.r{background:var(--red);border-color:var(--red);color:#fff}button.c{background:var(--cy)}button.k{background:var(--ink);color:#fff}
+select,input,textarea{border:2px solid var(--ink);border-radius:12px;background:#fff;min-height:46px;padding:8px 10px;width:100%}
+:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+label{display:block;font-size:14px;font-weight:700}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{background:var(--red);color:#fff;padding:26px 0 74px;background-image:repeating-conic-gradient(from 0deg at 88% 10%,#ffffff1c 0 3deg,#0000 3deg 9deg)}
+header h1{font-size:clamp(38px,8vw,52px)}header p{margin-top:10px;max-width:33em;font-weight:500}
+#board{margin-top:-52px;background:#fff;border:3px solid var(--ink);border-radius:20px;box-shadow:7px 7px 0 var(--ink)}
+.set{display:grid;grid-template-columns:repeat(4,minmax(0,1fr)) auto;gap:10px;padding:14px;align-items:end;border-bottom:2px solid var(--ink)}
+.stat{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center;justify-content:space-between;padding:12px 14px 0}
+.stat b{font-size:19px;font-weight:900}
+.seg{display:inline-flex;border:2px solid var(--ink);border-radius:12px;overflow:hidden}
+.seg button{border:0;border-radius:0;min-height:44px;padding:4px 12px;font-size:15px}.seg button[aria-pressed=true]{background:var(--ink);color:#fff}
+#score{padding:4px 10px 8px;touch-action:manipulation}
+#score svg{display:block;width:100%;height:auto;user-select:none;-webkit-user-select:none}
+#score [data-n],#score [data-b]{cursor:pointer}
+.dock{position:sticky;bottom:0;background:#fff;border-top:3px solid var(--ink);border-radius:0 0 17px 17px;padding:10px 14px calc(12px + env(safe-area-inset-bottom,0px));display:grid;gap:8px;z-index:3}
+.line{display:grid;gap:8px;grid-template-columns:repeat(4,minmax(0,1fr))}
+.line button{padding-inline:4px}
+#pick{font-weight:700;font-size:15px;min-height:1.7em}
+.opt{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;padding:0 14px 14px}
+#msg{margin:0 14px 14px;padding:12px 14px;border-radius:14px;background:#e3fdfe;font-weight:500}
+#msg.ok{background:var(--ink);color:#fff}#msg ul{margin:8px 0 0;padding-left:1.2em}
+.act{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px;padding:0 14px 14px}
+.note{font-size:14px;color:var(--soft);padding:16px 4px 0}
+@media(max-width:720px){.set{grid-template-columns:repeat(2,minmax(0,1fr))}.set button{grid-column:1/-1}.dock{padding-inline:10px}.line button{font-size:15px}}
+.src{display:grid;grid-template-columns:1fr 1fr;border-bottom:2px solid var(--ink);border-radius:17px 17px 0 0;overflow:hidden}
+.src button{border:0;border-radius:0;font-size:17px;min-height:52px}.src button[aria-pressed=true]{background:var(--ink);color:#fff}
+#board:not(.song) .sg,#board.song .pr,#board.none .nd{display:none}
+.song .up{padding:14px;display:grid;gap:12px;border-bottom:2px solid var(--ink)}
+.up .yt,.up .num{display:grid;gap:10px;grid-template-columns:minmax(0,1fr) auto;align-items:end}.up .num{grid-template-columns:1fr 1fr 1fr}
+.up p{font-size:14px;color:var(--soft)}
+#ytgo,.pickf{display:flex;align-items:center;justify-content:center;min-height:46px;padding:8px 14px;border:2px solid var(--ink);border-radius:12px;font-weight:700;font-size:16px;color:var(--ink);text-decoration:none;cursor:pointer}
+#board.none .up{border:0}.pickf{background:var(--red);color:#fff;min-height:56px;font-size:17px}.pickf:focus-within{outline:3px solid var(--teal);outline-offset:2px}
+#file{position:absolute;opacity:0;width:1px;height:1px;min-height:0;padding:0}#ytgo:not([href]){opacity:.38;pointer-events:none}
+#bar{height:12px;border:2px solid var(--ink);border-radius:9px;overflow:hidden}#bar i{display:block;height:100%;width:0;background:var(--red)}
+#st{color:var(--ink)!important;font-weight:700}
+@media(max-width:720px){.up .num{grid-template-columns:1fr 1fr}.up .num button{grid-column:1/-1}}
+</style>
+<header><div class="w"><h1>找錯音</h1>
+<p id="intro">這份扒譜初稿有 8 小節，藏了 3 個錯音。先聽原曲，再聽初稿，點出不對的音，把它改回來。</p></div></header>
+
+<main class="w">
+<div id="board">
+<div class="src" id="src" role="group" aria-label="模式"><button data-m="">練習題</button><button data-m="song">扒自己的歌</button></div>
+<div class="up sg">
+<div class="yt"><div><label for="yt">YouTube 連結（可不填）</label><input id="yt" type="url" inputmode="url" placeholder="貼上影片連結" autocomplete="off"></div><a id="ytgo" target="_blank" rel="noopener">開啟影片</a></div>
+<p>網頁讀不到 YouTube 的聲音，扒譜要靠下面的檔案。請用自己彈唱的錄音，或你有權使用的音檔。</p>
+<label class="pickf" for="file"><span id="fn">選擇音檔或影片</span><input id="file" type="file" accept="audio/*,video/*,.mp3,.m4a,.wav,.mp4"></label>
+<div class="num"><div><label for="t0">從第幾秒開始</label><input id="t0" inputmode="decimal" value="0"></div><div><label for="sbpm">每分鐘幾拍</label><input id="sbpm" inputmode="decimal" placeholder="自動判斷"></div><button class="k" id="go" disabled>重新扒譜</button></div>
+<div id="bar" hidden><i></i></div><p id="st" role="status">檔案只在你的裝置上分析，不會上傳。</p>
+</div>
+<div class="set pr">
+<div><label for="tune">曲子</label><select id="tune"></select></div>
+<div><label for="lvl">難度</label><select id="lvl"><option value="0">入門：錯得明顯</option><option value="1">進階：差三度</option><option value="2">挑戰：只差二度</option></select></div>
+<div><label for="key">調性</label><select id="key"><option value="0">C 大調</option><option value="1">F 大調</option><option value="2">G 大調</option><option value="3">D 大調</option></select></div>
+<div><label for="code">題號（全班輸入同號）</label><input id="code" inputmode="numeric" maxlength="4" autocomplete="off"></div>
+<button class="k" id="next">換一題</button>
+</div>
+<div class="stat nd"><b id="found"></b><div class="seg" id="view" role="group" aria-label="記譜方式"><button data-v="0">五線譜</button><button data-v="1">簡譜</button><button data-v="2">兩種</button></div></div>
+<div id="score" class="nd"></div>
+<div class="opt nd">
+<div><label for="range">播放範圍</label><select id="range"><option value="all">全曲</option><option value="a">前四小節</option><option value="b">後四小節</option><option value="sel">選到的小節</option></select></div>
+<div><label for="bpm">速度</label><select id="bpm"><option value="66">慢</option><option value="92">中</option><option value="120">快</option></select></div>
+</div>
+<div id="msg" class="nd" role="status"></div>
+<div class="act pr"><button class="k" id="check">交卷檢查</button><button id="hint">提示</button><button id="ans">看答案</button></div>
+<div class="act sg nd" style="grid-template-columns:repeat(2,minmax(0,1fr))"><button id="back">起點往前一拍</button><button id="fwd">起點往後一拍</button><button id="copy">複製簡譜</button><button class="k" id="quiz">用這段出題</button></div>
+<div class="dock nd">
+<div id="pick"></div>
+<div class="line"><button class="c" id="pO">聽原曲</button><button class="r" id="pD">聽初稿</button><button id="pC">對照聽</button><button id="stop">停止</button></div>
+<div class="line"><button id="prev">上一音</button><button id="dn">降低</button><button id="up">升高</button><button id="nx">下一音</button></div>
+</div>
+</div>
+<p class="note">錯音由程式依題號安排，用來模擬 AI 扒譜的失誤。「扒自己的歌」則是真的由 AI 聽寫，使用 Spotify 的開源模型 Basic Pitch（Apache 2.0 授權）。手機沒聲音時，請先關閉靜音模式。用電腦時，左右鍵選音，上下鍵改音，空白鍵播放。</p>
+</main>
+
+<style>
+#how{padding:56px 0}
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px;margin-top:20px}
+.steps svg{width:100%;height:auto;display:block;margin-bottom:10px;border-radius:14px}
+@media(max-width:720px){.steps{grid-template-columns:minmax(0,1fr)}.steps svg{max-height:130px}}
+#own{background:var(--cy);padding:52px 0 60px}
+.two{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:30px;margin-top:18px}
+@media(max-width:720px){.two{grid-template-columns:minmax(0,1fr)}}
+textarea{min-height:128px;resize:vertical;line-height:1.7}
+.two dl{margin:0;display:grid;grid-template-columns:5.5em minmax(0,1fr);gap:6px 12px}.two dt{font-weight:900}.two dd{margin:0}
+#err{font-weight:700;margin:8px 0;min-height:1.7em}
+footer{background:var(--ink);color:#fff;padding:20px 0}
+</style>
+<section id="how"><div class="w"><h2>三輪聽法，範圍越縮越小</h2>
+<div class="steps">
+<div><svg viewBox="0 0 300 100" aria-hidden="true"><rect width="300" height="100" fill="#d4000a"/><path d="M12 50Q40 5 68 50T124 50T180 50T236 50T292 50" fill="none" stroke="#fff" stroke-width="7"/></svg><h3>第一輪：聽全曲</h3>不看細節，只舉手表示「剛剛那裡怪怪的」。</div>
+<div><svg viewBox="0 0 300 100" aria-hidden="true"><rect width="300" height="100" fill="#12edf4"/><path d="M12 50Q40 5 68 50T124 50" fill="none" stroke="#0a0a0f" stroke-width="7"/><path d="M180 20v60M216 20v60M252 20v60M288 20v60" stroke="#0a0a0f" stroke-width="4" opacity=".3"/></svg><h3>第二輪：對照一小節</h3>點小節上方的號碼，按「對照聽」，原曲和初稿會接著播放。</div>
+<div><svg viewBox="0 0 300 100" aria-hidden="true"><rect width="300" height="100" fill="#0a0a0f"/><ellipse cx="150" cy="66" rx="24" ry="17" fill="#fff" transform="rotate(-18 150 66)"/><path d="M172 60V10" stroke="#fff" stroke-width="6"/><path d="M216 60V24M202 38l14-14 14 14" fill="none" stroke="#12edf4" stroke-width="7"/></svg><h3>第三輪：說出方向再改</h3>先說「太高」或「太低」，再按升高或降低。每按一下移動一個音級。</div>
+</div></div></section>
+
+<section id="own"><div class="w"><h2>老師自己出題</h2>
+<div class="two"><div>
+<label for="mel">用簡譜輸入 8 小節旋律，每小節四拍</label>
+<textarea id="mel" spellcheck="false">1 2 3 5 | 6 5 3 - | 5 3 2 1 | 2 - - - | 1 2 3 5 | 6 1' 6 5 | 3 2 1 2 | 1 - - -</textarea>
+<p id="err" role="alert"></p><button class="k" id="use">藏進 3 個錯音，開始出題</button></div>
+<dl><dt>5</dt><dd>一拍的 Sol</dd><dt>5_</dt><dd>半拍，後面加底線</dd><dt>5.</dt><dd>一拍半，後面加點</dd><dt>5 -</dt><dd>延長，每個減號多一拍</dd><dt>1' 或 5,</dt><dd>高八度加撇號，低八度加逗號</dd><dt>|</dt><dd>小節線，目前不支援休止符</dd></dl>
+</div></div></section>
+<footer><div class="w">真南人的 Vibe Coding 音樂課・聽力練習</div></footer>
+
+<script>
+{
+const G={"clef": "M376 415Q375 424 376 427Q378 430 382 434Q465 510 518 605Q570 700 572 815Q572 881 555 942Q538 1002 507 1048Q495 1066 480 1081Q464 1097 455 1098Q444 1097 425 1082Q406 1067 390 1050Q335 987 313 903Q291 819 292 739Q292 695 296 651Q301 607 306 575Q308 567 307 562Q306 558 297 551Q184 463 95 350Q5 237 0 87Q0 -48 90 -148Q180 -247 364 -252Q382 -252 400 -250Q418 -249 433 -246Q441 -244 444 -245Q447 -246 448 -255Q458 -307 466 -363Q474 -419 475 -456Q471 -563 418 -594Q365 -625 316 -622Q276 -621 256 -612Q236 -603 236 -593Q236 -588 243 -584Q251 -581 268 -576Q293 -570 313 -547Q334 -525 335 -482Q335 -440 310 -410Q285 -381 239 -380Q188 -381 160 -414Q132 -447 132 -495Q130 -548 170 -601Q211 -654 322 -658Q378 -661 446 -622Q513 -582 519 -458Q518 -413 509 -353Q499 -293 490 -244Q488 -236 491 -233Q493 -231 503 -227Q580 -196 625 -135Q670 -74 671 11Q670 110 606 180Q542 249 430 252Q411 251 407 254Q402 257 401 270ZM470 943Q495 943 512 923Q529 902 530 861Q527 778 473 710Q419 643 356 591Q351 586 348 588Q344 589 343 599Q340 619 339 643Q337 667 337 691Q340 809 381 876Q422 942 470 943ZM361 262Q364 249 361 245Q359 242 346 238Q279 214 241 162Q202 109 201 44Q202 -24 233 -70Q264 -115 316 -133Q322 -135 330 -137Q337 -139 343 -139Q349 -139 352 -136Q355 -133 355 -128Q355 -123 350 -120Q346 -117 340 -115Q308 -101 288 -72Q269 -43 268 -8Q269 35 295 66Q322 96 368 109Q380 112 383 111Q387 109 388 101L438 -197Q440 -205 437 -207Q435 -209 424 -211Q412 -213 398 -215Q383 -216 368 -216Q235 -214 158 -150Q82 -86 80 20Q78 64 95 123Q113 181 173 252Q218 301 254 334Q291 366 326 394Q333 400 336 399Q339 398 340 390ZM430 103Q428 112 430 115Q432 118 441 117Q503 110 545 66Q587 21 589 -46Q588 -94 563 -130Q538 -167 495 -188Q486 -193 483 -192Q480 -191 479 -182Z", "flat": "M12 -170Q17 -175 21 -175Q23 -175 25 -174Q27 -173 27 -173Q49 -160 68 -142Q87 -125 106 -112Q172 -65 199 -21Q227 22 226 57Q225 100 198 125Q172 150 136 153Q123 153 107 148Q92 143 81 136Q76 132 70 127Q63 122 59 122Q58 122 57 122Q55 122 54 123Q49 125 46 130Q43 135 43 140Q44 170 47 282Q50 393 50 422Q50 430 44 435Q39 439 31 439Q20 439 11 432Q1 425 0 411Q0 376 3 124Q6 -127 12 -170ZM47 -81Q47 -78 46 -46Q44 -13 44 19Q44 31 45 40Q45 48 46 51Q53 67 75 83Q97 99 116 100Q138 99 147 80Q157 62 157 42Q155 1 129 -36Q102 -72 68 -93Q62 -96 58 -96Q51 -96 49 -90Q47 -85 47 -81Z", "sharp": "M237 118Q242 120 246 125Q249 130 249 135V206Q249 210 247 212Q245 214 242 214Q241 214 240 214Q238 214 237 213Q236 213 226 209Q217 205 212 204Q207 204 202 208Q198 211 198 217V339Q198 344 194 347Q190 350 184 350Q176 350 172 347Q168 344 168 339V209Q167 201 165 193Q162 185 155 180Q145 174 125 166Q106 159 92 155Q85 156 83 162Q80 169 80 175V295Q80 300 76 303Q71 306 66 306Q58 306 54 303Q50 300 50 295V160Q50 149 46 142Q43 135 38 133Q32 130 23 126Q13 122 12 122Q7 120 3 116Q0 111 0 106V35Q0 26 9 26L11 27Q12 27 20 31Q28 34 35 37L36 38Q42 38 46 32Q50 26 50 20V-79Q50 -87 47 -93Q44 -100 39 -102Q33 -104 23 -108Q13 -112 12 -113Q7 -115 3 -119Q0 -124 0 -129V-200Q0 -209 9 -209L11 -208Q12 -208 20 -205Q28 -202 35 -199Q37 -198 38 -198Q43 -199 47 -204Q50 -210 50 -214V-337Q50 -342 54 -345Q58 -348 63 -348Q71 -348 75 -345Q80 -342 80 -337V-198Q80 -188 83 -183Q86 -177 90 -176L151 -151Q152 -151 152 -151L154 -150Q161 -151 164 -157Q168 -163 168 -168V-293Q168 -298 172 -301Q176 -304 181 -304Q189 -304 194 -301Q198 -298 198 -293V-151Q198 -145 201 -138Q204 -131 209 -128Q215 -125 226 -121Q236 -117 237 -117Q242 -115 246 -110Q249 -105 249 -100V-29Q249 -25 247 -23Q245 -21 242 -21Q241 -21 240 -21Q238 -21 237 -22L211 -32Q206 -32 202 -27Q198 -23 198 -14V79Q198 85 202 95Q205 105 211 108ZM168 -45Q161 -61 136 -72Q111 -84 92 -85Q87 -85 84 -84Q81 -82 80 -80Q79 -76 78 -62Q77 -48 77 -30Q77 -6 78 16Q79 37 80 44Q84 58 108 69Q132 81 153 82Q158 82 162 81Q166 79 168 76Q170 72 171 56Q172 40 172 19Q172 -2 171 -20Q170 -38 168 -45Z", "black": "M97 -125Q168 -123 229 -73Q291 -24 295 42Q294 81 268 103Q241 125 198 125Q113 123 58 74Q2 25 0 -42Q1 -81 28 -103Q56 -125 97 -125Z", "half": "M97 -125Q218 -118 258 -54Q298 10 295 42Q294 81 267 103Q240 125 196 125Q86 119 42 61Q-2 3 0 -42Q1 -82 28 -103Q55 -125 97 -125ZM75 -87Q59 -87 50 -80Q40 -73 35 -64Q33 -59 31 -54Q29 -49 29 -44Q37 -4 107 38Q178 81 221 84Q235 84 244 78Q253 72 258 63Q260 59 262 54Q264 49 264 44Q257 8 188 -38Q118 -83 75 -87Z", "whole": "M216 125Q115 124 58 89Q1 54 0 2Q-1 -50 47 -87Q95 -123 206 -125Q327 -124 376 -88Q424 -52 422 2Q418 56 354 90Q290 124 216 125ZM111 63Q120 88 143 96Q166 104 190 103Q243 100 278 59Q313 17 314 -31Q314 -55 303 -73Q293 -91 268 -98Q260 -100 253 -101Q245 -102 237 -102Q209 -101 184 -86Q159 -72 143 -50Q128 -32 118 -9Q108 15 108 39Q108 51 111 63Z", "fup": "M238 -790Q240 -786 251 -733Q262 -679 264 -617Q263 -523 230 -436Q198 -349 149 -274Q110 -215 81 -150Q53 -85 40 -13Q38 -1 32 4Q27 9 19 9Q11 9 5 6Q0 3 0 -6V-245Q52 -259 110 -334Q167 -409 197 -478Q208 -504 215 -544Q221 -583 221 -628Q221 -662 215 -696Q210 -731 197 -765Q194 -774 194 -780Q194 -792 200 -799Q205 -806 210 -809Q215 -812 224 -807Q234 -803 238 -790Z", "fdn": "M240 760Q251 728 256 693Q261 657 261 623Q260 576 247 525Q233 474 221 446Q195 382 147 326Q98 271 0 236V1Q0 -6 5 -10Q10 -14 16 -14Q23 -14 31 -9Q38 -4 40 8Q55 79 98 145Q141 210 182 269Q231 344 268 431Q304 518 306 612Q305 672 295 720Q285 768 278 793Q276 801 272 805Q267 808 262 808Q250 808 242 795Q233 782 240 760Z"};
+const $=i=>document.getElementById(i),NAME=['Do','Re','Mi','Fa','Sol','La','Si'],SC=[0,2,4,5,7,9,11];
+// 每首都是傳統或公版旋律
+const TUNES=[['小星星','1 1 5 5|6 6 5 -|4 4 3 3|2 2 1 -|5 5 4 4|3 3 2 -|5 5 4 4|3 3 2 -'],
+['歡樂頌',"3 3 4 5|5 4 3 2|1 1 2 3|3. 2_ 2 -|3 3 4 5|5 4 3 2|1 1 2 3|2. 1_ 1 -"],
+['瑪莉有隻小綿羊','3 2 1 2|3 3 3 -|2 2 2 -|3 5 5 -|3 2 1 2|3 3 3 3|2 2 3 2|1 - - -'],
+['倫敦鐵橋','5. 6_ 5 4|3 4 5 -|2 3 4 -|3 4 5 -|5. 6_ 5 4|3 4 5 -|2 - 5 -|3 1 - -'],
+['兩隻老虎','1 2 3 1|1 2 3 1|3 4 5 -|3 4 5 -|5_ 6_ 5_ 4_ 3 1|5_ 6_ 5_ 4_ 3 1|1 5, 1 -|1 5, 1 -']];
+const KEYS=[{m:60,s:0,k:[]},{m:65,s:3,k:[['flat',6]]},{m:67,s:4,k:[['sharp',10]]},{m:62,s:1,k:[['sharp',10],['sharp',7]]},
+...[[61,1,-5],[63,2,-3],[64,2,4],[66,4,-6],[56,-2,-4],[57,-2,3],[58,-1,-2],[59,-1,5]].map(([m,s,n])=>({m,s,k:(n>0?[10,7,11,8,5,9]:[6,9,5,8,4,7]).slice(0,Math.abs(n)).map(x=>[n>0?'sharp':'flat',x])}))];
+const KN=['C','F','G','D','降D','降E','E','降G','降A','A','降B','B'];let SONG=null;const isSong=()=>S.mode==='song',kk=()=>isSong()&&SONG?SONG.key:S.key;
+const LO=-3,HI=9;
+const oct=d=>Math.floor(d/7),deg=d=>d-7*oct(d),midi=d=>KEYS[kk()].m+SC[deg(d)]+12*oct(d);
+
+function parse(t){
+  const bars=t.replace(/[｜\n]/g,'|').replace(/[’‘′]/g,"'").replace(/[，]/g,',').replace(/[－—–]/g,'-').split('|').map(x=>x.trim()).filter(Boolean);
+  if(bars.length!==8)throw Error(`需要 8 小節，現在是 ${bars.length} 小節。`);
+  const out=[];
+  bars.forEach((b,i)=>{let at=0;
+    for(const k of b.split(/\s+/)){
+      if(/^-+$/.test(k)){if(!at)throw Error(`第 ${i+1} 小節不能用減號開頭。`);out[out.length-1].l+=k.length;at+=k.length;continue}
+      const m=/^([1-7])([',]?)([_.]?)$/.exec(k);if(!m)throw Error(`第 ${i+1} 小節的「${k}」看不懂。`);
+      const d=+m[1]-1+(m[2]==="'"?7:m[2]===','?-7:0),l=m[3]==='_'?.5:m[3]==='.'?1.5:1;
+      if(d<LO||d>HI)throw Error(`第 ${i+1} 小節的「${k}」超出範圍，請用低音 5 到高音 3。`);
+      out.push({d,l,b:i,at});at+=l}
+    if(at!==4)throw Error(`第 ${i+1} 小節共 ${at} 拍，應該是 4 拍。`)});
+  for(const n of out)if(![.5,1,1.5,2,3,4].includes(n.l))throw Error(`第 ${n.b+1} 小節有無法記譜的長度。`);
+  return out}
+function rng(a){return()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+// 隨機新曲：強拍走和弦音，其餘級進，第 4 小節停在屬音，結尾回主音
+function compose(r){
+  const ch=[[0,2,4],[3,5,7],[0,2,4],[4,6,1],[0,2,4],[5,0,2],[4,6,1],[0]],R=[[1,1,1,1],[1,1,2],[1.5,.5,1,1],[.5,.5,1,1,1],[1,.5,.5,2]],o=[];let p=2;
+  ch.forEach((c,b)=>{const rh=b===7?[4]:b===3?[1,1,2]:R[r()*R.length|0];let at=0;
+    rh.forEach((l,i)=>{const strong=at===0||at===2;
+      if(b===7)p=p>=4?7:0;else if(b===3&&i===rh.length-1)p=4;
+      else if(strong){const c2=[];for(let d=-1;d<=8;d++)if(c.some(x=>deg(x)===deg(d))&&Math.abs(d-p)<=3&&(d!==p||r()<.25))c2.push(d);p=c2.length?c2[r()*c2.length|0]:p}
+      else p=Math.max(-1,Math.min(8,p+(r()<.5?-1:1)));
+      o.push({d:p,l,b,at});at+=l})});return o}
+function plant(o,lv,r){
+  let i,out,tries=0;
+  do{const bars=[0,1,2,3,4,5,6,7].sort(()=>0).map(x=>[r(),x]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]).slice(0,3);out=[];
+    for(const b of bars){const c=o.map((n,j)=>j).filter(j=>o[j].b===b&&j>0&&(lv||o[j].l>=1));if(!c.length)break;i=c[r()*c.length|0];
+      const by=lv===2?[1]:lv===1?[2]:[3,4],m=[];for(const k of by)for(const s of[-k,k])if(o[i].d+s>=LO&&o[i].d+s<=HI)m.push(o[i].d+s);
+      if(!m.length)break;out.push([i,m[r()*m.length|0]])}
+  }while(out.length<3&&++tries<200);
+  return out.sort((a,b)=>a[0]-b[0])}
+
+let store={};try{store=JSON.parse(localStorage.getItem('find-wrong-note')||'{}')||{}}catch{}
+const newCode=()=>String(1000+Math.random()*9000|0);
+const S={mode:'',tune:'1',lvl:0,key:0,view:2,bpm:92,range:'all',code:'2468',own:'',sel:null,hint:0,marks:[],tries:0,done:0,msg:'',...store};
+let O=[],D=[],C=[],E=[],play=null;
+const save=()=>{try{const{tune,lvl,key,view,bpm,code,own}=S;localStorage.setItem('find-wrong-note',JSON.stringify({tune,lvl,key,view,bpm,code,own}))}catch{}};
+
+function build(){
+  if(isSong()){O=SONG?SONG.notes:parse(TUNES[1][1]);E=[];D=O.map(n=>n.d);C=[...D];return}
+  const r=rng(+S.code*31+S.lvl*7+(S.tune==='own'?99:S.tune==='new'?88:+S.tune)*1013);
+  if(S.tune==='own'&&!S.own)S.tune='1';
+  try{O=S.tune==='new'?compose(r):parse(S.tune==='own'?S.own:TUNES[+S.tune][1])}catch{S.tune='1';O=parse(TUNES[1][1])}
+  E=plant(O,S.lvl,r);D=O.map(n=>n.d);for(const[i,d]of E)D[i]=d;C=[...D]}
+function fresh(){halt();build();Object.assign(S,{sel:null,hint:0,marks:[],tries:0,done:0,msg:'先按「聽原曲」，再按「聽初稿」。聽到不一樣的地方，就點那個音。'});save();ui()}
+
+const fixed=()=>E.filter(([i])=>C[i]===O[i].d).length,extra=()=>C.filter((d,i)=>d!==O[i].d&&!E.some(e=>e[0]===i)).length;
+const where=i=>`第 ${O[i].b+1} 小節第 ${Math.floor(O[i].at)+1} 拍${O[i].at%1?'後半':''}`;
+const nm=d=>(d<0?'低音 ':d>6?'高音 ':'')+NAME[deg(d)];
+
+function ui(){
+  $('tune').innerHTML=TUNES.map((t,i)=>`<option value="${i}">${t[0]}</option>`).join('')+'<option value="new">隨機新曲</option>'+(S.own?'<option value="own">老師自訂</option>':'');
+  for(const k of['tune','lvl','key','bpm','range','code'])$(k).value=S[k];
+  for(const b of $('view').children)b.setAttribute('aria-pressed',+b.dataset.v===S.view);
+  $('msg').innerHTML=S.msg;$('msg').className='nd'+(S.done===1?' ok':'');
+  const sg=isSong();$('board').className=(sg?'song':'')+(sg&&!SONG?' none':'');for(const b of $('src').children)b.setAttribute('aria-pressed',b.dataset.m===S.mode);
+  $('intro').textContent=sg?'選一段錄音，AI 會先聽寫 8 小節旋律。它一定會聽錯，你來當校對：對照原音，把錯的音改回來。':'這份扒譜初稿有 8 小節，藏了 3 個錯音。先聽原曲，再聽初稿，點出不對的音，把它改回來。';
+  const ch=C.filter((d,i)=>d!==D[i]).length;
+  $('found').textContent=sg?(SONG?`${KN[SONG.key]} 大調，每分鐘 ${Math.round(SONG.bpm)} 拍`:''):S.done===1?'校對完成':S.done?'答案已公布':`已修改 ${ch} 個音`;
+  const s=S.sel;$('pick').textContent=s==null?'點一個音來修改':`${where(s)}：${nm(C[s])}${C[s]!==D[s]?`（初稿是 ${nm(D[s])}）`:''}`;
+  $('up').disabled=s==null||S.done||C[s]>=HI;$('dn').disabled=s==null||S.done||C[s]<=LO;
+  $('check').disabled=$('hint').disabled=$('ans').disabled=!!S.done;$('pD').textContent=ch?'聽修正稿':'聽初稿';draw()}
+
+function draw(){
+  const box=$('score'),W=Math.max(300,box.clientWidth-20),per=W>=640?4:2,g=per===4?10:9.5,staff=S.view!==1,jp=S.view!==0;
+  const K=KEYS[kk()],y0=staff?34+g*2.2:26,bot=y0+4*g,jy=staff?bot+g*4.2+14:y0+30,H=(jp?jy+30:bot+g*4)+4;
+  let h='';const px=g/250,gl=(n,x,y,f)=>`<path d="${G[n]}" fill="${f||'#0a0a0f'}" transform="translate(${x} ${y}) scale(${px} ${-px})"/>`;
+  const Y=st=>bot-(st-2)*g/2;pos=[];
+  for(let row=0;row<8/per;row++){
+    const lead=staff?g*3.2+K.k.length*g+6:6,bw=(W-lead-3)/per;h+=`<g transform="translate(0 ${row*H})">`;
+    if(staff){for(let i=0;i<5;i++)h+=`<path d="M0 ${y0+i*g}H${W-2}" stroke="#6d6d78"/>`;h+=gl('clef',2,bot-g);K.k.forEach(([n,st],i)=>h+=gl(n,g*3+i*g,Y(st)))}
+    for(let c=0;c<per;c++){
+      const b=row*per+c,x0=lead+c*bw,ns=O.map((n,i)=>i).filter(i=>O[i].b===b),ws=ns.map(i=>O[i].l**.62),sum=ws.reduce((a,z)=>a+z,0);
+      const sb=S.sel!=null&&O[S.sel].b===b,mk=S.marks.includes(b);
+      if(mk)h+=`<rect x="${x0+2}" y="24" width="${bw-4}" height="${H-28}" rx="8" fill="#12edf4" opacity=".28"/>`;
+      h+=`<g data-b="${b}" role="button" tabindex="0" aria-label="選第 ${b+1} 小節"><rect x="${x0}" y="0" width="${Math.min(bw,60)}" height="${staff?32:24}" fill="transparent"/><rect x="${x0+3}" y="3" width="24" height="20" rx="6" fill="${sb?'#0a0a0f':'#ececf0'}"/><text x="${x0+15}" y="18" font-size="14" font-weight="700" text-anchor="middle" fill="${sb?'#fff':'#0a0a0f'}">${b+1}</text></g>`;
+      const end=x0+bw,last=b===7,t0=staff?y0:jy-20,t1=staff?bot:jy+12;
+      h+=last?`<path d="M${end-5} ${t0}V${t1}" stroke="#0a0a0f"/><path d="M${end-1} ${t0}V${t1}" stroke="#0a0a0f" stroke-width="3"/>`:`<path d="M${end} ${t0}V${t1}" stroke="#0a0a0f"/>`;
+      let acc=0;const xs=ns.map((i,j)=>{const sw=ws[j]/sum*(bw-10),x=x0+6+acc;acc+=sw;pos[i]={x,sw,row};return x+Math.min(sw/2,g*1.5)});
+      const beam={};ns.forEach((i,j)=>{const n=ns[j+1];if(O[i].l===.5&&O[i].at%1===0&&n!=null&&O[n].l===.5)beam[i]=n,beam[n]=-1});
+      ns.forEach((i,j)=>{
+        const n=O[i],x=xs[j],p=pos[i],chg=C[i]!==D[i],err=E.some(e=>e[0]===i),good=S.done&&err,f=good?'#00757c':chg?'#d4000a':'#0a0a0f';
+        h+=`<g data-n="${i}" role="button" tabindex="-1" aria-label="${where(i)} ${nm(C[i])}"><rect id="n${i}" x="${p.x}" y="26" width="${p.sw}" height="${H-32}" rx="7" fill="${S.sel===i?'#ffd9db':good?'#d5fcfd':'transparent'}" stroke="${S.sel===i?'#d4000a':'none'}" stroke-width="2"/>`;
+        if(staff){const st=C[i]+K.s,y=Y(st),hw=g*(n.l===4?1.7:1.18),L=x-hw/2;
+          for(let q=0;q>=st;q-=2)h+=`<path d="M${L-4} ${Y(q)}H${L+hw+4}" stroke="#0a0a0f" stroke-width="1.3"/>`;
+          for(let q=12;q<=st;q+=2)h+=`<path d="M${L-4} ${Y(q)}H${L+hw+4}" stroke="#0a0a0f" stroke-width="1.3"/>`;
+          h+=gl(n.l===4?'whole':n.l>=2?'half':'black',L,y,f);
+          if(n.l===1.5||n.l===3)h+=`<circle cx="${L+hw+5}" cy="${st%2?y:y-g/2}" r="2.1" fill="${f}"/>`;
+          if(n.l<4){const mate=beam[i],pr=mate===-1?ns[j-1]:mate!=null?i:null;
+            if(pr!=null){const q=beam[pr],a=C[pr]+K.s,z=C[q]+K.s,up=a+z<12,ty=up?Math.min(Y(a),Y(z))-g*3:Math.max(Y(a),Y(z))+g*3,sx=up?L+hw-.7:L+.7;
+              h+=`<path d="M${sx} ${y+(up?-1.5:1.5)}V${ty}" stroke="${f}" stroke-width="1.5"/>`;
+              if(mate!==-1){const s2=xs[j+1]-hw/2+(up?hw-.7:.7);h+=`<path d="M${sx-.7} ${ty}H${s2+.7}" stroke="#0a0a0f" stroke-width="${g*.5}"/>`}}
+            else{const up=st<6,sx=up?L+hw-.7:L+.7,ty=y+(up?-1:1)*g*3.3;h+=`<path d="M${sx} ${y+(up?-1.5:1.5)}V${ty}" stroke="${f}" stroke-width="1.5"/>`;if(n.l===.5)h+=gl(up?'fup':'fdn',sx-.7,ty,f)}}}
+        if(jp){h+=`<text x="${x}" y="${jy}" font-size="22" font-weight="700" text-anchor="middle" fill="${f}">${deg(C[i])+1}</text>`;
+          if(C[i]>6)h+=`<circle cx="${x}" cy="${jy-22}" r="2.2" fill="${f}"/>`;if(C[i]<0)h+=`<circle cx="${x}" cy="${jy+12}" r="2.2" fill="${f}"/>`;
+          if(n.l===.5)h+=`<path d="M${x-7} ${jy+5}h14" stroke="${f}" stroke-width="2"/>`;if(n.l===1.5)h+=`<circle cx="${x+11}" cy="${jy-6}" r="2.2" fill="${f}"/>`;
+          if(n.l>=2)for(let q=1;q<n.l;q++){const dx=x+(p.x+p.sw-x)*q/n.l+3;h+=`<path d="M${dx-4} ${jy-7}h8" stroke="${f}" stroke-width="2"/>`}}
+        h+='</g>'})}
+    h+='</g>'}
+  box.innerHTML=`<svg viewBox="0 0 ${W} ${H*8/per}" role="group" aria-label="8 小節樂譜初稿">${h}</svg>`}
+let pos=[];
+
+/* 聲音 */
+let ac;const ctx=()=>{ac??=new(window.AudioContext||window.webkitAudioContext)();if(ac.state!=='running')ac.resume();return ac};
+function tone(m,t,l,out){
+  const f=440*2**((m-69)/12);
+  [[1,.5],[2,.17],[3,.07],[4,.03]].forEach(([k,a])=>{const o=ac.createOscillator(),v=ac.createGain(),e=t+Math.max(.3,l*.96);o.frequency.value=f*k;
+    v.gain.setValueAtTime(0,t);v.gain.linearRampToValueAtTime(a,t+.008);v.gain.exponentialRampToValueAtTime(a*.32,t+.35/Math.sqrt(k));v.gain.exponentialRampToValueAtTime(.0008,Math.max(e,t+.36));
+    o.connect(v).connect(out);o.start(t);o.stop(Math.max(e,t+.36)+.02)})}
+function halt(){if(!play)return;const p=play;play=null;cancelAnimationFrame(p.raf);if(p.el){p.el.pause();return lit(null)}try{p.g.gain.setTargetAtTime(0,ac.currentTime,.02);setTimeout(()=>p.g.disconnect(),150)}catch{}lit(null)}
+let lt=null;
+function lit(i,col){if(lt!=null){const o=$('n'+lt);if(o)o.style.fill=''}lt=i;if(i!=null){const o=$('n'+i);if(o)o.style.fill=col}}
+const el=new Audio();el.preload='auto';el.preservesPitch=el.webkitPreservesPitch=true;let PCM=null;
+const rate=()=>({66:.7,92:1,120:1.25})[S.bpm]||1;
+function startSong(kinds,only){
+  if(!PCM){S.msg='請重新選擇音檔，才能播放原曲。初稿和你的修改都還在。';return ui()}
+  halt();ctx();const sp=60/SONG.bpm,sb=S.sel!=null?O[S.sel].b:0,rg=only||S.range,[a,z]=rg==='all'?[0,7]:rg==='a'?[0,3]:rg==='b'?[4,7]:[sb,sb];
+  const t1=SONG.t0+(z+1)*4*sp,me=play={el,raf:0};el.currentTime=SONG.t0+a*4*sp;el.playbackRate=rate();
+  el.play().catch(()=>{if(play===me){halt();S.msg='瀏覽器無法播放這個檔案，請換成 MP3 或 WAV。';ui()}});
+  (function tick(){if(play!==me)return;const q=(el.currentTime-SONG.t0)/sp,i=O.findIndex(n=>q>=n.b*4+n.at&&q<n.b*4+n.at+n.l);if(i!==lt)lit(i<0?null:i,'#12edf4');
+    if(el.currentTime>=t1||el.ended){halt();if(kinds[1])start(['d'],only);return}me.raf=requestAnimationFrame(tick)})()}
+function start(kinds,only){
+  if(isSong()&&kinds[0]==='o')return startSong(kinds,only);
+  halt();ctx();const g=ac.createGain();g.gain.value=.55;const lim=ac.createDynamicsCompressor();g.connect(lim).connect(ac.destination);
+  const sp=60/(isSong()?SONG.bpm*rate():S.bpm),sb=S.sel!=null?O[S.sel].b:0,rg=only||S.range,[a,z]=rg==='all'?[0,7]:rg==='a'?[0,3]:rg==='b'?[4,7]:[sb,sb];
+  let t=ac.currentTime+.12;const ev=[];
+  kinds.forEach((k,q)=>{if(q)t+=sp;O.forEach((n,i)=>{if(n.b<a||n.b>z)return;const at=t+((n.b-a)*4+n.at)*sp;tone(midi(k==='o'?n.d:C[i]),at,n.l*sp,g);ev.push([at,at+n.l*sp,i,k==='o'?'#12edf4':'#ff9ba0'])});t+=(z-a+1)*4*sp});
+  const me=play={g,raf:0};(function tick(){if(play!==me)return;const now=ac.currentTime,e=ev.find(v=>now>=v[0]&&now<v[1]);lit(e?e[2]:null,e?.[3]);if(now>t+.1)return halt();me.raf=requestAnimationFrame(tick)})()}
+function blip(d){halt();ctx();const g=ac.createGain();g.gain.value=.55;g.connect(ac.destination);tone(midi(d),ac.currentTime+.02,.7,g)}
+
+/* 操作 */
+function pick(i,snd=1){S.sel=i;S.marks=S.marks;if(snd)blip(C[i]);ui()}
+function move(s){const i=S.sel;if(i==null||S.done)return;const d=C[i]+s;if(d<LO||d>HI)return;C[i]=d;blip(d);ui()}
+const step=s=>pick(S.sel==null?0:Math.max(0,Math.min(O.length-1,S.sel+s)));
+const list=()=>'<ul>'+E.map(([i,d])=>`<li>${where(i)}：初稿寫 ${nm(d)}，原曲是 ${nm(O[i].d)}，${d>O[i].d?'太高':'太低'}了${['','','二','三','四','五'][Math.abs(d-O[i].d)+1]}度</li>`).join('')+'</ul>';
+$('check').onclick=()=>{S.tries++;const a=fixed(),x=extra();S.marks=[];
+  if(a===3&&!x){halt();S.done=1;S.msg=`<b>3 個錯音全部改對了！</b>交卷 ${S.tries} 次，用了 ${S.hint} 次提示。`+list()}
+  else S.msg=`<b>改對 ${a} 個，還差 ${3-a} 個。</b>`+(x?`另外有 ${x} 個音原本是對的，被改掉了。`:'')+'再聽一次，縮小播放範圍會比較清楚。';ui();$('msg').scrollIntoView({block:'nearest'})};
+$('hint').onclick=()=>{S.hint++;const left=E.filter(([i])=>C[i]!==O[i].d);
+  if(left.length){const b=O[left[0][0]].b;S.marks=[b];S.sel=O.findIndex(n=>n.b===b);S.range='sel';S.msg=`第 ${b+1} 小節還有錯音，播放範圍已切到這一小節。按「對照聽」比比看。`}
+  else S.msg='3 個錯音都改對了，但有其他音被多改了。紅色的音是你改過的，逐一檢查看看。';ui();if(left.length)$('n'+S.sel)?.scrollIntoView({block:'center'})};
+$('ans').onclick=()=>{halt();S.done=2;S.marks=[];E.forEach(([i])=>C[i]=O[i].d);C=O.map(n=>n.d);S.msg='<b>這 3 個音藏了錯：</b>'+list()+'樂譜已換成正確版本，可以再聽一次原曲。';ui()};
+$('pO').onclick=()=>start(['o']);$('pD').onclick=()=>start(['d']);$('pC').onclick=()=>start(['o','d'],S.range==='all'?'sel':null);$('stop').onclick=halt;
+$('up').onclick=()=>move(1);$('dn').onclick=()=>move(-1);$('prev').onclick=()=>step(-1);$('nx').onclick=()=>step(1);
+$('next').onclick=()=>{S.code=newCode();fresh()};
+$('tune').onchange=e=>{S.tune=e.target.value;fresh()};$('lvl').onchange=e=>{S.lvl=+e.target.value;fresh()};
+$('key').onchange=e=>{halt();S.key=+e.target.value;save();ui()};$('bpm').onchange=e=>{halt();S.bpm=+e.target.value;save()};$('range').onchange=e=>{halt();S.range=e.target.value};
+$('code').onchange=e=>{const v=e.target.value.replace(/[０-９]/g,c=>String.fromCharCode(c.charCodeAt(0)-65248)).replace(/\D/g,'');S.code=v?v.padStart(4,'0'):S.code;fresh()};
+$('view').onclick=e=>{const v=e.target.dataset.v;if(v!=null){S.view=+v;save();ui()}};
+function hitBar(b){const i=O.findIndex(n=>n.b===b);S.range='sel';pick(i,0)}
+$('score').onclick=e=>{const n=e.target.closest('[data-n]'),b=e.target.closest('[data-b]');if(n)pick(+n.dataset.n);else if(b)hitBar(+b.dataset.b)};
+addEventListener('keydown',e=>{
+  if(isSong()&&!SONG)return;  if(e.target.closest('input,select,textarea'))return;const b=e.target.closest('[data-b]');
+  if(b&&(e.key==='Enter'||e.key===' ')){e.preventDefault();return hitBar(+b.dataset.b)}
+  const f={ArrowLeft:()=>step(-1),ArrowRight:()=>step(1),ArrowUp:()=>move(1),ArrowDown:()=>move(-1),' ':()=>play?halt():start(['o'])}[e.key];
+  if(!f||(S.sel==null&&/Up|Down/.test(e.key))||(e.key===' '&&e.target.closest('button,a')))return;e.preventDefault();f()});
+$('use').onclick=()=>{const t=$('mel').value;try{const n=parse(t);if(plant(n,0,rng(1)).length<3)throw Error('可以藏錯音的小節不夠，請多用一拍以上的音。');$('err').textContent='';S.mode='';S.own=t;S.tune='own';S.code=newCode();fresh();$('board').scrollIntoView()}catch(x){$('err').textContent=x.message}};
+
+/* 扒歌：在裝置上執行 Basic Pitch，再把結果排進八分音符格線 */
+const SR=22050,HOP=256,WIN=43844,STEP=WIN-30*HOP,FPS=SR/HOP;let net,cache=null,busy=0;
+const say=(t,p)=>{$('st').textContent=t;$('bar').hidden=p==null;if(p!=null)$('bar').firstChild.style.width=p*100+'%'};
+const js=u=>new Promise((ok,no)=>{const e=document.createElement('script');e.src=u;e.onload=ok;e.onerror=()=>no(Error('聽譜程式下載失敗，請檢查網路後再試。'));document.head.append(e)});
+async function loadNet(){
+  if(net)return net;say('正在下載聽譜模型，只需要一次',.05);
+  if(!window.tf)await js('https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.22.0/dist/tf.min.js');
+  say('正在下載聽譜模型，只需要一次',.15);const q=await fetch('model.json');if(!q.ok)throw Error('聽譜模型下載失敗，請再試一次。');const j=await q.json();
+  const bin=Uint8Array.from(atob(j.weights),c=>c.charCodeAt(0));await tf.ready();
+  return net=await tf.loadGraphModel({load:async()=>({modelTopology:j.modelTopology,weightSpecs:j.weightSpecs,weightData:bin.buffer,signature:j.signature})})}
+async function hear(a,b){
+  if(cache&&cache.a<=a&&cache.b>=b)return cache;
+  const m=await loadNet();a=Math.max(0,a-3);b=Math.min(PCM.length/SR,b+3);
+  const seg=PCM.subarray(a*SR|0,b*SR|0),x=new Float32Array(seg.length+3840);let pk=.01;for(const v of seg)pk=Math.max(pk,Math.abs(v));for(let i=0;i<seg.length;i++)x[i+3840]=seg[i]/pk*.9;
+  const F=[],N=[],W=Math.ceil(x.length/STEP);
+  for(let w=0;w<W;w++){say(`AI 正在聽第 ${w+1} 段，共 ${W} 段`,.2+.8*w/W);
+    const c=new Float32Array(WIN);c.set(x.subarray(w*STEP,w*STEP+WIN));const inp=tf.tensor3d(c,[1,WIN,1]),out=m.execute(inp,['Identity_1','Identity_2']),[f,o]=await Promise.all(out.map(t=>t.data()));
+    tf.dispose([inp,...out]);for(let t=15;t<157;t++){F.push(f.slice(t*88,t*88+88));N.push(o.slice(t*88,t*88+88))}await new Promise(r=>setTimeout(r))}
+  // 每段實際前進 STEP 個取樣，影格與時間用同一比例換算
+  return cache={a,b,F,N,fps:142/(STEP/SR)}}
+function tempo(h){ // 比較每種速度的拍點與半拍，看哪一種最能對上起音
+  const e=h.N.map(r=>{let s=0;for(const v of r)s+=v>.25?v:0;return s}),n=e.length,sm=e.map((_,i)=>(e[i-1]||0)+e[i]+(e[i+1]||0)),tot=e.reduce((a,b)=>a+b,0)||1;let best=100,bs=-1e9;
+  for(let bpm=60;bpm<=160;bpm+=.25){const L=60/bpm*h.fps,ex=3/L,pr=.15*Math.log2(bpm/100)**2;
+    for(let p=0;p<L;p++){let b=0,g=0;for(let x=p;x<n;x+=L)b+=sm[Math.round(x)]||0;for(let x=p+L/2;x<n;x+=L)g+=sm[Math.round(x)]||0;
+      const s=(b/tot-ex)+.5*(g/tot-ex)-pr;if(s>bs)bs=s,best=bpm}}
+  return{bpm:best,e}}
+function snap(h,e,bpm,t){ // 把起點對到最近的拍點
+  const L=60/bpm*h.fps,c=(t-h.a)*h.fps;let best=c,bs=-1;for(let p=-L/2;p<L/2;p++){let s=0;for(let k=0;k<32;k++){const i=Math.round(c+p+k*L);for(let d=-1;d<=1;d++)s+=e[i+d]||0}s*=1-.1*Math.abs(p)/L;if(s>bs)bs=s,best=c+p}
+  return Math.max(0,h.a+best/h.fps)}
+function score(h,bpm,t0){
+  const cell=30/bpm*h.fps,z=(t0-h.a)*h.fps,P0=48,NP=40,sc=[],on=[];
+  for(let c=0;c<64;c++){const a=z+c*cell,S1=new Float32Array(NP),O1=new Float32Array(NP);
+    for(let p=0;p<NP;p++){let s=0,n=0,q=0;for(let i=Math.round(a+cell*.15);i<a+cell*.85;i++){s+=h.F[i]?.[P0-21+p]||0;n++}
+      for(let i=Math.round(a-cell*.3);i<a+cell*.4;i++)q=Math.max(q,h.N[i]?.[P0-21+p]||0);S1[p]=n?s/n:0;O1[p]=q}
+    sc.push(S1);on.push(O1)}
+  // 找一條連續、略偏高音的旋律線
+  let V=new Float64Array(NP);const B=[];
+  for(let c=0;c<64;c++){const W=new Float64Array(NP),bk=[];for(let p=0;p<NP;p++){let m=-1e9,k=p;for(let q=0;q<NP;q++){const v=V[q]-(c?.05*Math.abs(p-q)+(p===q?0:.25):0);if(v>m)m=v,k=q}W[p]=m+Math.log(.03+sc[c][p]+.4*on[c][p])+.035*p;bk.push(k)}B.push(bk);V=W}
+  let p=V.indexOf(Math.max(...V));const line=[];for(let c=63;c>=0;c--){line[c]=p;p=B[c][p]}
+  const voiced=line.map((p,c)=>sc[c][p]>.22||on[c][p]>.4);if(voiced.filter(Boolean).length<6)throw Error('這一段聽不到清楚的旋律，請換個起點，或用單一樂器、清唱的錄音。');
+  const raw=[];for(let c=0;c<64;c++){const L=raw[raw.length-1];if(!voiced[c]){if(L)L.n++;continue}
+    if(L&&L.p===line[c]&&!(on[c][line[c]]>.45))L.n++;else raw.push({p:line[c],c,n:1})}
+  raw[0].n+=raw[0].c;raw[0].c=0;
+  const H=new Float64Array(12);for(const n of raw)H[(n.p+P0)%12]+=n.n;
+  const MJ=[6.35,2.23,3.48,2.33,4.38,4.09,2.52,5.19,2.39,3.66,2.29,2.88],MN=[6.33,2.68,3.52,5.38,2.6,3.53,2.54,4.75,3.98,2.69,3.34,3.17];
+  const cor=(t,Q)=>{const mq=Q.reduce((a,b)=>a+b)/12,mh=H.reduce((a,b)=>a+b)/12;let x=0,y=0;for(let i=0;i<12;i++){x+=(H[(t+i)%12]-mh)*(Q[i]-mq);y+=(Q[i]-mq)**2}return x/Math.sqrt(y)};
+  let ks=-1e9,ton=0;for(let t=0;t<12;t++)for(const[Q,sh]of[[MJ,0],[MN,3]]){const v=cor(t,Q);if(v>ks)ks=v,ton=(t+sh)%12}
+  const key=KEYS.findIndex(k=>k.m%12===ton),base=KEYS[key].m;let off=0;
+  const dia=m=>{let x=m-base,o=Math.floor(x/12);x-=o*12;let i=SC.indexOf(x);if(i<0){off++;i=SC.indexOf(x-1)}return i+7*o};
+  const ds=raw.map(n=>dia(n.p+P0));let sh=0,bad=1e9;for(let k=-3;k<=3;k++){const b=ds.filter(d=>d+7*k<LO||d+7*k>HI).length+Math.abs(k)*.01;if(b<bad)bad=b,sh=k}
+  const notes=[];raw.forEach((n,i)=>{let d=ds[i]+7*sh;while(d<LO)d+=7;while(d>HI)d-=7;let c=n.c,left=n.n;
+    while(left>0){const room=8-c%8;let l=Math.min(left,room);while(![1,2,3,4,6,8].includes(l))l--;notes.push({d,l:l/2,b:c>>3,at:c%8/2});c+=l;left-=l}});
+  return{notes,key,off,oct:sh}}
+async function scribe(auto){
+  if(!PCM||busy)return;const v=i=>parseFloat($(i).value.replace(/[０-９．]/g,c=>String.fromCharCode(c.charCodeAt(0)-65248)));
+  let t=v('t0')||0,bpm=v('sbpm');const len=PCM.length/SR;
+  if(t<0||t>len-4)return say(`起點請填 0 到 ${Math.max(0,Math.floor(len-4))} 秒之間。`);
+  if(bpm&&(bpm<40||bpm>200))return say('每分鐘拍數請填 40 到 200，或留白讓程式判斷。');
+  busy=1;halt();$('go').disabled=true;
+  try{const h=await hear(t,Math.min(len,t+(bpm?1920/bpm:34)+1)),q=tempo(h),known=!!bpm;bpm=bpm||q.bpm;if(auto)t=snap(h,q.e,bpm,t);
+    const o=score(h,bpm,t);SONG={...o,bpm,t0:t};S.sel=null;S.marks=[];S.done=0;build();$('t0').value=t.toFixed(2);if(!known)$('sbpm').value=bpm;
+    S.msg=`AI 寫了 ${o.notes.length} 個音，這份沒有標準答案，請以耳朵為準。`+(o.off?`有 ${o.off} 個音不在調內，已換成最近的音階音。`:'')+(o.oct?'為了方便讀譜，旋律移了八度。':'')+(len<t+1920/bpm-.5?'錄音不到 8 小節，後段只是延長最後一個音。':'')+'小節線不對，就用下方按鈕移動起點；拍子對不上，就在上面改每分鐘拍數，再按「重新扒譜」。';
+    say('扒譜完成，往下對照修改。');ui();document.querySelector('.stat').scrollIntoView({block:'start'})}
+  catch(x){say(x.message||'分析失敗，請換一個檔案再試。')}finally{busy=0;$('go').disabled=!PCM}}
+const ytl=()=>{const a=$('ytgo'),v=$('yt').value.trim();a.removeAttribute('href');let u;try{u=new URL(v)}catch{return}
+  if(!/(^|\.)(youtube\.com|youtu\.be)$/.test(u.hostname))return;const id=u.hostname.endsWith('youtu.be')?u.pathname.slice(1):u.searchParams.get('v')||u.pathname.split('/')[2]||'';if(!/^[\w-]{11}$/.test(id))return;
+  a.href='https://www.youtube.com/watch?v='+id+(parseFloat($('t0').value)>0?'&t='+Math.floor(parseFloat($('t0').value))+'s':'')};
+$('yt').oninput=()=>{ytl();const m=/[?&]t=(?:(\d+)m)?(\d+)s?/.exec($('yt').value);if(m&&!PCM){$('t0').value=+(m[1]||0)*60+ +m[2];ytl()}};$('t0').onchange=ytl;
+$('file').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f||busy)return;halt();
+  if(f.size>120e6)return say('檔案超過 120 MB，請先剪短再試。');
+  $('fn').textContent=f.name;say('正在讀取檔案',.02);busy=1;let ok=0;
+  try{const buf=await ctx().decodeAudioData(await f.arrayBuffer());if(buf.duration>900)throw Error('錄音超過 15 分鐘，請先剪短再試。');
+    const oc=new OfflineAudioContext(1,Math.ceil(buf.duration*SR),SR),b=oc.createBufferSource();b.buffer=buf;b.connect(oc.destination);b.start();PCM=(await oc.startRendering()).getChannelData(0);
+    cache=null;if(el.src)URL.revokeObjectURL(el.src);el.src=URL.createObjectURL(f);$('sbpm').value='';if(!(parseFloat($('t0').value)>0)||parseFloat($('t0').value)>buf.duration-4){let i=0;while(i<PCM.length&&Math.abs(PCM[i])<.02)i++;$('t0').value=(i<PCM.length?i/SR:0).toFixed(2)}ok=1}
+  catch(x){say(/分鐘/.test(x.message)?x.message:'這個檔案讀不出聲音，請換成 MP3、M4A 或 WAV。')}
+  busy=0;$('go').disabled=!PCM;if(ok)scribe(1)};
+$('go').onclick=()=>scribe(0);
+const nud=k=>{if(!SONG)return;if(!PCM){S.msg='請重新選擇音檔，才能移動起點。';return ui()}$('t0').value=Math.max(0,SONG.t0+k*60/SONG.bpm).toFixed(2);$('sbpm').value=SONG.bpm;scribe(0)};
+$('back').onclick=()=>nud(-1);$('fwd').onclick=()=>nud(1);
+const text=()=>[0,1,2,3,4,5,6,7].map(b=>O.map((n,i)=>({...n,d:C[i]})).filter(n=>n.b===b).map(n=>(deg(n.d)+1)+(n.d>6?"'":n.d<0?',':'')+(n.l===.5?'_':n.l===1.5?'.':'')+' -'.repeat(n.l>=2?n.l-1:0)).join(' ')).join(' | ');
+$('copy').onclick=async()=>{const t=text();$('mel').value=t;try{await navigator.clipboard.writeText(t);S.msg='簡譜已複製。'}catch{S.msg='無法直接複製，簡譜已放進下方「老師自己出題」的輸入框，請從那裡選取。'}ui()};
+$('quiz').onclick=()=>{const t=text(),k=SONG.key;$('mel').value=t;S.key=k<4?k:0;S.mode='';$('use').click()};
+$('src').onclick=e=>{const m=e.target.dataset.m;if(m==null||m===S.mode)return;halt();S.mode=m;if(!m)return fresh();build();S.sel=null;S.marks=[];S.done=0;S.msg=SONG?'繼續校對：對照原音，把錯的音改回來。':'';ui()};
+
+function boot(d){if(d?.S){Object.assign(S,d.S);SONG=d.SONG||null;$('yt').value=d.yt||'';ytl();build();if(d.C?.length===O.length)C=d.C;if(d.mel)$('mel').value=d.mel;ui()}else{if(S.own)$('mel').value=S.own;fresh()}
+  let w=0;const ro=new ResizeObserver(()=>{const n=$('score').clientWidth;if(n!==w){w=n;draw()}});ro.observe($('score'))}
+const hot=window.claude?.hot;hot?.snapshot?.(()=>({S,C,SONG,yt:$('yt').value,mel:$('mel').value}));
+if(hot?.ready)hot.ready(boot);else boot(hot?.data);
+}
+</script>
+</body></html>

@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>小武士每日五關</title>
+<meta name="description" content="A daily English quest map for elementary school learners in Taiwan. A little samurai climbs a mountain path to a castle through five short gates a day: listen and repeat, new words, spaced review, sentence patterns and a short reading. Seven days of home, school and travel English, one reward point, ranks and a review schedule of 1, 2, 3 and 8 days. Indigo and red illustrated style with text-to-speech, similar to a language app's lesson path.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700;900&family=Noto+Sans+TC:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#eef0f5,#0d1220);--panel:light-dark(#fff,#18203a);--ink:light-dark(#141a2b,#eef1f8);--soft:light-dark(#535c70,#a7b0c6);--ai:#1f2f5c;--ai2:light-dark(#dfe5f3,#24315a);--shu:#d9412b;--shuT:light-dark(#b52f1b,#ff9a86);--shu2:light-dark(#fde7e3,#4a1e18);--ok:#2f8f5b;--okbg:light-dark(#e1f3e8,#173826);--line:light-dark(#141a2b,#56618a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Zen Maru Gothic","Noto Sans TC",sans-serif;overflow-x:clip}
+button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+button:focus-visible{outline:3px solid var(--shu);outline-offset:3px}
+[hidden]{display:none!important}
+.card{background:var(--panel);border:2px solid var(--line);border-radius:18px;box-shadow:0 4px 0 var(--line)}
+.btn{min-height:50px;padding:8px 20px;border-radius:999px;border:2px solid var(--line);background:var(--panel);font-weight:900;font-size:17px;box-shadow:0 4px 0 var(--line)}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 var(--line)}
+.btn.red{background:var(--shu);color:#fff}
+.en{font-family:ui-rounded,"Zen Maru Gothic",system-ui,sans-serif}
+.soft{color:var(--soft);font-size:14px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.top{background:var(--ai);color:#fff;padding:10px 16px}
+.top div{max-width:960px;margin:auto;display:flex;align-items:center;gap:10px}
+.top i{font-style:normal;width:40px;height:40px;border-radius:12px;background:var(--shu);display:grid;place-items:center;font-weight:900;font-size:22px;flex:none}
+.top h1{font-size:19px;margin:0;flex:1;line-height:1.2}
+.top span{background:#fff2;border-radius:999px;padding:4px 12px;font-size:14px;font-weight:700;white-space:nowrap}
+</style>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="sam" viewBox="0 0 120 150"><ellipse cx="60" cy="144" rx="38" ry="5" fill="#0003"/><g transform="rotate(-28 60 85)"><rect x="56" y="10" width="7" height="104" rx="3" fill="#dfe5f0"/><rect x="50" y="100" width="19" height="5" rx="2" fill="#c9a24a"/><rect x="55" y="104" width="9" height="30" rx="3" fill="#2a1d14"/></g><path d="M26 142 34 92Q60 80 86 92L94 142Z" fill="#1f2f5c" stroke="#0b1230" stroke-width="2.5"/><path d="M47 88 60 110 73 88" fill="none" stroke="#fff" stroke-width="5" stroke-linejoin="round"/><path d="M31 116H89L90 125H29Z" fill="#d9412b"/><circle cx="60" cy="58" r="32" fill="#f6d7b8" stroke="#3b2a20" stroke-width="2.5"/><path d="M28 55Q30 24 60 24T92 55Q82 40 60 40T28 55Z" fill="#1d1a22"/><rect x="54" y="12" width="12" height="17" rx="5" fill="#1d1a22"/><path d="M29 47Q60 37 91 47V56Q60 46 29 56Z" fill="#d9412b"/><path d="M89 49 108 42 104 52 114 59 92 56Z" fill="#d9412b"/><circle cx="50" cy="64" r="3.6" fill="#1d1a22"/><circle cx="70" cy="64" r="3.6" fill="#1d1a22"/><ellipse cx="42" cy="73" rx="5" ry="3" fill="#f2a08f"/><ellipse cx="78" cy="73" rx="5" ry="3" fill="#f2a08f"/><path d="M54 74Q60 80 66 74" fill="none" stroke="#3b2a20" stroke-width="2.5" stroke-linecap="round"/></symbol>
+<symbol id="pal" viewBox="0 0 120 150"><ellipse cx="60" cy="144" rx="38" ry="5" fill="#0003"/><path d="M24 60Q20 18 60 18T96 60L98 92H22Z" fill="#4a2c20"/><path d="M26 142 34 92Q60 80 86 92L94 142Z" fill="currentColor" stroke="#3b2a20" stroke-width="2.5"/><path d="M47 88 60 104 73 88" fill="none" stroke="#fff" stroke-width="5" stroke-linejoin="round"/><circle cx="60" cy="58" r="30" fill="#f6d7b8" stroke="#3b2a20" stroke-width="2.5"/><path d="M30 56Q32 27 62 27T90 56Q76 50 66 38 54 52 30 56Z" fill="#4a2c20"/><circle cx="50" cy="63" r="3.4" fill="#1d1a22"/><circle cx="70" cy="63" r="3.4" fill="#1d1a22"/><ellipse cx="42" cy="72" rx="5" ry="3" fill="#f2a08f"/><ellipse cx="78" cy="72" rx="5" ry="3" fill="#f2a08f"/><path d="M52 73Q60 82 68 73Z" fill="#b8402f"/></symbol>
+</defs></svg>
+<header class="top"><div><i>侍</i><h1>小武士每日五關</h1><span id="rank">見習生・刀氣 0</span></div></header>
+
+<style>
+main{max-width:960px;margin:auto;padding:14px 16px 100px;display:grid;gap:16px}
+.days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.days button{min-height:54px;border-radius:14px;border:2px solid var(--line);background:var(--panel);font-weight:900;font-size:18px;line-height:1.15;padding:4px 0}
+.days small{display:block;font-size:13px;font-weight:700}
+.days .on{background:var(--ai);color:#fff}
+.days .fin:not(.on){background:var(--okbg)}
+.map{position:relative;aspect-ratio:400/560;width:100%;border-radius:24px;border:2px solid var(--line);box-shadow:0 5px 0 var(--line);overflow:hidden;color:#141a2b}
+.map>svg{position:absolute;inset:0;width:100%;height:100%}
+.sign{position:absolute;left:12px;top:12px;background:#fffaf0;border:2px solid #141a2b;border-radius:14px;padding:7px 13px;line-height:1.25;max-width:56%}
+.sign b{font-size:21px;font-weight:900;display:block}.sign span{font-size:14px}
+.gate{position:absolute;transform:translate(-50%,-50%);border:0;background:none;padding:0;width:112px;text-align:center;color:#141a2b}
+.gate i{font-style:normal;display:grid;place-items:center;width:62px;height:62px;margin:auto;border-radius:50%;background:#fffaf0;border:3px solid #141a2b;box-shadow:0 5px 0 #141a2b;font-size:27px;font-weight:900}
+.gate span{display:inline-block;margin-top:9px;background:#fffaf0;border-radius:999px;padding:1px 11px;font-weight:900;font-size:15px;border:2px solid #141a2b}
+.gate.now i{background:#d9412b;color:#fff;animation:pulse 1.6s infinite}
+.gate.done i{background:#2f8f5b;color:#fff}
+@keyframes pulse{50%{transform:scale(1.08)}}
+#hero{position:absolute;width:74px;height:92px;transform:translate(-50%,-78%);transition:left .9s ease-in-out,top .9s ease-in-out;pointer-events:none}
+.side{display:grid;gap:14px;align-content:start}
+.box{padding:16px}.box h2{font-size:20px;margin:0 0 6px;line-height:1.25}
+.box p{margin:4px 0 10px}
+.sch{display:grid;gap:7px;margin:10px 0}
+.sch div{display:grid;grid-template-columns:5em minmax(0,1fr) 3.4em;gap:10px;align-items:center;font-size:15px}
+.sch i{height:14px;border-radius:9px;background:var(--ai2);overflow:hidden}.sch i::before{content:"";display:block;height:100%;width:var(--w);background:var(--shu)}
+.sch b{text-align:right;font-variant-numeric:tabular-nums}
+.row{display:flex;flex-wrap:wrap;gap:10px}
+.lite{min-height:44px;border-radius:999px;border:2px solid var(--line);background:none;padding:4px 16px;font-weight:700;font-size:15px}
+.wl{display:flex;flex-wrap:wrap;gap:6px}
+.wl button{min-height:44px;border:0;border-radius:12px;background:var(--ai2);padding:4px 12px;font-weight:700}
+.wl span{font-size:14px;font-weight:500;color:var(--soft);margin-left:5px}
+.go{position:fixed;left:0;right:0;bottom:0;padding:10px 16px calc(12px + env(safe-area-inset-bottom));background:var(--bg);border-top:2px solid var(--line);z-index:4}
+.go button{width:100%;display:block;max-width:480px;margin:auto}
+@media(min-width:720px){main{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);align-items:start}.days{grid-column:1/-1}}
+</style>
+<main>
+<nav class="days" id="days" aria-label="選擇哪一天"></nav>
+<section class="map" aria-label="今日五關地圖">
+<svg viewBox="0 0 400 560" preserveAspectRatio="none" aria-hidden="true">
+<defs><linearGradient id="sky" x2="0" y2="1"><stop stop-color="#f9a98c"/><stop offset="1" stop-color="#ffe3b0"/></linearGradient><linearGradient id="hl" x2="0" y2="1"><stop stop-color="#5a78b8"/><stop offset="1" stop-color="#3a5296"/></linearGradient></defs>
+<path d="M0 0H400V300H0Z" fill="url(#sky)"/><circle cx="196" cy="86" r="42" fill="#e2503a"/>
+<path d="M0 130Q50 84 98 122T190 112Q240 74 300 122T400 96V260H0Z" fill="#c9a6bd"/>
+<path d="M0 176Q70 124 150 168T290 152Q350 122 400 150V320H0Z" fill="#8f9bcc"/>
+<path d="M0 236Q90 178 200 206T400 176V420H0Z" fill="url(#hl)"/>
+<path d="M0 330Q120 270 230 306T400 276V560H0Z" fill="#7fae78"/>
+<path d="M0 436Q110 390 240 420T400 396V560H0Z" fill="#5f9766"/>
+<g transform="translate(308 100)"><path d="M-58 64-46 20H46L58 64Z" fill="#8a93a8"/><path d="M-46 20H0L-6 64H-58Z" fill="#a5adc0"/><path d="M-32-6H32V20H-32Z" fill="#fff"/><path d="M8-6H32V20H8Z" fill="#dfe3ee"/><path d="M-46-2Q-30-8-26-22H26Q30-8 46-2Z" fill="#1f2f5c"/><path d="M-20-42H20V-22H-20Z" fill="#fff"/><path d="M5-42H20V-22H5Z" fill="#dfe3ee"/><path d="M-34-38Q-16-46 0-68 16-46 34-38Z" fill="#1f2f5c"/><path d="M-8 4H8V20H-8Z" fill="#1f2f5c"/><path d="M-5-36H5V-27H-5Z" fill="#1f2f5c"/><path d="M0-68V-88" stroke="#141a2b" stroke-width="3"/><path d="M1-88H24L18-80 24-72H1Z" fill="#d9412b"/></g>
+<path d="M70 580C70 520 74 500 92 476S250 440 282 404 150 340 112 308 260 262 284 234 180 196 128 186" fill="none" stroke="#c99f62" stroke-width="28" stroke-linecap="round"/>
+<path d="M70 580C70 520 74 500 92 476S250 440 282 404 150 340 112 308 260 262 284 234 180 196 128 186" fill="none" stroke="#ffe9c2" stroke-width="20" stroke-linecap="round"/>
+<path d="M128 186C190 176 250 184 300 164" fill="none" stroke="#ffe9c2" stroke-width="12" stroke-linecap="round" stroke-dasharray="2 18"/>
+<g id="trees"></g>
+<g fill="none" stroke="#d9412b" stroke-width="8" stroke-linecap="round"><path d="M226 548V494M272 548V494M216 490Q249 482 282 490M224 508H274"/></g>
+</svg>
+<div class="sign"><b id="dTitle"></b><span id="dSub"></span></div>
+<div id="gates"></div>
+<svg id="hero" viewBox="0 0 120 150" aria-hidden="true"><use href="#sam"/></svg>
+</section>
+<section class="side">
+<div class="card box"><h2>今天的六個字</h2><div class="wl" id="wl"></div></div>
+<div class="card box"><h2>複習排程</h2><p class="soft">背過的字，會隔 1、2、3、8 天各回來一次。答錯的隔天再考，沒做完的會留著。</p><div class="sch" id="sch"></div><div class="row"><button class="lite" id="rev">現在複習</button><button class="lite" id="skip">試玩：快轉一天</button></div></div>
+<div class="row"><button class="lite" id="slow">語速：正常</button><button class="lite" id="reset">全部重來</button></div>
+<p class="soft">字詞都取自國小 1200 字。進度存在這台裝置的瀏覽器裡。</p>
+</section>
+</main>
+<div class="go"><button class="btn red" id="go"></button></div>
+
+<style>
+#dlg{position:fixed;inset:0;background:var(--bg);z-index:9;overflow-y:auto;padding:12px 16px calc(24px + env(safe-area-inset-bottom))}
+#dlg>div{max-width:560px;margin:auto}
+.bar{display:flex;align-items:center;gap:12px;margin-bottom:12px}
+.bar button{width:44px;height:44px;border-radius:50%;border:2px solid var(--line);background:var(--panel);font-size:18px;font-weight:900;flex:none}
+.bar i{flex:1;height:14px;border-radius:9px;border:2px solid var(--line);overflow:hidden}.bar i::before{content:"";display:block;height:100%;width:var(--w,0%);background:var(--shu);transition:width .3s}
+.bar b{white-space:nowrap}
+.scene{display:block;width:100%;border-radius:18px;border:2px solid var(--line);margin-bottom:12px}
+.say{padding:16px;text-align:center;margin-bottom:14px}
+.say .en{font-size:clamp(23px,6.4vw,30px);font-weight:900;line-height:1.3}
+.say p{margin:6px 0 0}
+.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:14px}
+.wide{width:100%;display:block}
+.pic{font-size:88px;line-height:1.2;font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif}
+.say .word{font-size:44px;font-weight:900;line-height:1.15}
+.zh{font-size:22px;font-weight:700}
+.exs{background:var(--ai2);border-radius:14px;padding:10px 12px;margin-top:12px;font-size:18px}
+.exs span{display:block;font-size:15px;color:var(--soft)}
+.ask{font-weight:900;margin:0 0 10px;font-size:17px}
+.opts{display:grid;gap:10px}.opts.v{grid-template-columns:repeat(5,minmax(0,1fr))}
+.opts button{min-height:56px;border-radius:16px;border:2px solid var(--line);background:var(--panel);font-size:19px;font-weight:700;box-shadow:0 3px 0 var(--line);padding:8px 10px}
+.opts .ok{background:var(--okbg);border-color:var(--ok)}.opts .ng{background:var(--shu2);border-color:var(--shu)}
+.fb{border-radius:16px;padding:12px 14px;margin:14px 0;font-weight:700;background:var(--okbg)}.fb.ng{background:var(--shu2)}
+.tiles{display:flex;flex-wrap:wrap;gap:8px;min-height:64px;padding:8px;margin-bottom:12px;border-radius:16px;border:2px dashed var(--soft);align-content:start}
+.tiles.pool{border-color:transparent;padding:0}
+.tiles button{min-height:46px;border-radius:12px;border:2px solid var(--line);background:var(--panel);padding:4px 14px;font-size:19px;font-weight:700;box-shadow:0 3px 0 var(--line)}
+.read{padding:16px;margin-bottom:14px;font-size:18px;line-height:1.75}
+.read h3{margin:0 0 4px;font-size:21px}.read p{margin:0}
+.endc{text-align:center;padding:24px 16px}
+.endc h2{font-size:34px;margin:8px 0;line-height:1.15}
+.stampp{width:130px;height:130px;margin:0 auto;border-radius:50%;border:7px double var(--shu);color:var(--shuT);display:grid;place-items:center;font-size:44px;font-weight:900;transform:rotate(-10deg);animation:st .35s ease-out}
+@keyframes st{from{transform:scale(2) rotate(12deg);opacity:0}}
+#toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:var(--ai);color:#fff;border-radius:16px;padding:10px 18px;font-weight:700;z-index:12;width:max-content;max-width:90vw;text-align:center}
+</style>
+<div id="dlg" role="dialog" aria-modal="true" aria-labelledby="gName" hidden><div><div class="bar"><button id="x" aria-label="回地圖">✕</button><i id="pg"></i><b id="gName"></b></div><div id="body"></div></div></div>
+<div id="toast" role="status" hidden></div>
+
+<script>
+/* 每一天：t 主題, w 單字[英,中,圖,例句,例句中文], l 跟讀[英,中], g 句型, r 閱讀 */
+const D=[
+{t:'早餐時間',w:[['breakfast','早餐','🍳','I eat breakfast at home.','我在家吃早餐。'],['egg','蛋','🥚','I like eggs.','我喜歡蛋。'],['milk','牛奶','🥛','Can I have some milk?','可以給我一些牛奶嗎？'],['bread','麵包','🍞','We have eggs and bread.','我們有蛋和麵包。'],['hungry','肚子餓的','😋','I am very hungry.','我很餓。'],['juice','果汁','🧃','This juice is good.','這果汁很好喝。']],
+l:[['Good morning! I am hungry.','早安！我肚子餓了。'],['We have eggs and bread.','我們有蛋和麵包。'],['Can I have some milk?','可以給我一些牛奶嗎？'],['Yes. Here you are.','好，給你。']],
+g:{n:'Can I have ～?',z:'想跟人要東西，就說 Can I have，後面接想要的東西。',c:[['Can I ___ some juice?','have',['have','has','am'],'可以給我一些果汁嗎？'],['___ I have an egg?','Can',['Can','Am','Is'],'可以給我一顆蛋嗎？']],o:[['Can I have some bread?','可以給我一些麵包嗎？'],['Can I have breakfast now?','我現在可以吃早餐嗎？']]},
+r:{t:'My Breakfast',e:'I get up at seven. I am hungry. My mother makes breakfast for me. I eat two eggs and some bread. My sister drinks milk, but I drink juice. We are happy.',z:'我七點起床，肚子餓了。媽媽幫我做早餐。我吃兩顆蛋和一些麵包。姊姊喝牛奶，但我喝果汁。我們很開心。',q:[['Who makes breakfast?','My mother',['My sister','My father']],['How many eggs do I eat?','Two',['One','Seven']],['What do I drink?','Juice',['Milk','Water']]]}},
+{t:'走進教室',w:[['classroom','教室','🏫','This is my classroom.','這是我的教室。'],['book','書','📘','My book is on the desk.','我的書在桌上。'],['pencil','鉛筆','✏️','Do you have a pencil?','你有鉛筆嗎？'],['teacher','老師','👩‍🏫','My teacher is nice.','我的老師人很好。'],['desk','書桌','🪑','The desk is big.','這張書桌很大。'],['friend','朋友','🧑‍🤝‍🧑','She is my friend.','她是我的朋友。']],
+l:[['This is my classroom.','這是我的教室。'],['Where is my book?','我的書在哪裡？'],['It is on the desk.','它在書桌上。'],['Thank you, my friend!','謝謝你，我的朋友！']],
+g:{n:'Where is ～? It is on ～.',z:'問東西在哪裡用 Where is。在上面說 on，在裡面說 in，在下面說 under。',c:[['___ is my pencil?','Where',['Where','Who','What'],'我的鉛筆在哪裡？'],['The book is ___ the desk.','on',['on','at','to'],'書在書桌上。']],o:[['Where is my teacher?','我的老師在哪裡？'],['It is under the desk.','它在書桌下面。']]},
+r:{t:'My Friend Mia',e:'Mia is my friend. We are in the same classroom. Her desk is near the window. She has three books and a red pencil. Our teacher is nice. We like school.',z:'Mia 是我的朋友，我們在同一間教室。她的書桌靠近窗戶。她有三本書和一枝紅鉛筆。我們的老師人很好。我們喜歡上學。',q:[['Where is her desk?','Near the window',['Near the door','Near the teacher']],['How many books does Mia have?','Three',['Two','Five']],['What color is her pencil?','Red',['Blue','Yellow']]]}},
+{t:'到商店買東西',w:[['shop','商店','🏪','There is a shop near my house.','我家附近有一間商店。'],['hat','帽子','👒','I want to buy a hat.','我想買一頂帽子。'],['red','紅色','🟥','I like the red hat.','我喜歡那頂紅帽子。'],['buy','買','🛍️','Can I buy this book?','我可以買這本書嗎？'],['money','錢','💰','I have some money.','我有一些錢。'],['dollar','元','💵','It is ninety dollars.','這個九十元。']],
+l:[['I want to buy a hat.','我想買一頂帽子。'],['How much is the red hat?','這頂紅帽子多少錢？'],['It is ninety dollars.','九十元。'],['OK. Here is the money.','好，錢在這裡。']],
+g:{n:'How much is ～?',z:'問價錢用 How much is。回答說 It is，後面接多少元。',c:[['How ___ is this hat?','much',['much','many','old'],'這頂帽子多少錢？'],['It ___ ten dollars.','is',['is','am','are'],'這個十元。']],o:[['How much is this book?','這本書多少錢？'],['I want to buy a pencil.','我想買一枝鉛筆。']]},
+r:{t:'A New Hat',e:'Ken is in a shop. He wants to buy a hat for his mother. The blue hat is two hundred dollars. The red hat is ninety dollars. Ken has one hundred dollars. He buys the red hat.',z:'Ken 在一間商店裡，他想買帽子給媽媽。藍帽子兩百元，紅帽子九十元。Ken 有一百元，他買了紅帽子。',q:[['Who is the hat for?','His mother',['His father','His teacher']],['How much is the red hat?','Ninety dollars',['One hundred dollars','Two hundred dollars']],['Which hat does Ken buy?','The red hat',['The blue hat','The yellow hat']]]}},
+{t:'問路去公園',w:[['park','公園','🏞️','Where is the park?','公園在哪裡？'],['street','街道','🛣️','Go down this street.','沿著這條街走。'],['left','左邊','⬅️','Turn left here.','在這裡左轉。'],['right','右邊','➡️','The shop is on the right.','商店在右邊。'],['library','圖書館','📚','I read in the library.','我在圖書館看書。'],['near','在～附近','📍','The park is near my school.','公園在我的學校附近。']],
+l:[['Excuse me. Where is the park?','不好意思，公園在哪裡？'],['Go down this street.','沿著這條街走。'],['Turn left at the library.','在圖書館左轉。'],['Thank you! It is near.','謝謝！很近呢。']],
+g:{n:'Go ～. Turn ～.',z:'告訴別人怎麼走時，句子直接用動詞開頭，前面不用加 you。',c:[['___ left at the park.','Turn',['Turn','Turns','Turning'],'在公園左轉。'],['Go ___ this street.','down',['down','much','under'],'沿著這條街走。']],o:[['Turn right at the school.','在學校右轉。'],['The library is near the park.','圖書館在公園附近。']]},
+r:{t:'To the Park',e:'Tom wants to go to the park. He walks down the street and turns right at the shop. He sees a big library. The park is near the library. Tom plays with his dog in the park.',z:'Tom 想去公園。他沿著街走，在商店右轉，看到一間很大的圖書館。公園就在圖書館附近。Tom 在公園和他的狗玩。',q:[['Where does Tom want to go?','The park',['The shop','The school']],['Where does he turn right?','At the shop',['At the library','At the park']],['What is near the park?','The library',['The school','The station']]]}},
+{t:'搭火車出發',w:[['train','火車','🚆','I like trains.','我喜歡火車。'],['station','車站','🚉','We are at the station.','我們在車站。'],['ticket','車票','🎫','I have two tickets.','我有兩張票。'],['fast','快的','⚡','The train is fast.','火車很快。'],['wait','等','⏳',"Let's wait here.",'我們在這裡等吧。'],['window','窗戶','🪟','Look out of the window!','看看窗外！']],
+l:[['We are at the train station.','我們在火車站。'],['I have two tickets.','我有兩張票。'],["Let's wait here.",'我們在這裡等吧。'],['Look! The train is fast!','你看！火車好快！']],
+g:{n:"Let's ～.",z:"邀別人一起做事，用 Let's 開頭，後面接動詞原來的樣子。",c:[["Let's ___ the train.",'take',['take','takes','taking'],'我們搭火車吧。'],['___ buy two tickets.',"Let's",["Let's",'She','He'],'我們買兩張票吧。']],o:[["Let's go to the station.",'我們去車站吧。'],["Let's sit near the window.",'我們坐窗戶旁邊吧。']]},
+r:{t:'On the Train',e:'Lily and her father are at the station. They buy two tickets and wait for ten minutes. The train comes. Lily sits near the window. She sees a river and many trees. The train is very fast.',z:'Lily 和爸爸在車站。他們買了兩張票，等了十分鐘，火車來了。Lily 坐在窗邊，看到一條河和很多樹。火車非常快。',q:[['Who goes with Lily?','Her father',['Her mother','Her teacher']],['How many tickets do they buy?','Two',['Ten','Four']],['What does Lily see?','A river and trees',['A park and a shop','The sea and a boat']]]}},
+{t:'在餐廳點餐',w:[['restaurant','餐廳','🍽️','This is a nice restaurant.','這是一間很棒的餐廳。'],['menu','菜單','📋','Can I see the menu?','可以給我看菜單嗎？'],['noodle','麵','🍜','I want some noodles.','我想要一些麵。'],['soup','湯','🥣','The soup is hot.','湯很燙。'],['delicious','好吃的','😍','It is delicious!','真好吃！'],['waiter','男服務生','🤵','The waiter is nice.','那位服務生人很好。']],
+l:[['Can I see the menu?','可以給我看菜單嗎？'],['Yes. What do you want?','好的，你想要什麼？'],['I want noodles and soup.','我想要麵和湯。'],['It is delicious!','真好吃！']],
+g:{n:'I want ～. He wants ～.',z:'說我想要用 I want。換成他或她，want 後面要加 s。',c:[['I ___ some soup.','want',['want','wants','am'],'我想要一些湯。'],['She ___ some noodles.','wants',['wants','want','is'],'她想要一些麵。']],o:[['He wants to see the menu.','他想看菜單。'],['I want some hot soup.','我想要一些熱湯。']]},
+r:{t:'Dinner Time',e:'My family is at a restaurant. The waiter gives us the menu. My father wants noodles. My mother wants fish and soup. I want beef noodles and juice. The food is delicious.',z:'我們一家人在餐廳。服務生給我們菜單。爸爸想吃麵，媽媽想要魚和湯，我想要牛肉麵和果汁。食物很好吃。',q:[['Who gives us the menu?','The waiter',['My father','My mother']],['What does my mother want?','Fish and soup',['Noodles','Beef and juice']],['How is the food?','Delicious',['Cold','Bad']]]}},
+{t:'海邊的假日',w:[['beach','海灘','🏖️','We are at the beach.','我們在海灘。'],['sunny','晴朗的','☀️','It is sunny today.','今天是晴天。'],['hot','熱的','🥵','It is hot in summer.','夏天很熱。'],['swim','游泳','🏊','I can swim.','我會游泳。'],['picture','照片；圖片','🖼️','Let me take a picture.','我來拍張照。'],['happy','開心的','😄','I am so happy.','我好開心。']],
+l:[['It is sunny and hot today.','今天天氣晴朗又炎熱。'],['Can you swim?','你會游泳嗎？'],['Yes, I can. Look at me!','會啊，看我的！'],["I am happy. Let's take a picture!",'我好開心，我們來拍照吧！']],
+g:{n:'I can ～. Can you ～?',z:'會做某件事用 can，後面接動詞原來的樣子。不管是誰，can 都不變。',c:[['He can ___ fast.','swim',['swim','swims','swimming'],'他能游得很快。'],['___ you take a picture?','Can',['Can','Are','Is'],'你可以拍張照嗎？']],o:[['I can swim in the sea.','我會在海裡游泳。'],['Can she see the beach?','她看得到海灘嗎？']]},
+r:{t:'A Day at the Beach',e:'It is Sunday. It is sunny and hot. Amy and Ben are at the beach. Amy can swim, but Ben can not. Ben takes pictures of the sea. They eat ice cream. They are happy.',z:'今天是星期天，天氣晴朗又炎熱。Amy 和 Ben 在海灘。Amy 會游泳，但 Ben 不會。Ben 拍海的照片。他們吃冰淇淋，很開心。',q:[['How is the weather?','Sunny and hot',['Cold','Windy']],['Who can swim?','Amy',['Ben','Amy and Ben']],['What do they eat?','Ice cream',['Noodles','Bread']]]}}];
+</script>
+<script>
+{
+const $=s=>document.querySelector(s),esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const shuf=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const GT=[['聽','跟讀',23,84],['字','單字',70,71],['復','複習',28,54],['句','句型',71,41],['讀','閱讀',29,32]];
+const TIP=['聽一句，念一句','六個新字','舊字回來找你','今天的招式','短文三題'];
+const RK=[[0,'見習生'],[50,'足輕'],[200,'若武者'],[500,'武士'],[1000,'劍豪'],[2000,'師範']],GAP=[1,2,3,8];
+const ALL=D.flatMap(d=>d.w),W=Object.fromEntries(ALL.map(w=>[w[0],w]));
+const fresh=()=>({xp:0,day:0,done:D.map(()=>[]),words:{},off:0,slow:false});
+let S=fresh(),gate=-1,Q=null;
+try{S={...S,...JSON.parse(localStorage.getItem('samuraiMap')||'{}')}}catch(e){}
+const save=()=>{try{localStorage.setItem('samuraiMap',JSON.stringify(S))}catch(e){}};
+const today=()=>{const d=new Date();return Math.round(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5)+S.off};
+const due=()=>Object.entries(S.words).filter(([,v])=>v.due!=null&&v.due<=today()).sort((a,b)=>a[1].due-b[1].due).map(x=>x[0]);
+const toast=(m,ms=2200)=>{const t=$('#toast');t.textContent=m;t.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>t.hidden=true,ms)};
+
+/* 發音 */
+const syn=window.speechSynthesis;let utt,warned;
+const hush=()=>{try{syn&&syn.cancel()}catch(e){}};
+function say(t,slow){
+  if(!syn){if(!warned)toast('這個瀏覽器不能發音，換 Safari 或 Chrome 試試',4000);warned=1;return}
+  const busy=syn.speaking||syn.pending;if(busy)hush();
+  utt=new SpeechSynthesisUtterance(t);utt.lang='en-US';utt.rate=slow||S.slow?.6:.9;
+  const v=syn.getVoices();const p=v.find(x=>/en[-_]US/i.test(x.lang)&&/Samantha|Google|Ava|Allison/i.test(x.name))||v.find(x=>/^en[-_]US/i.test(x.lang))||v.find(x=>/^en/i.test(x.lang));if(p)utt.voice=p;
+  let on=0;utt.onstart=()=>on=1;const me=utt;
+  busy?setTimeout(()=>{if(me===utt)syn.speak(me)},220):syn.speak(utt);
+  setTimeout(()=>{if(!on&&me===utt&&!warned){warned=1;toast('沒聽到聲音？請關掉手機靜音，或用瀏覽器打開這一頁',4500)}},3500)}
+
+/* 每天一張場景圖 */
+const P=(h,x,y,s,c)=>`<svg x="${x}" y="${y}" width="${s*.8}" height="${s}" viewBox="0 0 120 150" style="color:${c||'#c9577a'}"><use href="#${h}"/></svg>`;
+const BG=[
+()=>`<path d="M0 0H320V180H0Z" fill="#ffd98f"/><path d="M0 132H320V180H0Z" fill="#c98d55"/><path d="M122 18H200V74H122Z" fill="#bfe4f5" stroke="#fff" stroke-width="6"/><path d="M161 18V74M122 46H200" stroke="#fff" stroke-width="4"/><circle cx="182" cy="34" r="8" fill="#ffcf3f"/>${P('sam',22,46,112)}${P('pal',214,36,122,'#d9663f')}<path d="M88 126H238V140H88Z" fill="#8a5a33"/><path d="M100 140H112V180H100ZM214 140H226V180H214Z" fill="#6e4526"/><ellipse cx="130" cy="124" rx="22" ry="5" fill="#fff"/><path d="M114 122Q112 104 130 104T146 122Z" fill="#d99a4e"/><ellipse cx="172" cy="124" rx="19" ry="5" fill="#fff"/><ellipse cx="172" cy="120" rx="13" ry="5" fill="#fff8e8"/><circle cx="172" cy="118" r="5" fill="#ffb52e"/><path d="M200 98H217L214 126H203Z" fill="#fff"/><path d="M200 98H217L216.500 104H200.500Z" fill="#d5e6f2"/>`,
+()=>`<path d="M0 0H320V180H0Z" fill="#f3e6c8"/><path d="M0 138H320V180H0Z" fill="#cda06b"/><path d="M84 16H236V84H84Z" fill="#2f6b52" stroke="#8a5a33" stroke-width="6"/><text x="160" y="58" text-anchor="middle" font-size="26" font-weight="900" fill="#fff" font-family="sans-serif">ABC</text>${P('sam',18,48,114)}${P('pal',218,48,114,'#e0a32c')}<path d="M104 122H218V132H104Z" fill="#a86d3c"/><path d="M112 132H120V176H112ZM202 132H210V176H202Z" fill="#7d4e28"/><path d="M128 110H168V122H128Z" fill="#2c5fb3"/><path d="M130 119H168V122H130Z" fill="#fff"/><path d="M178 119 204 113 206 117 180 122Z" fill="#ffc531"/>`,
+()=>`<path d="M0 0H320V180H0Z" fill="#a9dcec"/><path d="M0 142H320V180H0Z" fill="#d8cbb2"/><path d="M76 24H246V142H76Z" fill="#fff3da"/>${[0,1,2,3,4,5,6,7].map(i=>`<path d="M${70+i*23} 20h23v24a11.500 11.500 0 0 1-23 0Z" fill="${i%2?'#fff':'#d9412b'}"/>`).join('')}<path d="M94 90H228V96H94Z" fill="#a86d3c"/>${[['#2c5fb3',118],['#d9412b',161],['#e0a32c',204]].map(([c,x])=>`<ellipse cx="${x}" cy="88" rx="18" ry="5" fill="${c}"/><path d="M${x-10} 87Q${x-10} 70 ${x} 70T${x+10} 87Z" fill="${c}"/>`).join('')}<path d="M94 122H228V142H94Z" fill="#8a5a33"/>${P('sam',28,58,112)}${P('pal',216,54,116,'#3d8f7a')}`,
+()=>`<path d="M0 0H320V180H0Z" fill="#bfe4f5"/><path d="M0 120H320V180H0Z" fill="#7fae78"/><path d="M112 180 150 118H176L232 180Z" fill="#9aa1ad"/><path d="M168 180 163 150M162 140 161 126" stroke="#fff" stroke-width="4"/><path d="M178 50H282V122H178Z" fill="#e8d3ae"/><path d="M168 52 230 20 292 52Z" fill="#a34a35"/><text x="230" y="46" text-anchor="middle" font-size="12" font-weight="900" fill="#fff" font-family="sans-serif">LIBRARY</text><path d="M190 60H204V104H190ZM256 60H270V104H256Z" fill="#fff"/><path d="M220 78H242V122H220Z" fill="#5f3d25"/><path d="M100 122V56" stroke="#6e4526" stroke-width="6"/><path d="M58 62 74 46H128V78H74Z" fill="#fff" stroke="#1f2f5c" stroke-width="3"/><text x="98" y="67" text-anchor="middle" font-size="14" font-weight="900" fill="#1f2f5c" font-family="sans-serif">PARK</text>${P('sam',16,68,108)}${P('pal',224,70,106,'#7b5bb0')}`,
+()=>`<path d="M0 0H320V180H0Z" fill="#cfeaf4"/><path d="M0 86Q70 40 140 84T320 60V130H0Z" fill="#8fbf8a"/><path d="M40 44H300Q318 62 320 90V126H40Z" fill="#fff"/><path d="M40 96H320V108H40Z" fill="#d9412b"/><path d="M40 118H320V126H40Z" fill="#8a93a8"/>${[62,112,162,212].map(x=>`<rect x="${x}" y="58" width="36" height="28" rx="5" fill="#33517f"/>`).join('')}<path d="M266 58H292Q302 70 304 86H266Z" fill="#33517f"/><path d="M0 134H320V180H0Z" fill="#c4c9d4"/><path d="M0 134H320V141H0Z" fill="#ffd23f"/>${P('sam',34,68,110)}${P('pal',122,72,106,'#2c87b8')}<path d="M112 116 128 111 131 121 115 126Z" fill="#ffd98f" stroke="#141a2b"/>`,
+()=>`<path d="M0 0H320V180H0Z" fill="#7a2f22"/><path d="M0 136H320V180H0Z" fill="#54301f"/>${[0,1,2,3].map(i=>`<path d="M${66+i*48} 0h44v36h-44Z" fill="#1f2f5c"/><text x="${88+i*48}" y="26" text-anchor="middle" font-size="22" font-weight="900" fill="#fff" font-family="sans-serif">${'好吃麵屋'[i]}</text>`).join('')}<path d="M30 0V22M290 0V22" stroke="#141a2b" stroke-width="2"/><ellipse cx="30" cy="38" rx="15" ry="18" fill="#ff7a4d"/><ellipse cx="290" cy="38" rx="15" ry="18" fill="#ff7a4d"/>${P('sam',34,50,112)}${P('pal',206,44,118,'#2b2b33')}<path d="M70 128H250V142H70Z" fill="#c98d55"/><path d="M118 104H176Q174 128 158 128H136Q120 128 118 104Z" fill="#fff"/><path d="M118 104H176L175 111H119Z" fill="#d9412b"/><ellipse cx="147" cy="104" rx="29" ry="7" fill="#f3c877"/><circle cx="138" cy="102" r="5" fill="#fff"/><circle cx="138" cy="102" r="2.500" fill="#ffab2e"/><path d="M152 100 182 78M156 102 187 82" stroke="#2a1d14" stroke-width="3"/><path d="M186 112H214Q212 128 204 128H196Q188 128 186 112Z" fill="#5a78b8"/><path d="M138 90Q132 82 138 74M154 90Q148 82 154 74" fill="none" stroke="#fff9" stroke-width="3"/>`,
+()=>`<path d="M0 0H320V180H0Z" fill="#8fd6f0"/><circle cx="270" cy="34" r="20" fill="#ffd23f"/><path d="M0 76H320V130H0Z" fill="#2c87b8"/><path d="M0 100Q40 92 80 100T160 100 240 100 320 100V130H0Z" fill="#4fb0d6"/><path d="M0 124Q80 112 160 124T320 120V180H0Z" fill="#f6dc9f"/><path d="M196 78 230 78 224 90H202Z" fill="#fff"/><path d="M212 76V44L232 74Z" fill="#d9412b"/><path d="M160 160 152 66" stroke="#fff" stroke-width="5"/><path d="M98 80Q112 38 151 40T206 72Z" fill="#fff"/><path d="M117 78Q128 44 151 40 160 56 163 76ZM184 74Q178 50 151 40 196 44 206 72Z" fill="#d9412b"/>${P('sam',52,64,112)}${P('pal',188,68,108,'#e0a32c')}`];
+const scene=d=>`<svg class="scene" viewBox="0 0 320 180" role="img" aria-label="${D[d].t}的場景">${BG[d]()}</svg>`;
+
+/* 地圖 */
+$('#trees').innerHTML=[[30,392,1],[214,372,.7],[360,320,.9],[376,470,1.2],[330,510,1],[24,250,.6],[40,300,.6],[372,214,.5]].map(([x,y,s])=>`<g transform="translate(${x} ${y}) scale(${s})"><ellipse cy="24" rx="20" ry="5" fill="#0002"/><path d="M-3 6H3V24H-3Z" fill="#6e4526"/><path d="M0-34 20 8H-20Z" fill="#2f6b52"/><path d="M0-34 20 8H4Z" fill="#245542"/></g>`).join('');
+$('#gates').innerHTML=GT.map((g,i)=>`<button class="gate" id="g${i}" style="left:${g[2]}%;top:${g[3]}%"><i>${g[0]}</i><span>${g[1]}</span></button>`).join('');
+$('#days').innerHTML=D.map((d,i)=>`<button id="d${i}" aria-label="第 ${i+1} 天：${d.t}"></button>`).join('');
+const next=()=>[0,1,2,3,4].find(i=>!S.done[S.day].includes(i))??5;
+function draw(){
+  const n=next(),r=RK.filter(x=>S.xp>=x[0]).pop(),d=D[S.day],dn=due().length;
+  $('#rank').textContent=`${r[1]}・刀氣 ${S.xp}`;
+  D.forEach((_,i)=>{const b=$('#d'+i),f=S.done[i].length;b.className=(i===S.day?'on ':'')+(f===5?'fin':'');b.setAttribute('aria-pressed',i===S.day);b.innerHTML=`${i+1}<small>${f===5?'完成':f+'/5'}</small>`});
+  $('#dTitle').textContent=d.t;$('#dSub').textContent=n===5?'五關全破！':`第 ${S.day+1} 天・約 10 分鐘`;
+  GT.forEach((g,i)=>{const b=$('#g'+i),k=S.done[S.day].includes(i);b.className='gate '+(k?'done':i===n?'now':'');b.querySelector('i').textContent=k?'✓':g[0];b.setAttribute('aria-label',`第 ${i+1} 關 ${g[1]}：${k?'已通過':TIP[i]}`)});
+  const p=n===5?[56,30]:[GT[n][2]+(GT[n][2]<50?21:-21),GT[n][3]];$('#hero').style.left=p[0]+'%';$('#hero').style.top=p[1]+'%';
+  $('#go').textContent=n===5?(S.day<6?`前往第 ${S.day+2} 天：${D[S.day+1].t}`:'七天完成！回到第 1 天'):`第 ${n+1} 關 ${GT[n][1]}：${TIP[n]}`;
+  $('#wl').innerHTML=d.w.map(w=>`<button class="en" data-say="${w[0]}">${w[0]}<span>${w[1]}</span></button>`).join('');
+  const v=Object.values(S.words),t=today(),c=[['今天到期',x=>x.due!=null&&x.due<=t],['明天',x=>x.due===t+1],['再晚一點',x=>x.due>t+1],['已練成',x=>x.due===null]].map(([a,f])=>[a,v.filter(f).length]),m=Math.max(1,v.length);
+  $('#sch').innerHTML=c.map(([a,k])=>`<div><span>${a}</span><i style="--w:${k/m*100}%"></i><b>${k} 字</b></div>`).join('');
+  $('#rev').disabled=!dn;$('#rev').style.opacity=dn?1:.5;$('#rev').textContent=dn?`現在複習 ${Math.min(dn,10)} 字`:'今天沒有要複習的';
+  $('#slow').textContent='語速：'+(S.slow?'慢':'正常')}
+
+/* 關卡 */
+const body=$('#body'),prog=x=>$('#pg').style.setProperty('--w',x*100+'%');
+function open(g){gate=g;$('#gName').textContent=GT[g][1];$('#dlg').hidden=false;document.body.style.overflow='hidden';prog(0);$('#dlg').scrollTop=0;[read1,words,review,gram,reading][g]();$('#x').focus({preventScroll:true})}
+function close(){hush();gate=-1;Q=null;$('#dlg').hidden=true;document.body.style.overflow='';draw()}
+function finish(g,msg){
+  let gain=0,all=false;const dn=S.done[S.day];
+  if(!dn.includes(g)){dn.push(g);gain=10;if(dn.length===5){gain+=20;all=true}}
+  const r0=RK.filter(x=>S.xp>=x[0]).pop()[1];S.xp+=gain;const r1=RK.filter(x=>S.xp>=x[0]).pop()[1];save();draw();prog(1);
+  const n=next();
+  body.innerHTML=`<div class="endc"><div class="stampp">${all?'合格':'通過'}</div><h2>${all?'今天五關全破！':GT[g][1]+'過關'}</h2><p>${msg||''}</p><p><b>${gain?`刀氣 +${gain}`:'這關已領過刀氣，練習也很棒'}${r0!==r1?`・升段為「${r1}」！`:''}</b></p>${n<5?`<button class="btn red wide" id="nx">下一關：${GT[n][1]}</button><br>`:''}<button class="btn wide" id="bk">回地圖</button></div>`;
+  if(n<5)$('#nx').onclick=()=>open(n);$('#bk').onclick=close}
+
+function read1(i=0){
+  const L=D[S.day].l;if(typeof i!=='number')i=0;if(i>=L.length)return finish(0,'四句都念過了。');prog(i/L.length);
+  body.innerHTML=scene(S.day)+`<div class="card say"><div class="en">${esc(L[i][0])}</div><p>${L[i][1]}</p></div><div class="pair"><button class="btn" id="a">再聽一次</button><button class="btn" id="b">放慢聽</button></div><button class="btn red wide" id="c">我大聲念完了</button><p class="soft" style="text-align:center">先聽，再跟著念。這裡不會錄音，由你自己確認。</p>`;
+  $('#a').onclick=()=>say(L[i][0]);$('#b').onclick=()=>say(L[i][0],1);$('#c').onclick=()=>{hush();read1(i+1)};say(L[i][0])}
+
+const others=(w,k)=>shuf(ALL.filter(x=>x[0]!==w[0])).slice(0,3).map(x=>x[k]);
+const qZh=w=>({w:w[0],ask:'選出正確的中文意思',top:`<div class="word en">${w[0]}</div>`,say:w[0],a:w[1],opts:[w[1],...others(w,1)],note:`${w[0]}：${w[1]}`});
+const qEar=w=>({w:w[0],ask:'聽聲音，選出聽到的字',top:`<div class="pic" aria-hidden="true">👂</div><p>${w[1].replace(/./g,'●')}</p>`,say:w[0],a:w[0],opts:[w[0],...others(w,0)],note:`${w[0]}：${w[1]}`,en:1});
+const qEn=w=>({w:w[0],ask:'這個英文怎麼說？',top:`<div class="pic">${w[2]}</div><div class="zh">${w[1]}</div>`,a:w[0],opts:[w[0],...others(w,0)],note:`${w[0]}：${w[1]}`,en:1});
+const qV=w=>{const p=w[0].search(/[aeiou]/);return{w:w[0],ask:'補上不見的母音',top:`<div class="pic">${w[2]}</div><div class="word en">${w[0].slice(0,p)}<span style="color:var(--shuT)">＿</span>${w[0].slice(p+1)}</div><div class="zh">${w[1]}</div>`,say:w[0],a:w[0][p],opts:['a','e','i','o','u'],v:1,note:`${w[0]}：${w[1]}`,en:1}};
+function words(i=0){
+  const L=D[S.day].w;if(typeof i!=='number')i=0;
+  if(i>=L.length)return run([...shuf(L).map(qZh),...shuf(L).map(qV)],bad=>{L.forEach(w=>{if(!S.words[w[0]])S.words[w[0]]={n:1,due:today()+GAP[0]}});finish(1,`六個字學好了${bad.size?`，其中 ${[...bad].join('、')} 要多看幾眼`:'，全部一次答對'}。明天會回來考你。`)},1/3);
+  prog(i/L.length/3);const w=L[i];
+  body.innerHTML=`<div class="card say"><div class="pic">${w[2]}</div><div class="word en">${w[0]}</div><div class="zh">${w[1]}</div><div class="exs en">${esc(w[3])}<span>${w[4]}</span></div></div><div class="pair"><button class="btn" id="a">聽單字</button><button class="btn" id="b">聽例句</button></div><button class="btn red wide" id="c">${i<5?'下一個字':'開始小測驗'}</button>${i?'<p style="text-align:center"><button class="lite" id="p">上一個字</button></p>':''}`;
+  $('#a').onclick=()=>say(w[0]);$('#b').onclick=()=>say(w[3]);$('#c').onclick=()=>words(i+1);if(i)$('#p').onclick=()=>words(i-1);say(w[0])}
+
+function review(){
+  const L=due().slice(0,10),was=S.done[S.day].includes(2);
+  if(!L.length){body.innerHTML=`<div class="endc">${scene(S.day)}<h2>今天沒有到期的字</h2><p>${Object.keys(S.words).length?'剛學的字，明天才會回來考你。這關直接放行。':'先去第二關學新字，明天起它們會回來考你。這關直接放行。'}</p><button class="btn red wide" id="c">${was?'回地圖':'通過'}</button></div>`;$('#c').onclick=()=>was?close():finish(2,'休息也是修行。');return}
+  run(L.map(k=>[qEn,qEar,qZh,qV][(S.words[k].n-1)%4](W[k])),bad=>{
+    L.forEach(k=>{const v=S.words[k];if(bad.has(k))v.due=today()+1;else{v.n++;v.due=v.n>4?null:today()+GAP[v.n-1]}});
+    const m=`${L.length} 個字，一次答對 ${L.length-bad.size} 個。${bad.size?'答錯的明天再來。':''}`;finish(2,m)},0)}
+
+function gram(){
+  const g=D[S.day].g;
+  body.innerHTML=`<div class="card say"><p class="soft">今天的招式</p><div class="en">${esc(g.n)}</div><p style="font-size:18px">${g.z}</p><div class="exs en">${esc(g.o[0][0])}<span>${g.o[0][1]}</span></div></div><div class="pair"><button class="btn" id="a">聽例句</button><button class="btn red" id="c">開始練招</button></div>`;
+  $('#a').onclick=()=>say(g.o[0][0]);
+  $('#c').onclick=()=>run([...g.c.map(c=>({w:c[0],ask:'選出正確的字',top:`<div class="en">${esc(c[0]).replace('___','＿＿')}</div><p>${c[3]}</p>`,a:c[1],opts:c[2],note:c[0].replace('___',c[1]),after:c[0].replace('___',c[1]),en:1})),...g.o.map(o=>({w:o[0],ask:'點字卡，排成一句話',ord:o[0].split(' '),top:`<div class="zh">${o[1]}</div>`,note:o[0],after:o[0]}))],bad=>finish(3,`「${g.n}」這一招${bad.size?'還可以再練':'練成了'}。`),0)}
+
+function reading(){
+  const r=D[S.day].r;
+  body.innerHTML=scene(S.day)+`<div class="card read"><h3 class="en">${r.t}</h3><p class="en">${esc(r.e)}</p><p id="z" class="soft" hidden style="font-size:16px;margin-top:10px">${r.z}</p></div><div class="pair"><button class="btn" id="a">聽短文</button><button class="btn" id="b">看中文</button></div><button class="btn red wide" id="c">讀完了，開始答題</button>`;
+  $('#a').onclick=()=>say(r.e);$('#b').onclick=()=>{const z=$('#z');z.hidden=!z.hidden;$('#b').textContent=z.hidden?'看中文':'藏起中文'};
+  $('#c').onclick=()=>run(r.q.map(q=>({w:q[0],ask:q[0],pre:`<div class="card read en"><p>${esc(r.e)}</p></div>`,a:q[1],opts:[q[1],...q[2]],note:q[1],en:1})),bad=>finish(4,`三題答對 ${3-bad.size} 題。`),0)}
+
+/* 出題：答錯的排到最後再考一次 */
+function run(items,end,from){hush();Q={L:items.slice(),n:items.length,ok:0,bad:new Set(),end,from};ask()}
+function ask(){
+  const me=Q,q=Q.L[0];if(!q){Q=null;return me.end(me.bad)}
+  prog(Q.from+(1-Q.from)*Q.ok/Q.n);$('#dlg').scrollTop=0;
+  body.innerHTML=(q.pre||'')+(q.top?`<div class="card say">${q.top}</div>`:'')+`<p class="ask">${esc(q.ask)}</p>`+(q.ord?`<div class="tiles" id="an" aria-label="你的句子"></div><div class="tiles pool" id="po"></div>`:`<div class="opts ${q.v?'v':''} ${q.en?'en':''}">${(q.v?q.opts:shuf(q.opts)).map(o=>`<button>${esc(o)}</button>`).join('')}</div>`)+(q.say?`<p style="text-align:center"><button class="lite" id="sp">再聽一次</button></p>`:'')+'<div id="fb" role="status"></div>';
+  if(q.say){$('#sp').onclick=()=>say(q.say);say(q.say)}
+  const judge=ok=>{
+    Q.L.shift();if(ok)Q.ok++;else{Q.bad.add(q.w);Q.L.push(q)}
+    $('#fb').innerHTML=`<div class="fb ${ok?'':'ng'}">${ok?'答對了！':'差一點，等一下再考一次。'}<br><span class="en">${esc(q.note)}</span></div><button class="btn red wide" id="nx">繼續</button>`;
+    if(q.after)say(q.after);$('#nx').onclick=()=>{hush();ask()};$('#nx').focus({preventScroll:true});$('#nx').scrollIntoView({block:'nearest'})};
+  if(q.ord){
+    let pick=[],pool=shuf(q.ord.map((_,i)=>i));if(pool.every((x,i)=>x===i))pool.reverse();
+    const T=()=>{const h=(a,k)=>a.map(i=>`<button class="en" data-${k}="${i}">${esc(q.ord[i])}</button>`).join('');$('#an').innerHTML=h(pick,'r');$('#po').innerHTML=h(pool.filter(i=>!pick.includes(i)),'p')};T();let shut=false;
+    $('#po').onclick=e=>{const b=e.target.closest('button');if(!b||shut)return;pick.push(+b.dataset.p);T();if(pick.length===q.ord.length){shut=true;judge(pick.map(i=>q.ord[i]).join(' ')===q.ord.join(' '))}};
+    $('#an').onclick=e=>{const b=e.target.closest('button');if(!b||shut)return;pick=pick.filter(i=>i!==+b.dataset.r);T()}
+  }else body.querySelectorAll('.opts button').forEach(b=>b.onclick=()=>{
+    const ok=b.textContent===q.a;body.querySelectorAll('.opts button').forEach(x=>{x.disabled=true;if(x.textContent===q.a)x.className='ok'});if(!ok)b.className='ng';judge(ok)})}
+
+/* 操作 */
+$('#days').onclick=e=>{const b=e.target.closest('button');if(b){S.day=+b.id.slice(1);save();draw()}};
+$('#gates').onclick=e=>{const b=e.target.closest('button');if(b)open(+b.id.slice(1))};
+$('#go').onclick=()=>{const n=next();if(n<5)return open(n);S.day=(S.day+1)%7;save();draw();scrollTo({top:0,behavior:'smooth'})};
+$('#wl').onclick=e=>{const b=e.target.closest('button');if(b)say(b.dataset.say)};
+$('#x').onclick=close;addEventListener('keydown',e=>{if(e.key==='Escape'&&gate>=0)close()});
+$('#rev').onclick=()=>open(2);
+$('#skip').onclick=()=>{S.off++;save();draw();const n=due().length;toast(n?`過了一天，${n} 個字回來了`:'過了一天，今天沒有到期的字')};
+$('#slow').onclick=()=>{S.slow=!S.slow;save();draw();say('Hello!')};
+let sure=0;$('#reset').onclick=e=>{const b=e.currentTarget;if(!sure){sure=setTimeout(()=>{sure=0;b.textContent='全部重來'},4000);b.textContent='再按一次，清除所有進度';return}clearTimeout(sure);sure=0;b.textContent='全部重來';S=fresh();save();draw();toast('已回到山腳，重新出發')};
+addEventListener('pagehide',hush);
+const h=window.claude?.hot,start=d=>{if(d&&d.S)S={...S,...d.S};draw();if(d&&d.g>=0)open(d.g)};
+h?.snapshot?.(()=>({S,g:gate}));h?.ready?h.ready(start):start(h?.data);
+}
+</script>
+</body>
+</html>
