@@ -2,7 +2,7 @@
 <html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>真南人古法經絡穴位肌肉互動館</title>
 <meta name="claude:search" content="可旋轉的立體人體互動館，把經絡、穴位、肌肉、骨骼與臟腑疊在同一個模型上。可以搜尋穴位、看穴位底下是哪塊肌肉、播放經絡走向、拖動關節看肌肉長度變化，還有找穴位挑戰。輸入或點選不舒服的部位，會先做安全確認，再顯示推揉肌肉、按壓穴位與伸展的步驟圖，並可切換徒手推揉或牛角撥筋，計時跟做。紅青黑白漫畫風，類似三維解剖圖譜或針灸銅人。">
-<meta name="description" content="可旋轉的立體人體：看經絡、穴位和底下的肌肉，拖動關節看肌肉變化。供認識人體與教學使用。">
+<meta name="description" content="可旋轉的立體人體：看經絡、穴位和底下的肌肉，拖動關節看肌肉變化。程式開發展示作品，不負醫療責任。">
 <meta property="og:title" content="真南人古法經絡穴位肌肉互動館">
 <meta property="og:description" content="看經絡、穴位和底下的肌肉，拖動關節看肌肉變化。">
 <meta property="og:image" content="https://phwuacademic-lab.github.io/duo-holo/acu/og.jpg">
@@ -26,11 +26,12 @@ button,input{font:inherit;color:inherit}button{cursor:pointer;min-height:44px;bo
 #load h2{font:700 clamp(30px,8vw,52px)/1.12 var(--old)}#load p{color:var(--g);margin-top:10px}
 #load i{display:block;height:8px;background:var(--k3);margin-top:18px}#load b{display:block;height:100%;width:2%;background:var(--c)}
 </style>
-<div id="load"><img src="stand.webp" alt="真南人側身站姿，紅底青圓"><div><h2>真南人古法<br>經絡穴位肌肉互動館</h2><p id="lt">正在搬人體模型進館</p><i><b id="lb"></b></i></div></div>
+<div id="load"><img src="stand.webp" alt="真南人側身站姿，紅底青圓"><div><h2>真南人古法<br>經絡穴位肌肉互動館</h2><p><b>警語：本網站僅供程式開發與展示使用，不提供醫療建議，也不負醫療責任。</b></p><p id="lt">正在搬人體模型進館</p><i><b id="lb"></b></i></div></div>
 <div id="app">
 <style>
 header{display:flex;align-items:center;gap:10px;padding:8px 12px;background:var(--k);grid-area:1/1/2/-1}
 header img{width:44px;height:44px;border-radius:50%;flex:none}
+header{flex-wrap:wrap}#law{flex:1 0 100%;margin:0 -12px -8px;padding:5px 12px;background:#fff;color:#0a0a0f;font-size:13px;font-weight:700;line-height:1.4}
 header h1{font:700 clamp(17px,4.6vw,24px)/1.15 var(--old);flex:1;word-break:keep-all}
 header button{flex:none;padding:0 14px;background:var(--k3);border-radius:22px;font-weight:700;font-size:15px}
 #stage{position:relative;overflow:hidden;background:var(--k);touch-action:none}
@@ -47,7 +48,7 @@ header button{flex:none;padding:0 14px;background:var(--k3);border-radius:22px;f
 #say span{display:inline-block;background:rgba(10,10,15,.86);padding:5px 12px;border-radius:6px;font-size:14px;font-weight:500}
 @media(max-height:620px){.side{gap:3px}.side button{width:46px}}
 </style>
-<header><img src="face.webp" alt="真南人"><h1>真南人古法<wbr>經絡穴位肌肉互動館</h1><button id="about">說明</button></header>
+<header><img src="face.webp" alt="真南人"><h1>真南人古法<wbr>經絡穴位肌肉互動館</h1><button id="about">說明</button><p id="law">警語：本網站僅供程式開發與展示使用，不提供醫療建議，也不負醫療責任。身體不適請就醫。</p></header>
 <main id="stage"><div id="disc"></div><div id="labs"></div>
 <div class="side" id="lay" role="group" aria-label="圖層"></div>
 <div class="side" id="cam" role="group" aria-label="視角"></div>
@@ -58,7 +59,7 @@ header button{flex:none;padding:0 14px;background:var(--k3);border-radius:22px;f
 #tabs button{min-height:52px;font-weight:700;font-size:16px;color:var(--g);border-top:4px solid transparent}
 #tabs button[aria-selected=true]{color:#fff;border-color:var(--c);background:var(--k2)}
 #panel h2{font:700 30px/1.1 var(--old)}#panel h3{font-size:15px;font-weight:700;margin:18px 0 6px}
-.top{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}.sub{color:var(--g);font-size:15px;margin-top:4px}
+.top>.chip{flex:none}#dlg h2{outline:0}.top{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}.sub{color:var(--g);font-size:15px;margin-top:4px}
 dl{margin:12px 0 0;display:grid;gap:10px}dt{font-size:14px;color:var(--g);display:flex;gap:8px;align-items:center}dd{margin:2px 0 0}
 .tag{font-size:13px;font-weight:700;padding:0 7px;border-radius:3px;background:var(--c);color:var(--k)}.tag.t{background:var(--r);color:#fff}.tag.e{background:#fff}
 .row{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.roll{display:flex;gap:8px;overflow-x:auto;padding:2px 0 8px;margin-top:4px}.roll button{flex:none}
@@ -87,6 +88,7 @@ figure{margin:10px 0}figure img{display:block;width:100%;height:auto;border-radi
 <section id="panel" role="tabpanel"></section>
 <nav id="tabs" role="tablist"></nav></div>
 <dialog id="dlg"><h2>這間館怎麼看</h2>
+<p class="warn"><b>警語：本網站僅供程式開發與展示使用，不提供醫療建議，也不負醫療責任。</b>站上的穴位、推揉、牛角撥筋與動作內容，請勿當作診斷或治療依據，也不要照著對自己或他人操作。身體不適請就醫，緊急狀況請撥打 119。</p>
 <p><span class="tag">解剖</span> 肌肉、骨骼、臟腑的形狀來自公開的真人比例解剖資料，有實體依據。</p>
 <p><span class="tag t">傳統</span> 經絡走向、穴位用途、時辰配對屬於傳統理論。經絡在解剖上沒有對應的實體構造，用途也不等於已證實的療效。</p>
 <p><span class="tag e">估算</span> 動作頁的肌肉長度由模型量到的力臂乘以關節角度計算，不是任何人的實測值。變短也不等於正在用力。</p>
@@ -94,7 +96,7 @@ figure{margin:10px 0}figure img{display:block;width:100%;height:auto;border-radi
 <p>模型未收錄腹直肌、背闊肌、腹內斜肌、腰方肌、咀嚼肌與表情肌，所以這些位置看起來會空一塊。做動作時肩胛骨不會跟著轉，抬手畫面是簡化版。</p>
 <p>不適分頁依固定規則整理常見的自我照顧方式，不是診斷。你輸入的內容只留在這個頁面。</p>
 <p><b>本館的穴位位置、推揉與牛角撥筋步驟，尚未經醫師、中醫師或物理治療師審閱。</b></p>
-<p>本館供認識人體與教學使用，不能用來診斷或治療，也不教針刺。懷孕、受傷、服用抗凝血藥、皮膚有傷口，請先問醫師。突然胸痛、半邊無力或昏倒，請立刻撥打 119。</p>
+<p>本館是程式開發的展示作品，不能用來診斷或治療，也不教針刺。懷孕、受傷、服用抗凝血藥、皮膚有傷口，請先問醫師。突然胸痛、半邊無力或昏倒，請立刻撥打 119。</p>
 <p>人體模型：BodyParts3D，© The Database Center for Life Science，採用<a href="https://creativecommons.org/licenses/by/4.0/">姓名標示 4.0 國際授權</a>，<a href="https://dbarchive.biosciencedbc.jp/en/bodyparts3d/download.html">原始資料</a>。整理版取自 <a href="https://github.com/ashemag/human-atlas">Human Atlas</a>。本館另做了簡化、上色、合併，並加上可動關節與穴位。</p>
 <div class="row"><button class="go" id="dx">知道了</button></div></dialog>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
