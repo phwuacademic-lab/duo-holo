@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>真南人古法經絡穴位肌肉互動館</title>
+<meta name="claude:search" content="可旋轉的立體人體互動館，把經絡、穴位、肌肉、骨骼與臟腑疊在同一個模型上。可以搜尋穴位、看穴位底下是哪塊肌肉、播放經絡走向、拖動關節看肌肉長度變化，還有找穴位挑戰。輸入或點選不舒服的部位，會先做安全確認，再顯示推揉肌肉、按壓穴位與伸展的步驟圖，並可切換徒手推揉或牛角撥筋，計時跟做。紅青黑白漫畫風，類似三維解剖圖譜或針灸銅人。">
+<meta name="description" content="可旋轉的立體人體：看經絡、穴位和底下的肌肉，拖動關節看肌肉變化。供認識人體與教學使用。">
+<meta property="og:title" content="真南人古法經絡穴位肌肉互動館">
+<meta property="og:description" content="看經絡、穴位和底下的肌肉，拖動關節看肌肉變化。">
+<meta property="og:image" content="https://phwuacademic-lab.github.io/duo-holo/acu/og.jpg">
+<meta property="og:url" content="https://phwuacademic-lab.github.io/duo-holo/acu/">
+<link rel="icon" href="face.webp">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@700&family=Noto+Sans+TC:wght@400;500;700;900&display=swap">
+<style>
+:root{color-scheme:dark;--r:#d4000a;--c:#12edf4;--k:#0a0a0f;--k2:#17171f;--k3:#26262f;--w:#fff;--g:#b9bac4;--old:"LXGW WenKai TC","Noto Sans TC",serif}
+*{box-sizing:border-box;min-width:0}html,body{height:100%;margin:0}
+body{background:var(--k);color:var(--w);font:16px/1.55 "Noto Sans TC",system-ui,sans-serif;overflow:hidden}
+button,input{font:inherit;color:inherit}button{cursor:pointer;min-height:44px;border:0;background:none}
+:focus-visible{outline:3px solid var(--c);outline-offset:2px}h1,h2,h3,p{margin:0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+#app{height:100%;display:grid;grid-template:auto minmax(0,1.12fr) minmax(0,1fr) auto/minmax(0,1fr)}
+</style></head><body>
+<style>
+#load{position:fixed;inset:0;z-index:20;background:var(--r);display:flex;flex-direction:column;justify-content:flex-end;transition:opacity .4s}
+#load.off{opacity:0;pointer-events:none}
+#load img{position:absolute;inset:0;width:100%;height:62%;object-fit:cover;object-position:45% 0}
+#load div{position:relative;background:var(--k);padding:24px max(20px,6vw) 32px;height:40%}
+#load h2{font:700 clamp(30px,8vw,52px)/1.12 var(--old)}#load p{color:var(--g);margin-top:10px}
+#load i{display:block;height:8px;background:var(--k3);margin-top:18px}#load b{display:block;height:100%;width:2%;background:var(--c)}
+</style>
+<div id="load"><img src="stand.webp" alt="真南人側身站姿，紅底青圓"><div><h2>真南人古法<br>經絡穴位肌肉互動館</h2><p id="lt">正在搬人體模型進館</p><i><b id="lb"></b></i></div></div>
+<div id="app">
+<style>
+header{display:flex;align-items:center;gap:10px;padding:8px 12px;background:var(--k);grid-area:1/1/2/-1}
+header img{width:44px;height:44px;border-radius:50%;flex:none}
+header h1{font:700 clamp(17px,4.6vw,24px)/1.15 var(--old);flex:1;word-break:keep-all}
+header button{flex:none;padding:0 14px;background:var(--k3);border-radius:22px;font-weight:700;font-size:15px}
+#stage{position:relative;overflow:hidden;background:var(--k);touch-action:none}
+#stage canvas{position:absolute;inset:0;display:block}
+#disc{position:absolute;left:50%;top:50%;width:min(92%,115vh);aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;background:var(--r);transition:background .3s}
+#stage.cy #disc{background:#0b7f86}
+#labs span{position:absolute;left:0;top:0;padding:1px 7px;background:var(--k);color:#fff;font-size:13px;font-weight:700;border-radius:3px;white-space:nowrap;pointer-events:none}
+#labs span.on{background:#fff;color:var(--k);font-size:15px;box-shadow:3px 3px 0 var(--r),-3px -3px 0 var(--c)}
+.side{position:absolute;top:8px;display:flex;flex-direction:column;gap:6px}
+#lay{left:8px}#cam{right:8px}
+.side button{width:52px;min-height:44px;border-radius:8px;background:rgba(38,38,47,.92);font-size:14px;font-weight:700;padding:0}
+.side button[aria-pressed=true]{background:#fff;color:var(--k)}
+#say{position:absolute;left:8px;right:8px;bottom:8px;text-align:center;pointer-events:none}
+#say span{display:inline-block;background:rgba(10,10,15,.86);padding:5px 12px;border-radius:6px;font-size:14px;font-weight:500}
+@media(max-height:620px){.side{gap:3px}.side button{width:46px}}
+</style>
+<header><img src="face.webp" alt="真南人"><h1>真南人古法<wbr>經絡穴位肌肉互動館</h1><button id="about">說明</button></header>
+<main id="stage"><div id="disc"></div><div id="labs"></div>
+<div class="side" id="lay" role="group" aria-label="圖層"></div>
+<div class="side" id="cam" role="group" aria-label="視角"></div>
+<p id="say" aria-live="polite"><span>拖動旋轉，雙指縮放，點穴位看說明</span></p></main>
+<style>
+#panel{overflow-y:auto;background:var(--k2);padding:14px 16px 20px;overscroll-behavior:contain}
+#tabs{display:grid;grid-template-columns:repeat(6,1fr);background:var(--k);padding-bottom:env(safe-area-inset-bottom,0)}
+#tabs button{min-height:52px;font-weight:700;font-size:16px;color:var(--g);border-top:4px solid transparent}
+#tabs button[aria-selected=true]{color:#fff;border-color:var(--c);background:var(--k2)}
+#panel h2{font:700 30px/1.1 var(--old)}#panel h3{font-size:15px;font-weight:700;margin:18px 0 6px}
+.top{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}.sub{color:var(--g);font-size:15px;margin-top:4px}
+dl{margin:12px 0 0;display:grid;gap:10px}dt{font-size:14px;color:var(--g);display:flex;gap:8px;align-items:center}dd{margin:2px 0 0}
+.tag{font-size:13px;font-weight:700;padding:0 7px;border-radius:3px;background:var(--c);color:var(--k)}.tag.t{background:var(--r);color:#fff}.tag.e{background:#fff}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.roll{display:flex;gap:8px;overflow-x:auto;padding:2px 0 8px;margin-top:4px}.roll button{flex:none}
+.chip{padding:0 14px;background:var(--k3);border-radius:22px;font-size:15px;font-weight:500}.chip[aria-pressed=true]{background:#fff;color:var(--k);font-weight:700}
+.go{padding:0 20px;background:var(--c);color:var(--k);font-weight:900;border-radius:6px}.go.r{background:var(--r);color:#fff}
+.warn{margin-top:12px;background:var(--r);padding:8px 12px;font-weight:500;font-size:15px}
+input[type=search]{width:100%;height:48px;background:var(--k);border:2px solid var(--k3);border-radius:8px;padding:0 14px;font-size:16px;margin-bottom:12px}
+input[type=range]{width:100%;height:44px;accent-color:var(--c)}
+.bar{display:grid;grid-template-columns:7.4em 1fr 7.2em;gap:8px;align-items:center;font-size:14px;margin:7px 0;width:100%;text-align:left;min-height:32px;padding:0}
+.bar i{position:relative;height:14px;background:var(--k3)}.bar i::after{content:"";position:absolute;left:50%;top:-3px;bottom:-3px;width:2px;background:#fff}.bar b{position:absolute;top:0;bottom:0}.bar em{font-style:normal;text-align:right;font-variant-numeric:tabular-nums}
+#clock{display:block;width:min(100%,330px);margin:8px auto 0}#clock g{cursor:pointer}
+.big{font:900 44px/1 "Noto Sans TC"}
+dialog{background:var(--k2);color:#fff;border:0;border-radius:10px;max-width:620px;width:calc(100% - 32px);max-height:84%;padding:20px;overflow:auto}dialog::backdrop{background:rgba(0,0,0,.7)}dialog h2{font:700 28px var(--old)}dialog p{margin-top:10px}dialog a{color:var(--c)}
+@media(min-width:800px){#app{grid-template:auto minmax(0,1fr) auto/minmax(0,1fr) minmax(340px,410px)}#stage{grid-area:2/1/4/2}#tabs{grid-area:2/2/3/3;align-self:start}#panel{grid-area:2/2/4/3;margin-top:56px}#tabs{z-index:1}}
+textarea{width:100%;background:var(--k);color:#fff;border:2px solid var(--k3);border-radius:8px;padding:10px 14px;font:inherit;margin-top:10px;resize:vertical}
+.ck{display:flex;gap:12px;align-items:center;min-height:44px;padding:6px 0;border-bottom:1px solid var(--k3)}.ck input{width:24px;height:24px;flex:none;accent-color:var(--c)}.em{background:#3a0508;padding:4px 12px}.em .ck{border-color:#6a1016}
+.alarm{background:var(--r);margin:-14px -16px 0;padding:20px 16px}.alarm p{margin-top:8px}a.go{display:inline-flex;align-items:center;min-height:48px;text-decoration:none}
+.shot{position:relative;margin:8px 0}.shot img,.shot svg{display:block;width:100%;height:auto;border-radius:8px}.shot svg{position:absolute;inset:0;height:100%}.shot b{position:absolute;left:10px;top:10px;background:#fff;color:var(--k);font:700 24px/1 var(--old);padding:7px 9px;border-radius:4px}
+.shot path{fill:none;stroke-linecap:round;stroke-linejoin:round}.shot .o{stroke:#0a0a0f;stroke-width:17}.shot .w{stroke:#fff;stroke-width:10}.shot .fl{stroke:#0a0a0f;stroke-width:4;stroke-dasharray:1 17;animation:fl 1s linear infinite}.shot .hd,.shot circle{fill:#fff;stroke:#0a0a0f;stroke-width:4}
+.sp{animation:sp 2s linear infinite}.p1{animation:p1 2s ease-in-out infinite}.p2{animation:p2 2s ease-in-out infinite}@keyframes fl{to{stroke-dashoffset:-18}}@keyframes sp{to{transform:rotate(360deg)}}@keyframes p1{50%{transform:translateX(12px)}}@keyframes p2{50%{transform:translateX(-12px)}}
+.shot .horn{fill:#4a2c17;stroke:#fff;stroke-width:4}
+.gb{height:10px;background:var(--k3);margin:10px 0}.gb i{display:block;height:100%;background:var(--c);transition:width 1s linear}button:disabled{opacity:.4}
+@media(max-width:799px){#app.gd{grid-template-rows:auto 0 minmax(0,1fr) auto}#app.gd #stage{visibility:hidden}}
+figure{margin:10px 0}figure img{display:block;width:100%;height:auto;border-radius:8px}figcaption{font-size:15px;margin-top:6px}figcaption .chip{margin-top:6px}.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}#panel h3.st{font:700 23px/1.2 var(--old);margin-top:28px}#panel h4{font-size:17px;margin:16px 0 0}#panel ul{margin:8px 0 0;padding-left:1.3em}#panel li{margin:4px 0}#panel .sub a{color:var(--c)}
+</style>
+<section id="panel" role="tabpanel"></section>
+<nav id="tabs" role="tablist"></nav></div>
+<dialog id="dlg"><h2>這間館怎麼看</h2>
+<p><span class="tag">解剖</span> 肌肉、骨骼、臟腑的形狀來自公開的真人比例解剖資料，有實體依據。</p>
+<p><span class="tag t">傳統</span> 經絡走向、穴位用途、時辰配對屬於傳統理論。經絡在解剖上沒有對應的實體構造，用途也不等於已證實的療效。</p>
+<p><span class="tag e">估算</span> 動作頁的肌肉長度由模型量到的力臂乘以關節角度計算，不是任何人的實測值。變短也不等於正在用力。</p>
+<p>穴位以骨骼地標加上傳統骨度寸法推算，再貼到皮膚表面。只收錄各經常用穴，不是全部三百多穴，連線也只畫主要走向。真人體型不同，取穴請以專業人員現場判斷為準。</p>
+<p>模型未收錄腹直肌、背闊肌、腹內斜肌、腰方肌、咀嚼肌與表情肌，所以這些位置看起來會空一塊。做動作時肩胛骨不會跟著轉，抬手畫面是簡化版。</p>
+<p>不適分頁依固定規則整理常見的自我照顧方式，不是診斷。你輸入的內容只留在這個頁面。</p>
+<p><b>本館的穴位位置、推揉與牛角撥筋步驟，尚未經醫師、中醫師或物理治療師審閱。</b></p>
+<p>本館供認識人體與教學使用，不能用來診斷或治療，也不教針刺。懷孕、受傷、服用抗凝血藥、皮膚有傷口，請先問醫師。突然胸痛、半邊無力或昏倒，請立刻撥打 119。</p>
+<p>人體模型：BodyParts3D，© The Database Center for Life Science，採用<a href="https://creativecommons.org/licenses/by/4.0/">姓名標示 4.0 國際授權</a>，<a href="https://dbarchive.biosciencedbc.jp/en/bodyparts3d/download.html">原始資料</a>。整理版取自 <a href="https://github.com/ashemag/human-atlas">Human Atlas</a>。本館另做了簡化、上色、合併，並加上可動關節與穴位。</p>
+<div class="row"><button class="go" id="dx">知道了</button></div></dialog>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+<script type="module" src="app.js"></script>
+</body></html>
