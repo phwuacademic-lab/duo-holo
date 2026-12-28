@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>真南人陪你超慢跑</title>
-<meta name="claude:search" content="原地超慢跑的陪跑遊戲。漫畫裡的真南人本人穿著西裝陪你一起小步跑，用鏡頭、手機晃動、點畫面或只跟著跑都能玩。合拍會召喚紅色和青色的分身加入，沿路經過秘密基地、鳳凰木大道、老城門和營火夜。紅青黑白的漫畫畫風，含節拍聲、音樂、語音和跑步紀錄。">
+<meta name="claude:search" content="原地超慢跑的陪跑遊戲。漫畫裡的真南人本人穿著西裝陪你一起小步跑，陪跑員可選會對嘴說話的 3D 虛擬主播、漫劇 3D 角色或漫畫原圖。用鏡頭、手機晃動、點畫面或只跟著跑都能玩。合拍會召喚紅色和青色的分身加入，沿路經過秘密基地、鳳凰木大道、老城門和營火夜。紅青黑白的漫畫畫風，含節拍聲、音樂、語音和跑步紀錄。">
 <meta property="og:type" content="website">
 <meta property="og:title" content="真南人陪你超慢跑">
 <meta property="og:description" content="打開鏡頭，原地小步跑，合拍就會召喚紅青分身一起跑。">
@@ -40,7 +40,7 @@ button:focus-visible{outline:3px solid var(--cy);outline-offset:3px}
 #mode{grid-auto-flow:row;grid-template-columns:1fr 1fr}
 .seg button{background:#26262e;padding:8px 4px}
 .seg button[aria-checked=true],.seg button[aria-pressed=true]{background:var(--cy);color:var(--ink);font-weight:900}
-#tip,.safe{font-size:14px;color:#d5d5dc}
+#wmsg{font-size:14px;color:#d5d5dc;margin-top:6px;min-height:1.5em}#tip,.safe{font-size:14px;color:#d5d5dc}
 #tip{margin-top:8px;min-height:2.9em}
 #start{position:sticky;bottom:14px;z-index:2}#log{font-size:15px}#log i{display:inline-block;width:22px;height:22px;margin-right:4px;background:#26262e;border-radius:50%;vertical-align:-5px}#log i.on{background:var(--red);box-shadow:2px 0 0 var(--cy)}
 @media(min-width:860px){#home{grid-template-rows:none;grid-template-columns:1.15fr 1fr}#cover{height:100vh;border:0;border-right:6px solid #fff}#home h1{bottom:36px;left:28px;font-size:clamp(48px,5.6vw,84px)}#opts{align-content:center;padding:28px 36px}}
@@ -50,6 +50,7 @@ button:focus-visible{outline:3px solid var(--cy);outline-offset:3px}
   <div id="opts">
     <p>原地小步跑就好。穿西裝的都能跑，你也可以。</p>
     <div class="f"><b>怎麼跑</b><div class="seg" id="mode" role="radiogroup" aria-label="怎麼跑"></div><p id="tip"></p></div>
+    <div class="f"><b>誰來陪跑</b><div class="seg" id="who" role="radiogroup" aria-label="誰來陪跑"></div><p id="wmsg" role="status"></p></div>
     <div class="f"><b>跑多久</b><div class="seg" id="dur" role="radiogroup" aria-label="跑多久"></div></div>
     <div class="f"><b>每分鐘幾步</b><div class="seg" id="bpm" role="radiogroup" aria-label="每分鐘幾步"></div></div>
     <div class="f"><b>聲音</b><div class="seg" id="snd"></div></div>
@@ -69,7 +70,7 @@ button:focus-visible{outline:3px solid var(--cy);outline-offset:3px}
 #cam{position:absolute;left:12px;top:84px;width:84px;z-index:3;border:3px solid var(--ink);background:var(--ink);transform:scaleX(-1)}
 #say{position:absolute;left:52%;top:72px;z-index:3;background:#fff;color:var(--ink);border:4px solid var(--ink);border-radius:26px;padding:9px 18px;font-weight:900;font-size:clamp(17px,2vw,22px);line-height:1.35;max-width:min(45vw,300px);width:max-content;text-wrap:balance}
 #say::after{content:"";position:absolute;left:-17px;bottom:16px;border:8px solid transparent;border-right-color:var(--ink);border-left:0;border-right-width:15px}
-@media(min-aspect-ratio:1/1){#hud{margin:0!important;max-width:min(33vw,380px)!important}#say{top:14%!important;left:53%!important}}
+@media(min-aspect-ratio:1/1){#hud{margin:0!important;max-width:min(33vw,380px)!important}#say{top:12%!important;left:55%!important}}
 #hud{position:absolute;left:12px;right:12px;bottom:14px;margin:auto;max-width:480px;z-index:3;background:var(--ink);padding:10px 16px 14px;border:3px solid #fff}
 #row{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
 #cad{font-weight:900;font-size:44px;line-height:1;font-variant-numeric:tabular-nums}#cad+span{font-size:14px;flex:1}
@@ -108,15 +109,16 @@ const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
 
 /* ---------- 設定與紀錄 ---------- */
 const store={get(k,d){try{return JSON.parse(localStorage.getItem('zjog-'+k))??d}catch{return d}},set(k,v){try{localStorage.setItem('zjog-'+k,JSON.stringify(v))}catch{}}};
-const P=Object.assign({mode:'cam',dur:5,bpm:180,beat:true,music:true,voice:true},store.get('prefs',{}));
+const P=Object.assign({who:'host',mode:'cam',dur:5,bpm:180,beat:true,music:true,voice:true},store.get('prefs',{}));
 const MODES={cam:['開鏡頭','站在鏡頭前，頭和肩膀入鏡，不用拍到腳。真南人看你的上下起伏數步子。'],
  move:['拿著手機','手機握在手上或放口袋，用晃動數步子。只有手機能用。'],
  tap:['點畫面','點一下畫面或按空白鍵，就是一步。'],
  follow:['只跟著跑','不數步子，看著真南人跟拍就好。適合投影到電視。']};
 function seg(id,items,key){$(id).innerHTML=items.map(([v,t])=>`<button role="radio" data-v="${v}">${t}</button>`).join('');
  const paint=()=>{for(const b of $(id).children)b.setAttribute('aria-checked',String(P[key])===b.dataset.v);$('tip').textContent=MODES[P.mode][1]};
- $(id).onclick=e=>{const b=e.target.closest('button');if(!b)return;P[key]=key==='mode'?b.dataset.v:+b.dataset.v;store.set('prefs',P);paint()};paint();return paint}
+ $(id).onclick=e=>{const b=e.target.closest('button');if(!b)return;P[key]=isNaN(b.dataset.v)?b.dataset.v:+b.dataset.v;store.set('prefs',P);paint();if(key==='who')window.loadHost?.(P.who)};paint();return paint}
 const paintMode=seg('mode',Object.entries(MODES).map(([k,v])=>[k,v[0]]),'mode');
+seg('who',[['host','3D 主播'],['comic','漫劇 3D'],['art','漫畫原圖']],'who');
 seg('dur',[[3,'3 分'],[5,'5 分'],[10,'10 分'],[20,'20 分'],[0,'不限']],'dur');
 seg('bpm',[[150,'150 輕鬆'],[165,'165 習慣'],[180,'180 標準']],'bpm');
 $('snd').innerHTML=[['beat','節拍聲'],['music','音樂'],['voice','說話']].map(([k,t])=>`<button data-k="${k}" aria-pressed="${P[k]}">${t}</button>`).join('');
@@ -147,8 +149,9 @@ setInterval(()=>{if(G.st!=='run'&&G.st!=='warm')return;const t=now();if(nextB<ph
 let voice;const pickV=()=>{const v=speechSynthesis.getVoices().filter(v=>/^(zh|cmn)/i.test(v.lang)),tw=v.filter(x=>/tw|hant/i.test(x.lang));voice=tw.find(x=>/yunjhe|雲哲|zhiwei|male|男/i.test(x.name)&&!/female/i.test(x.name))||tw[0]||v[0]};
 if('speechSynthesis' in window){pickV();speechSynthesis.onvoiceschanged=pickV}
 let sayT=0,lastSay=0;
+let host3=null;/* 3D 陪跑員，由下方模組載入 */
 function say(s,force){if(!force&&now()-lastSay<6)return false;lastSay=now();$('say').textContent=s;$('say').hidden=false;clearTimeout(sayT);sayT=setTimeout(()=>$('say').hidden=true,4200);
- if(P.voice&&'speechSynthesis' in window){speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(s);u.lang='zh-TW';if(voice)u.voice=voice;u.pitch=.7;u.rate=1.08;if(master){u.onstart=()=>master.gain.setTargetAtTime(.25,ac.currentTime,.05);u.onend=u.onerror=()=>master.gain.setTargetAtTime(.55,ac.currentTime,.1)}speechSynthesis.speak(u)}return true}
+ if(P.voice&&'speechSynthesis' in window){speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(s);u.lang='zh-TW';if(voice)u.voice=voice;u.pitch=.7;u.rate=1.08;let on=false;const mouth=()=>{if(!on){on=true;host3?.talk(s)}};u.onstart=()=>{mouth();master?.gain.setTargetAtTime(.25,ac.currentTime,.05)};u.onend=u.onerror=()=>{if(on)host3?.hush();master?.gain.setTargetAtTime(.55,ac.currentTime,.1)};setTimeout(()=>{if(!speechSynthesis.speaking)mouth()},900);window._u=u;speechSynthesis.speak(u)}else host3?.talk(s);return true}
 
 /* ---------- 步子偵測：訊號上下過門檻算一步 ---------- */
 class Steps{constructor(floor){this.f=floor;this.env=0;this.mean=0;this.arm=true;this.last=0}
@@ -191,7 +194,7 @@ async function launch(mode){audio();G.mode=mode;$('nocam').hidden=true;
  say(mode==='follow'?'看我的腳，準備囉。':'先踩八步，讓我認識你。',true);
  if(mode==='follow')G.auto=now()+4;
  try{wl=await navigator.wakeLock?.request('screen')}catch{}}
-function begin(){G.st='run';cut('hero','一起跑！');say(CH_[0].line,true)}
+function begin(){G.st='run';host3?.act('wave');cut('hero','一起跑！');say(CH_[0].line,true)}
 function finish(){G.st='end';closeCam();removeEventListener('devicemotion',onMot);wl?.release?.();$('pz').hidden=true;
  const L=store.get('log',{});if(G.el>=30){L[day()]=(L[day()]||0)+Math.round(G.el);store.set('log',L)}paintLog();
  cut('grin','跑完了！');say('跑完了，有事找真南人。',true);drawCard();setTimeout(()=>{if(G.st==='end')$('end').hidden=false},1500)}
@@ -211,11 +214,11 @@ function logic(dt){
  const r=c/G.bpm,ok=run&&Math.abs(r-1)<=.1,h=$('hint');h.className=ok?'ok':'';h.textContent=G.mode==='follow'?'跟著我踩':!run?'我等你':ok?'合拍！':r<1?'步子快一點點':'慢一點，輕輕踩';
  if(run){G.el+=dt;if(G.mode==='follow')G.steps+=dt*G.bpm/60}
  const need=G.dur?Math.min(40,Math.max(12,G.dur*.14)):35;
- if(ok){G.sync+=dt;G.slow=0;if(G.cl<4){G.syncT+=dt;if(G.syncT>=need){G.syncT=0;G.cl++;cut('echo',['第一個分身！','再來一個！','三個分身！','全員到齊！'][G.cl-1]);say(['合拍了，我多叫一個來。','越跑越熱鬧了。','後面有點擠了。','全都是我，怕了吧。'][G.cl-1],true)}}}
+ if(ok){G.sync+=dt;G.slow=0;if(G.cl<4){G.syncT+=dt;if(G.syncT>=need){G.syncT=0;G.cl++;host3?.act('thumb');cut('echo',['第一個分身！','再來一個！','三個分身！','全員到齊！'][G.cl-1]);say(['合拍了，我多叫一個來。','越跑越熱鬧了。','後面有點擠了。','全都是我，怕了吧。'][G.cl-1],true)}}}
  else if(run&&r<.9){G.slow+=dt;if(G.slow>12&&G.bpm>140){G.slow=0;setBpm(Math.max(140,G.bpm-10));say('我配合你，拍子放慢一點。',true)}}
  $('fill').style.width=(G.cl>=4?100:G.syncT/need*100)+'%';$('ct').textContent=G.cl>=4?'四個分身都到齊了':`合拍就會召喚分身，現在 ${G.cl} 個`;
  $('tt').textContent=G.dur?mmss(Math.max(0,Math.ceil(G.dur-G.el))):mmss(G.el);
- const cl=G.dur?G.dur/4:75,ch=Math.floor(G.el/cl);if(ch!==G.ch&&(!G.dur||ch<4)){G.ch=ch;cut('snap',CH_[ch%4].n);setTimeout(()=>{setChapter(ch%4)},still?0:280);say(CH_[ch%4].line,true)}
+ const cl=G.dur?G.dur/4:75,ch=Math.floor(G.el/cl);if(ch!==G.ch&&(!G.dur||ch<4)){G.ch=ch;host3?.act('point');cut('snap',CH_[ch%4].n);setTimeout(()=>{setChapter(ch%4)},still?0:280);say(CH_[ch%4].line,true)}
  if(G.dur&&!G.half&&G.el>G.dur/2+5){G.half=true;cut('wink','過一半了');say('過一半了，剩下的交給腳。',true)}
  if(G.dur>120&&!G.lastMin&&G.dur-G.el<45){G.lastMin=true;say('最後一段，輕輕跑完它。',true)}
  G.talk+=dt;if(G.talk>14){if(!run)say('累了就停，我在這裡等。')&&(G.talk=0);else if(say(TALK[Math.floor(G.el/14)%TALK.length]))G.talk=0}
@@ -275,9 +278,20 @@ function place(X,Z,tall){V.set(X,0,Z).project(cam);const x=(V.x+1)/2*W,y=(1-V.y)
 function render(k,ph,set){const w=Math.ceil(1000*k),h=Math.ceil(1330*k);if(buf.width!==w||buf.height!==h){buf.width=sil.width=w;buf.height=sil.height=h}bf.setTransform(1,0,0,1,0,0);bf.clearRect(0,0,w,h);bf.setTransform(k,0,0,k,(500-CX)*k,30*k);puppet(bf,ph,set)}
 function blit(src,x,y,k,dx=0){fx.drawImage(src,(x-500*k/DP+dx)*DP,(y-(FOOT+30)*k/DP)*DP)}
 function shadow(x,y,k,h){fx.setTransform(DP,0,0,DP,0,0);fx.fillStyle='rgba(10,10,15,.42)';fx.beginPath();fx.ellipse(x,y+2,230*k*(1-h*.12),34*k,0,0,7);fx.fill();fx.setTransform(1,0,0,1,0,0)}
-function drawFig(){fx.setTransform(1,0,0,1,0,0);fx.clearRect(0,0,fig.width,fig.height);if(!ready)return;const port=W/H<.8,hop=Math.abs(Math.sin(figPh*Math.PI));
- for(const i of[3,2,1,0]){if(grow[i]<.02)continue;const[X,Z,c]=SPOT[i],[x,y,s]=place(X*(port?.82:1.1),Z,2.75),k=s*DP;render(k,figPh,TINT[c]);shadow(x,y,s,hop);fx.globalAlpha=Math.min(1,grow[i]*1.2);blit(buf,x,y,k,(1-grow[i])*(X<0?160:-160));fx.globalAlpha=1}
- const[x,y,s]=place(0,.5,port?2.62:2.6),k=s*DP;shadow(x,y,s,hop);render(k,figPh,PT);
+const DUO={},duo=(cv,c)=>{const d=DUO[c]||(DUO[c]=mk(8,8)),w=cv.width>>1,h=cv.height>>1;if(d.width!==w||d.height!==h){d.width=w;d.height=h}const x=d.getContext('2d');x.globalCompositeOperation='copy';x.drawImage(cv,0,0,w,h);x.globalCompositeOperation='screen';x.fillStyle='#7c7c7c';x.fillRect(0,0,w,h);x.globalCompositeOperation='multiply';x.fillStyle=c;x.fillRect(0,0,w,h);x.globalCompositeOperation='destination-in';x.drawImage(cv,0,0,w,h);return d};
+let figT=0;
+function drawFig(){fx.setTransform(1,0,0,1,0,0);fx.clearRect(0,0,fig.width,fig.height);const port=W/H<.8,hop=Math.abs(Math.sin(figPh*Math.PI)),t=now(),dt=Math.min(.1,t-figT);figT=t;
+ const three=host3&&host3.kind===P.who?host3:null;if(!three&&!ready)return;
+ const main=place(0,.5,port?2.62:2.6),order=[3,2,1,0].filter(i=>grow[i]>=.02);
+ const fade=(i,X,f)=>{fx.globalAlpha=Math.min(1,grow[i]*1.2);f((1-grow[i])*(X<0?160:-160));fx.globalAlpha=1};
+ if(three){/* 3D：同一張渲染結果，主角原色、分身單色 */
+  const ppm=s=>s*TALL/1.79,cv=three.render(figPh,dt,Math.min(1400,Math.round(three.VH*ppm(main[2])*DP))),put=(src,x,y,s,dx=0)=>{const h=three.VH*ppm(s),w=h*cv.width/cv.height;fx.drawImage(src,(x-w/2+dx)*DP,(y-h*three.FOOT)*DP,w*DP,h*DP)};
+  const tin=order.length?{[CY]:duo(cv,CY),[RED]:duo(cv,'#ff1420')}:0;
+  for(const i of order){const[X,Z,c]=SPOT[i],[x,y,s]=place(X*(port?.82:1.1),Z,2.75);shadow(x,y,s,hop);fade(i,X,dx=>put(tin[c],x,y,s,dx))}
+  const[x,y,s]=main,w=Math.max(3,11*s);shadow(x,y,s,hop);if(sil.width!==cv.width||sil.height!==cv.height){sil.width=cv.width;sil.height=cv.height}
+  for(const[c,d]of[[CY,-w],[RED,w]]){sf.globalCompositeOperation='copy';sf.drawImage(cv,0,0);sf.globalCompositeOperation='source-in';sf.fillStyle=c;sf.fillRect(0,0,sil.width,sil.height);put(sil,x,y,s,d)}put(cv,x,y,s);return}
+ for(const i of order){const[X,Z,c]=SPOT[i],[x,y,s]=place(X*(port?.82:1.1),Z,2.75),k=s*DP;render(k,figPh,TINT[c]);shadow(x,y,s,hop);fade(i,X,dx=>blit(buf,x,y,k,dx))}
+ const[x,y,s]=main,k=s*DP;shadow(x,y,s,hop);render(k,figPh,PT);if(sil.width!==buf.width||sil.height!==buf.height){sil.width=buf.width;sil.height=buf.height}
  const halo=(c,dx)=>{sf.globalCompositeOperation='copy';sf.drawImage(buf,0,0);sf.globalCompositeOperation='source-in';sf.fillStyle=c;sf.fillRect(0,0,sil.width,sil.height);blit(sil,x,y,k,dx)},w=Math.max(4,16*s);
  halo(CY,-w);halo(RED,w);blit(buf,x,y,k)}
 const flatM=(c)=>new THREE.MeshBasicMaterial({color:c}),grM=flatM('#fff'),rdM=flatM('#000'),lnM=flatM('#fff');
@@ -341,5 +355,7 @@ $('save').onclick=async()=>{const n='真南人陪你超慢跑.png';try{const D=w
  if(window.claude?.use){$('sm').textContent='這裡不能直接下載，請長按上面的圖片儲存。';return}
  const a=document.createElement('a');a.href=URL.createObjectURL(cardBlob);a.download=n;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),9e3)}catch{$('sm').textContent='沒有存成，請長按上面的圖片儲存。'}};
 </script>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js"}}</script>
+<script type="module" src="runner.js"></script>
 </body>
 </html>
