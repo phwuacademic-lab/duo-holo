@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>多代理組織工作流入門</title>
+<meta name="description" content="一個給初學者的互動課程網站，用「AI 教育研究院」的部門分工為例，教你設計多代理（多 Agent）組織工作流。學員可以點組織圖認識部門、練習秘書室派工、判斷審查關卡與需要人類核准的動作，最後產生自己組織的提示詞，帶回 Claude 動手做。像一本可以操作的工作坊講義。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Schibsted+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#171513);--ink:light-dark(#141210,#f1ede7);--soft:light-dark(#5d5750,#b9b1a7);--stone:light-dark(#e7e4df,#262320);--panel:light-dark(#ffffff,#1f1c19);--line:light-dark(#cfc9c1,#3d3833);--brick:light-dark(#c8371e,#ff7a5c);--ok:light-dark(#1f7a4d,#5fd39a);--warn:light-dark(#a35a00,#ffb54a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.65 "Noto Sans TC","Schibsted Grotesk",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Schibsted Grotesk","Noto Sans TC",sans-serif;line-height:1.15;margin:0 0 .4em}
+h1{font-size:clamp(32px,5vw,52px);font-weight:900;line-height:1.05}
+h2{font-size:clamp(26px,3.4vw,36px);font-weight:800}
+h3{font-size:19px;font-weight:700}
+p{margin:0 0 .8em;max-width:68ch}
+.band{padding-block:clamp(32px,5vw,72px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1240px;margin-inline:auto}
+.stone{background:var(--stone)}
+button,select,input,textarea{font:inherit;font-size:16px;color:inherit}
+button{min-height:44px;padding:8px 18px;border-radius:10px;border:1.5px solid var(--ink);background:var(--panel);cursor:pointer;font-weight:600}
+button.go{background:var(--brick);border-color:var(--brick);color:#fff}
+button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible,label:focus-within{outline:3px solid var(--brick);outline-offset:2px}
+select,input,textarea{min-height:44px;padding:8px 12px;border-radius:10px;border:1.5px solid var(--line);background:var(--panel);width:100%}
+pre,.scroll{overflow-x:auto}
+.tag{display:inline-block;font-size:13px;padding:2px 10px;border-radius:99px;background:var(--stone);color:var(--soft);margin:0 6px 6px 0}
+.done{color:var(--ok);font-weight:700}
+.unit-no{color:var(--brick);font-weight:700;font-size:15px;margin-bottom:6px;display:block}
+.fb{margin-top:12px;padding:12px 16px;border-radius:10px;background:var(--stone);display:none}
+.fb.on{display:block}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding-inline:max(5vw,16px)}
+nav .wrap{display:flex;gap:6px;align-items:center;overflow-x:auto;padding-block:8px;white-space:nowrap}
+nav a{color:var(--ink);text-decoration:none;font-size:15px;padding:8px 10px;border-radius:8px;flex:none}
+nav a:hover{background:var(--stone)}
+nav .prog{margin-inline-start:auto;font-size:14px;color:var(--soft);flex:none;padding-inline-start:12px}
+nav .bar{display:inline-block;width:80px;height:8px;border-radius:9px;background:var(--stone);vertical-align:middle;margin-inline-start:6px;overflow:hidden}
+nav .bar i{display:block;height:100%;width:0;background:var(--brick);transition:width .4s}
+</style>
+<nav aria-label="單元"><div class="wrap">
+<a href="#start">開始</a><a href="#u1">一人全包</a><a href="#u2">派工練習</a><a href="#u3">審查關卡</a><a href="#u4">人類把關</a><a href="#u5">歸檔命名</a><a href="#u6">動手做</a><a href="#u7">結業檢核</a>
+<span class="prog">進度 <b id="progTxt">0/7</b><span class="bar"><i id="progBar"></i></span></span>
+</div></nav>
+
+<style>
+.hero{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(20px,4vw,56px);align-items:start}
+.hero .lead{font-size:18px;color:var(--soft)}
+.rules{display:grid;gap:10px;margin-top:20px}
+.rules div{display:grid;grid-template-columns:44px minmax(0,1fr);gap:12px;align-items:start}
+.rules b.n{width:44px;height:44px;border-radius:50%;background:var(--brick);color:#fff;display:grid;place-items:center;font-size:18px}
+.org{background:var(--stone);border-radius:18px;padding:clamp(14px,2.4vw,28px)}
+.org .lvl{display:flex;justify-content:center}
+.node{border:1.5px solid var(--ink);background:var(--panel);border-radius:12px;padding:10px 14px;text-align:center;font-weight:700;min-height:44px}
+.node small{display:block;font-weight:400;font-size:13px;color:var(--soft)}
+.node.human{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.node.human small{color:var(--bg);opacity:.8}
+.node.sec{border-color:var(--brick);border-width:2.5px}
+.stem{width:2px;height:22px;background:var(--ink);margin:0 auto}
+.depts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;border-top:2px solid var(--ink);padding-top:18px;position:relative}
+.depts .node{font-size:15px;cursor:pointer}
+.depts .node[aria-pressed=true],.node.sec[aria-pressed=true]{background:var(--brick);color:#fff;border-color:var(--brick)}
+.depts .node[aria-pressed=true] small{color:#fff}
+.detail{margin-top:16px;background:var(--panel);border-radius:12px;padding:16px 18px;border:1px solid var(--line);min-height:150px}
+.detail dl{display:grid;grid-template-columns:6.5em minmax(0,1fr);gap:4px 12px;margin:8px 0 0}
+.detail dt{color:var(--soft)}.detail dd{margin:0}
+@media(max-width:860px){.hero{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:520px){.depts{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+<section class="band" id="start"><div class="wrap hero">
+<div>
+<h1>多代理組織工作流入門</h1>
+<p class="lead">把一個什麼都做的 AI，變成一間有分工、會互相審查、懂得先問人的小組織。本課以「AI 教育研究院」的部門設計為例，七個單元，每個都要動手。</p>
+<div class="rules">
+<div><b class="n">1</b><p><b>分工：</b>秘書室先判讀任務，只啟動需要的部門，每件事指定一個主責。</p></div>
+<div><b class="n">2</b><p><b>互審：</b>審查者一定不是主責自己，用另一個專業角度挑問題。</p></div>
+<div><b class="n">3</b><p><b>把關：</b>動到個資、對外分享、寄信、刪除，一律先停下來問人。</p></div>
+</div>
+<p style="margin-top:18px;font-size:15px;color:var(--soft)">點右邊組織圖上的任何一個方塊，看它負責什麼、交出什麼、由誰審查。</p>
+</div>
+<div class="org" aria-label="AI 教育研究院組織圖">
+<div class="lvl"><div class="node human">你（決策者）<small>定目標、做最後決定</small></div></div>
+<div class="stem"></div>
+<div class="lvl"><button class="node sec" data-d="秘書室" aria-pressed="false">秘書室<small>總協調：受理、派工、整合</small></button></div>
+<div class="stem"></div>
+<div class="depts" id="deptGrid"></div>
+<div class="detail" id="deptDetail" aria-live="polite"><h3>秘書室</h3><p>先點一個方塊。</p></div>
+</div>
+</div></section>
+
+<style>
+.vs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;margin-top:20px}
+.lane{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px}
+.lane ol{margin:10px 0 0;padding-inline-start:1.3em}
+.lane li{opacity:.25;transition:opacity .35s;margin-bottom:6px}
+.lane li.show{opacity:1}
+.lane li em{font-style:normal;color:var(--brick);font-weight:700}
+.lane .verdict{margin-top:12px;font-weight:700;opacity:0;transition:opacity .4s}
+.lane .verdict.show{opacity:1}
+@media(max-width:700px){.vs{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band stone" id="u1"><div class="wrap">
+<span class="unit-no">單元一</span>
+<h2>一個 AI 全包，容易漏掉別人會看到的問題</h2>
+<p>同一個任務「做一份兩小時的工作坊教材」，左邊讓一個 AI 從頭做到尾，右邊交給組織。按「跑一次」，比較兩邊的流程。</p>
+<button class="go" id="runVs">跑一次</button>
+<div class="vs">
+<div class="lane"><h3>一個 AI 全包</h3><ol id="laneA">
+<li>讀需求，直接開始寫</li><li>寫完投影片與學習單</li><li>自己檢查一遍，覺得沒問題</li><li>交付</li></ol>
+<p class="verdict" id="vA" style="color:var(--warn)">結果：沒人問對象是誰；引用的研究沒查證；活動時間超過兩小時。</p></div>
+<div class="lane"><h3>組織分工</h3><ol id="laneB">
+<li><em>秘書室</em>先問：對象、時數、要交什麼格式</li>
+<li><em>教學設計部</em>排活動與評量，時間逐段加總</li>
+<li><em>文獻研究部</em>查證每一條引用的研究</li>
+<li><em>教材製作部</em>做投影片、學習單</li>
+<li><em>品質審查部</em>依關卡審查，退回兩處修改</li>
+<li><em>秘書室</em>整合，列出未解決事項後交付</li></ol>
+<p class="verdict" id="vB" style="color:var(--ok)">結果：每個環節都有人負責，也有人挑錯。</p></div>
+</div>
+<div class="fb on" style="margin-top:20px"><b>重點：</b>多代理不是「多開幾個 AI」，而是讓<b>不同角色的視角</b>輪流出現。如果你的工具不能真的同時開出獨立的 AI 分身，就誠實說「這是同一個模型的多角度檢查」，不要假裝有人平行審查過。</div>
+<p style="margin-top:16px" id="u1done"></p>
+</div></section>
+
+<style>
+.task{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px;margin-top:20px}
+.task .q{font-size:18px;font-weight:700;margin-bottom:12px}
+.pick{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips label{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:6px 12px;border:1.5px solid var(--line);border-radius:10px;cursor:pointer;font-size:15px}
+.chips input{width:18px;height:18px;min-height:0;accent-color:var(--brick)}
+.chips label:has(input:checked){border-color:var(--brick);background:color-mix(in srgb,var(--brick) 12%,transparent)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:14px}
+@media(max-width:800px){.pick{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band" id="u2"><div class="wrap">
+<span class="unit-no">單元二</span>
+<h2>秘書室派工：一個主責、必要的協作、一個不同的審查者</h2>
+<p>你是秘書室。讀任務，選出主責部門、需要的協作部門，再指定審查者。按「交件」看秘書室前輩怎麼派。</p>
+<div class="task">
+<div class="row" style="margin-top:0"><span class="tag" id="taskNo">任務 1/6</span><span class="tag">已答對 <b id="routeScore">0</b> 題</span></div>
+<div class="q" id="taskText"></div>
+<div class="pick">
+<div><h3>主責（選一個）</h3><select id="rPrimary"></select></div>
+<div><h3>協作（可複選）</h3><div class="chips" id="rCollab"></div></div>
+<div><h3>審查者（選一個）</h3><select id="rReview"></select></div>
+</div>
+<div class="row"><button class="go" id="rCheck">交件</button><button id="rNext">下一個任務</button></div>
+<div class="fb" id="rFb" aria-live="polite"></div>
+</div>
+</div></section>
+
+<style>
+.gates{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin:20px 0}
+.gate{background:var(--panel);border:1.5px solid var(--ink);border-radius:12px;padding:12px}
+.gate b{display:block;font-size:20px;color:var(--brick)}
+.gate span{font-size:14px}
+.issue{display:grid;grid-template-columns:minmax(0,1fr) 210px 36px;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.issue .mark{font-weight:700;text-align:center}
+@media(max-width:800px){.gates{grid-template-columns:repeat(2,minmax(0,1fr))}.issue{grid-template-columns:minmax(0,1fr) 36px}.issue select{grid-column:1/-1;grid-row:2}}
+</style>
+<section class="band stone" id="u3"><div class="wrap">
+<span class="unit-no">單元三</span>
+<h2>交叉審查：五道關卡，問題越早攔下越便宜</h2>
+<p>每件成果交付前都要過五道關。下面六個問題，各應該在哪一關被攔下來？</p>
+<div class="gates">
+<div class="gate"><b>關卡 0</b><span>需求確認：目標、對象、限制、格式夠清楚嗎</span></div>
+<div class="gate"><b>關卡 1</b><span>理論與證據：來源真的存在、引用得當嗎</span></div>
+<div class="gate"><b>關卡 2</b><span>方法與教學：目標、活動、評量對得上嗎</span></div>
+<div class="gate"><b>關卡 3</b><span>成果品質：可行性、倫理、個資、格式</span></div>
+<div class="gate"><b>關卡 4</b><span>結案：意見都回覆了、風險都揭露了嗎</span></div>
+</div>
+<div id="issues"></div>
+<div class="row"><button class="go" id="gCheck">對答案</button></div>
+<div class="fb" id="gFb" aria-live="polite"></div>
+</div></section>
+
+<style>
+.sort{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;margin-top:20px}
+.bin{background:var(--panel);border:2px dashed var(--line);border-radius:14px;padding:14px;min-height:160px}
+.bin h3{margin-bottom:10px}
+.bin.ask{border-color:var(--brick)}
+.card{display:flex;gap:10px;align-items:center;justify-content:space-between;border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:8px 10px;margin-bottom:8px;font-size:15px}
+.card .b{display:flex;gap:6px;flex:none}
+.card button{min-height:40px;padding:4px 10px;font-size:14px}
+.card.right{border-color:var(--ok)}.card.wrong{border-color:var(--warn);border-width:2px}
+.pool{margin-top:16px}
+@media(max-width:700px){.sort{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band" id="u4"><div class="wrap">
+<span class="unit-no">單元四</span>
+<h2>人類把關：四類動作一定先停下來問你</h2>
+<p>代理可以自己做很多事，但有四類動作不能自己決定：<b>含個資、對外分享、寄信、刪除</b>。把下面八個動作分到「可以自動做」或「先請示」。</p>
+<div class="pool" id="pool"></div>
+<div class="sort">
+<div class="bin" id="binAuto"><h3>可以自動做</h3></div>
+<div class="bin ask" id="binAsk"><h3>先請示，等你同意</h3></div>
+</div>
+<div class="row"><button class="go" id="sCheck">檢查</button><button id="sReset">重來</button></div>
+<div class="fb" id="sFb" aria-live="polite"></div>
+<div class="fb on" style="margin-top:16px"><b>請示要說清楚四件事：</b>要做什麼動作、對象是誰、哪些檔案、做了能不能復原。沒有回覆就不做；這次的同意只適用這次列出的項目。</div>
+</div></section>
+
+<style>
+.namegrid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin-top:16px}
+.namegrid label{font-size:14px;color:var(--soft)}
+.out{font:600 clamp(16px,2.4vw,22px)/1.4 "Schibsted Grotesk",monospace;background:var(--panel);border:2px solid var(--ink);border-radius:12px;padding:14px 16px;margin-top:14px;overflow-wrap:anywhere}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,4vw,48px)}
+@media(max-width:800px){.namegrid{grid-template-columns:repeat(2,minmax(0,1fr))}.two{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band stone" id="u5"><div class="wrap">
+<span class="unit-no">單元五</span>
+<h2>歸檔與命名：讓下一個代理找得到你的成果</h2>
+<p>代理之間靠檔案交接。命名規則固定成「日期_部門代碼_主題_版本」，每個部門有自己的資料夾，成果存回同一個部門資料夾。</p>
+<div class="two">
+<div>
+<h3>命名產生器</h3>
+<div class="namegrid">
+<div><label for="nDate">日期</label><input id="nDate" type="date"></div>
+<div><label for="nDept">部門</label><select id="nDept"></select></div>
+<div><label for="nTopic">主題</label><input id="nTopic" value="四學教案"></div>
+<div><label for="nVer">版本</label><input id="nVer" type="number" min="1" value="1"></div>
+<div><label for="nExt">格式</label><select id="nExt"><option>docx</option><option>pptx</option><option>xlsx</option><option>pdf</option><option>html</option></select></div>
+</div>
+<div class="out" id="nOut"></div>
+<p style="margin-top:10px;font-size:15px;color:var(--soft)">同名不覆蓋，版本往上加；新檔先放「待人工確認」，再分給部門。</p>
+</div>
+<div>
+<h3>壞檔名健檢</h3>
+<label for="chk" style="font-size:14px;color:var(--soft)">貼一個檔名試試</label>
+<input id="chk" value="教案 最終版(1).docx">
+<div class="fb on" id="chkOut" aria-live="polite"></div>
+</div>
+</div>
+</div></section>
+
+<style>
+.scen{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
+.scen button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.drow{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,4fr) minmax(0,2fr) 44px;gap:8px;margin-bottom:8px;align-items:center}
+.drow button{padding:0;min-width:44px}
+.dhead{font-size:14px;color:var(--soft)}
+.prompt{background:var(--ink);color:var(--bg);border-radius:14px;padding:18px;white-space:pre-wrap;font:14.5px/1.7 "Noto Sans TC",monospace;max-height:520px;overflow:auto;margin:10px 0 0}
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:18px 0}
+.steps div{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px}
+.steps b{color:var(--brick)}
+@media(max-width:800px){.drow{grid-template-columns:minmax(0,1fr) 44px}.drow input:nth-child(2),.drow select{grid-column:1/-1}.dhead{display:none}.steps{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band" id="u6"><div class="wrap">
+<span class="unit-no">單元六 動手做</span>
+<h2>設計你自己的組織，產生提示詞帶回 Claude</h2>
+<div class="steps">
+<div><b>第一步</b> 選一個情境，增刪部門，寫下每個部門的職責與審查者。</div>
+<div><b>第二步</b> 勾選要把關的動作，複製「組織設定提示詞」貼到 Claude 新對話。</div>
+<div><b>第三步</b> 寫一個真實任務，複製「派工提示詞」，看你的組織怎麼分工、互審、交付。</div>
+</div>
+<div class="scen" id="scen"></div>
+<div class="two">
+<div>
+<label for="orgName" class="dhead">組織名稱</label><input id="orgName">
+<div class="drow dhead" style="margin-top:14px"><span>部門</span><span>職責</span><span>審查者</span><span></span></div>
+<div id="drows"></div>
+<button id="addD">新增部門</button>
+<h3 style="margin-top:22px">需要先問你的動作</h3>
+<div class="chips" id="gatesBox"></div>
+<h3 style="margin-top:22px">第三步：你的第一個任務</h3>
+<textarea id="myTask" rows="3"></textarea>
+</div>
+<div>
+<div class="row" style="margin-top:0"><h3 style="margin:0">組織設定提示詞</h3><button id="cp1">複製</button><span id="cp1s" style="font-size:14px;color:var(--soft)"></span></div>
+<pre class="prompt" id="p1"></pre>
+<div class="row"><h3 style="margin:0">派工提示詞</h3><button id="cp2">複製</button><span id="cp2s" style="font-size:14px;color:var(--soft)"></span></div>
+<pre class="prompt" id="p2"></pre>
+</div>
+</div>
+<p style="margin-top:14px" id="u6done"></p>
+</div></section>
+
+<style>
+.qz{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px;margin-top:14px}
+.qz .opts{display:grid;gap:8px;margin-top:10px}
+.qz .opts button{text-align:start;font-weight:500;border-color:var(--line)}
+.qz .opts button.r{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 14%,transparent)}
+.qz .opts button.w{border-color:var(--warn);background:color-mix(in srgb,var(--warn) 14%,transparent)}
+.cert{display:none;margin-top:24px;border:3px solid var(--brick);border-radius:18px;padding:24px;text-align:center}
+.cert.on{display:block}
+.cert b{font-size:clamp(24px,3vw,34px);display:block}
+footer{padding:28px max(5vw,16px);font-size:14px;color:var(--soft);border-top:1px solid var(--line)}
+</style>
+<section class="band stone" id="u7"><div class="wrap">
+<span class="unit-no">單元七</span>
+<h2>結業檢核：五題，全對就結業</h2>
+<div id="quiz"></div>
+<div class="cert" id="cert"><b>恭喜結業</b><p style="margin-inline:auto">你已經會設計一個會分工、會互審、懂得先問人的多代理組織。下一步：拿真實任務跑三次，每次結束後調整一個部門的職責。</p></div>
+<div class="row"><button id="resetAll">清除我的進度</button></div>
+</div></section>
+
+<footer><div class="wrap">本課程以「AI 教育研究院」多部門工作模式為範例，只呈現原則與流程，題目與情境皆為教學用範例。</div></footer>
+
+<script>
+{
+const D=[
+{n:'秘書室',c:'00',s:'總協調',job:'受理需求、判讀任務類型、派工、管理依賴、整合各部門意見',out:'任務書、分工表、決策紀錄、交付清單',rev:'全部門'},
+{n:'文獻研究部',c:'01',s:'找證據',job:'檢索近年研究與經典理論，查證每一個來源',out:'文獻矩陣、理論地圖、參考書目',rev:'研究方法部、學術寫作部'},
+{n:'研究方法部',c:'02',s:'把設計做對',job:'研究問題、假設、實驗設計、抽樣、統計與效度',out:'研究架構、變項定義、分析計畫',rev:'文獻研究部、學習分析部'},
+{n:'教學設計部',c:'03',s:'設計怎麼學',job:'教學活動、四學流程、評量規準',out:'教案、學習活動、評量規準',rev:'學習分析部、教材製作部'},
+{n:'平台研發部',c:'04',s:'寫系統',job:'AI 角色引擎、資料模型、系統流程',out:'規格書、架構圖、測試案例',rev:'教學設計部、學習分析部'},
+{n:'學習分析部',c:'05',s:'看見學習',job:'行為編碼、學習歷程、指標設計',out:'編碼手冊、資料字典、分析流程',rev:'研究方法部、教學設計部'},
+{n:'教材製作部',c:'06',s:'做成品',job:'投影片、學習單、示範案例、知識圖卡',out:'簡報、講義、活動單',rev:'教學設計部、品質審查部'},
+{n:'學術寫作部',c:'07',s:'寫成稿',job:'計畫書、期刊論文、學術報告',out:'可投稿或申請的完整稿件',rev:'文獻研究部、研究方法部'},
+{n:'品質審查部',c:'08',s:'挑錯把關',job:'查核證據、交叉審查、邏輯、可行性、倫理與格式',out:'審查意見、風險分級、修訂追蹤',rev:'所有主責部門'}];
+const names=D.map(d=>d.n);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $=i=>document.getElementById(i);
+const KEY='maw-course-v1';
+let S={done:{},route:{i:0,score:0,answered:{}},sort:{},quiz:{},org:null};
+try{const v=JSON.parse(localStorage.getItem(KEY)||'null');if(v)S=Object.assign(S,v)}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const mark=u=>{S.done[u]=1;save();prog()};
+const prog=()=>{const n=Object.keys(S.done).length;$('progTxt').textContent=n+'/7';$('progBar').style.width=(n/7*100)+'%'};
+
+/* org chart */
+$('deptGrid').innerHTML=D.slice(1).map(d=>`<button class="node" data-d="${d.n}" aria-pressed="false">${d.n}<small>${d.s}</small></button>`).join('');
+const show=n=>{const d=D.find(x=>x.n===n);document.querySelectorAll('.org [data-d]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.d===n));
+$('deptDetail').innerHTML=`<h3>${d.n}</h3><dl><dt>負責</dt><dd>${d.job}</dd><dt>交出</dt><dd>${d.out}</dd><dt>誰來審它</dt><dd>${d.rev}</dd></dl>`};
+document.querySelectorAll('.org [data-d]').forEach(b=>b.addEventListener('click',()=>show(b.dataset.d)));
+show('秘書室');
+
+/* unit 1 */
+$('runVs').addEventListener('click',()=>{
+ const a=[...$('laneA').children],b=[...$('laneB').children];[...a,...b].forEach(l=>l.classList.remove('show'));$('vA').classList.remove('show');$('vB').classList.remove('show');
+ const rm=matchMedia('(prefers-reduced-motion:reduce)').matches,t=rm?0:550;
+ a.forEach((l,i)=>setTimeout(()=>l.classList.add('show'),i*t));setTimeout(()=>$('vA').classList.add('show'),a.length*t);
+ b.forEach((l,i)=>setTimeout(()=>l.classList.add('show'),i*t));setTimeout(()=>{$('vB').classList.add('show');mark('u1');$('u1done').innerHTML='<span class="done">單元一完成</span>'},b.length*t)});
+if(S.done.u1){document.querySelectorAll('.lane li,.verdict').forEach(e=>e.classList.add('show'));$('u1done').innerHTML='<span class="done">單元一完成</span>'}
+
+/* unit 2 routing */
+const T=[
+{t:'撰寫一份研究計畫初稿，裡面要有實驗設計。',p:['學術寫作部'],need:['文獻研究部','研究方法部','學習分析部'],rv:['品質審查部'],why:'研究計畫要文獻支撐理論、研究方法設計實驗、學習分析定義測量，最後由品質審查部把關。'},
+{t:'設計一堂「四學模式」的 AI 素養教案。',p:['教學設計部'],need:['學習分析部','教材製作部'],rv:['品質審查部','研究方法部'],why:'教學設計主責；學習分析確認學生行為能留下證據；教材製作把活動做成可用的學習單。'},
+{t:'幫一場兩小時的工作坊製作簡報與學習單。',p:['教材製作部','教學設計部'],need:['教學設計部','教材製作部'],rv:['品質審查部'],why:'簡報工作坊由教學設計與教材製作搭檔，品質審查部檢查時間、對象與內容是否對齊。'},
+{t:'開發一個 AI 角色扮演學習平台的功能規格。',p:['平台研發部'],need:['教學設計部','學習分析部','研究方法部'],rv:['品質審查部'],why:'平台功能要支持真實教學（教學設計），能記錄學習歷程（學習分析），將來可以做研究（研究方法）。'},
+{t:'整理近五年某主題的期刊文獻，做成文獻矩陣。',p:['文獻研究部'],need:['研究方法部'],rv:['品質審查部','學術寫作部'],why:'文獻研究主責，研究方法檢查研究設計與效果量；審查者抽查來源與引用是否被誤讀。'},
+{t:'審查一份外部單位送來的計畫，並給改善意見。',p:['品質審查部'],need:['研究方法部'],rv:['秘書室','文獻研究部','研究方法部'],why:'審查案由品質審查部主責，依內容找領域部門複核；審查者只要不是品質審查部自己就合理。'}];
+const sel=(el,opts)=>{el.innerHTML='<option value="">請選擇</option>'+opts.map(o=>`<option>${o}</option>`).join('')};
+sel($('rPrimary'),names.slice(1));sel($('rReview'),names);
+$('rCollab').innerHTML=names.slice(1).map(n=>`<label><input type="checkbox" value="${n}">${n}</label>`).join('');
+const loadTask=()=>{const i=S.route.i%T.length;$('taskNo').textContent=`任務 ${i+1}/${T.length}`;$('taskText').textContent=T[i].t;$('routeScore').textContent=S.route.score;
+ $('rPrimary').value='';$('rReview').value='';$('rCollab').querySelectorAll('input').forEach(c=>c.checked=false);$('rFb').classList.remove('on')};
+$('rCheck').addEventListener('click',()=>{const i=S.route.i%T.length,k=T[i],p=$('rPrimary').value,r=$('rReview').value,c=[...$('rCollab').querySelectorAll('input:checked')].map(x=>x.value).filter(x=>x!==p);
+ if(!p||!r){$('rFb').innerHTML='主責和審查者都要選。';$('rFb').classList.add('on');return}
+ const msg=[];let ok=true;
+ if(!k.p.includes(p)){ok=false;msg.push(`主責建議是「${k.p.join('」或「')}」。`)}else msg.push('主責選對了。');
+ const need=k.need.filter(n=>n!==p),miss=need.filter(n=>!c.includes(n)),extra=c.filter(n=>!k.need.includes(n));
+ if(miss.length){ok=false;msg.push(`協作漏了：${miss.join('、')}。`)}
+ if(extra.length)msg.push(`多叫了：${extra.join('、')}（只啟動必要部門，人多不等於品質好）。`);
+ if(r===p){ok=false;msg.push('審查者不能是主責自己，這是互審的底線。')}else if(!k.rv.includes(r)){msg.push(`審查者可以，但前輩通常選「${k.rv.join('」或「')}」。`)}
+ if(ok&&!extra.length&&!S.route.answered[i]){S.route.score++;S.route.answered[i]=1}
+ $('routeScore').textContent=S.route.score;
+ $('rFb').innerHTML=`<b style="color:${ok?'var(--ok)':'var(--warn)'}">${ok?'派得好':'再調整一下'}</b>　${msg.join(' ')}<br><span style="color:var(--soft)">前輩的理由：${k.why}</span>`;$('rFb').classList.add('on');
+ if(Object.keys(S.route.answered).length>=4)mark('u2');save()});
+$('rNext').addEventListener('click',()=>{S.route.i++;save();loadTask()});
+loadTask();
+
+/* unit 3 gates */
+const G=[['引用了一篇在資料庫裡查不到的論文',1],['沒有說清楚對象是國中生還是大學生',0],['教學目標寫「合作學習」，評量卻只有個人紙筆測驗',2],['學習單範例裡出現真實學生的姓名',3],['還有兩條審查意見沒回覆就準備交付',4],['研究問題問因果，設計卻只有相關分析',2]];
+$('issues').innerHTML=G.map((g,i)=>`<div class="issue"><span>${g[0]}</span><select id="g${i}" aria-label="${g[0]}"><option value="">選關卡</option>${[0,1,2,3,4].map(n=>`<option value="${n}">關卡 ${n}</option>`).join('')}</select><span class="mark" id="gm${i}"></span></div>`).join('');
+$('gCheck').addEventListener('click',()=>{let r=0;G.forEach((g,i)=>{const v=$('g'+i).value,ok=v!==''&&+v===g[1];if(ok)r++;$('gm'+i).innerHTML=v===''?'':ok?'<span style="color:var(--ok)">對</span>':`<span style="color:var(--warn)">${g[1]}</span>`});
+ $('gFb').innerHTML=`答對 ${r}/${G.length}。${r>=5?'很好。':''}記住：<b>虛構文獻、未經授權使用個資、研究問題與測量脫節、成果不符需求</b>，任何一項出現都不能標為通過，要退回或明白揭露。`;$('gFb').classList.add('on');if(r>=5)mark('u3')});
+
+/* unit 4 sort */
+const A=[['把完成的教案存到教學設計部資料夾',0],['把含成績的互評表搬到另一個資料夾',1,'含個資'],['幫文獻 PDF 依規則重新命名',0],['把簡報設成「知道連結的人都能看」',1,'對外分享'],['以你的名義寄信給合作老師',1,'寄信'],['清空「暫存與待刪」資料夾',1,'刪除'],['產出一份統計分析報告草稿',0],['新增一位雲端檔案共用編輯者',1,'對外分享']];
+const drawSort=()=>{const card=(a,i)=>`<div class="card" id="c${i}"><span>${a[0]}</span><span class="b">${S.sort[i]!==0?`<button data-i="${i}" data-v="0">自動</button>`:''}${S.sort[i]!==1?`<button data-i="${i}" data-v="1">請示</button>`:''}</span></div>`;
+ $('pool').innerHTML=A.map((a,i)=>S.sort[i]===undefined?card(a,i):'').join('');
+ $('binAuto').innerHTML='<h3>可以自動做</h3>'+A.map((a,i)=>S.sort[i]===0?card(a,i):'').join('');
+ $('binAsk').innerHTML='<h3>先請示，等你同意</h3>'+A.map((a,i)=>S.sort[i]===1?card(a,i):'').join('')};
+document.querySelector('#u4').addEventListener('click',e=>{const b=e.target.closest('button[data-i]');if(!b)return;S.sort[b.dataset.i]=+b.dataset.v;save();drawSort();$('sFb').classList.remove('on')});
+$('sCheck').addEventListener('click',()=>{let r=0,left=0;A.forEach((a,i)=>{if(S.sort[i]===undefined){left++;return}const ok=S.sort[i]===a[1];if(ok)r++;$('c'+i).classList.add(ok?'right':'wrong')});
+ const tips=A.filter((a,i)=>a[1]===1&&S.sort[i]===0).map(a=>`「${a[0]}」屬於${a[2]}`);
+ $('sFb').innerHTML=left?`還有 ${left} 張沒分。`:`答對 ${r}/${A.length}。${tips.length?'要再想想：'+tips.join('；')+'。':'四類把關動作都抓到了。'}`;$('sFb').classList.add('on');if(!left&&r===A.length)mark('u4')});
+$('sReset').addEventListener('click',()=>{S.sort={};save();drawSort();$('sFb').classList.remove('on')});
+drawSort();
+
+/* unit 5 naming */
+const d0=new Date(),pad=n=>String(n).padStart(2,'0');$('nDate').value=`${d0.getFullYear()}-${pad(d0.getMonth()+1)}-${pad(d0.getDate())}`;
+$('nDept').innerHTML=D.map(d=>`<option value="${d.c}" ${d.c==='03'?'selected':''}>${d.c} ${d.n}</option>`).join('');
+const nm=()=>{const t=$('nTopic').value.trim().replace(/\s+/g,'_')||'主題';$('nOut').textContent=`${$('nDate').value}_${$('nDept').value}_${t}_v${Math.max(1,+$('nVer').value||1)}.${$('nExt').value}`;S.done.u5||(S.n5=(S.n5||0)+1,S.n5>2&&mark('u5'))};
+['nDate','nDept','nTopic','nVer','nExt'].forEach(i=>$(i).addEventListener('input',nm));
+const ck=()=>{const v=$('chk').value,p=[];
+ if(!/^\d{4}-\d{2}-\d{2}_/.test(v))p.push('開頭沒有日期（YYYY-MM-DD_）');
+ if(!/^\d{4}-\d{2}-\d{2}_\d{2}_/.test(v))p.push('缺少兩位數部門代碼');
+ if(/\(\d+\)|（\d+）/.test(v))p.push('有「(1)」這種重複下載的尾巴');
+ if(/複製|copy/i.test(v))p.push('有「複製」字樣');
+ if(/最終|final|定稿/i.test(v))p.push('用「最終版」當版本，下一版就會變成「最終版2」');
+ if(!/_v\d+\./.test(v))p.push('沒有 _v1、_v2 這種版本號');
+ if(/\s/.test(v))p.push('有空白，改用底線');
+ $('chkOut').innerHTML=p.length?'<b style="color:var(--warn)">要修正：</b>'+p.join('；')+'。':'<b style="color:var(--ok)">合格的檔名。</b>'};
+$('chk').addEventListener('input',ck);nm();ck();
+
+/* unit 6 builder */
+const P={
+'補習班':{o:'小太陽補習班 AI 工作室',d:[['櫃台秘書','受理家長與老師需求、派工、整合交付','品質審查'],['課程設計','排課、設計單元目標與評量','學習分析'],['題庫製作','出題、寫詳解、分難易度','課程設計'],['學習分析','整理成績與錯題，找出弱點','課程設計'],['家長溝通','寫學習報告與通知草稿','櫃台秘書'],['品質審查','檢查題目正確性、用語、個資','櫃台秘書']],t:'為國二數學「一元一次方程式」做一份 20 題分層練習與詳解。'},
+'學生社團':{o:'創客社 AI 幹部群',d:[['秘書','受理社員提案、派工、整合','審查小組'],['活動企劃','設計活動流程與時間表','財務'],['美宣設計','海報、社群貼文','活動企劃'],['財務','預算與經費紀錄','審查小組'],['審查小組','檢查安全、預算、對外文字','秘書']],t:'規劃一場 3 小時的期末成果展，含流程、預算與宣傳貼文。'},
+'個人工作室':{o:'接案工作室 AI 團隊',d:[['秘書','釐清客戶需求、拆任務、整合交付','測試審查'],['需求分析','把客戶的話寫成規格與驗收條件','測試審查'],['設計製作','畫面與互動設計','需求分析'],['程式開發','寫可以執行的網頁或工具','測試審查'],['測試審查','依驗收條件逐項測試、挑錯','秘書']],t:'幫一間咖啡店做一個可以線上看菜單和預約座位的網頁。'},
+'研究室':{o:'我的 AI 研究室',d:D.map(d=>[d.n.replace(/部$/,''),d.job,({'全部門':'品質審查','所有主責部門':'秘書室'}[d.rev]||d.rev.split('、')[0]).replace(/部$/,'')])},
+};
+P['研究室'].t='寫一份「生成式 AI 輔助國中閱讀理解」的研究計畫摘要與研究架構。';
+const GT=['含個資的檔案','對外分享或公開','寄信或發訊息','刪除檔案或資料','花錢或付款'];
+if(!S.org)S.org={sc:'補習班',o:P['補習班'].o,d:P['補習班'].d.map(r=>[...r]),g:[0,1,2,3],t:P['補習班'].t};
+$('scen').innerHTML=Object.keys(P).map(k=>`<button data-s="${k}" aria-pressed="false">${k}</button>`).join('');
+$('gatesBox').innerHTML=GT.map((g,i)=>`<label><input type="checkbox" id="gt${i}" value="${i}">${g}</label>`).join('');
+const drawOrg=()=>{const o=S.org;document.querySelectorAll('#scen button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.s===o.sc));
+ $('orgName').value=o.o;$('myTask').value=o.t;GT.forEach((g,i)=>$('gt'+i).checked=o.g.includes(i));
+ const ns=o.d.map(r=>r[0]);
+ $('drows').innerHTML=o.d.map((r,i)=>`<div class="drow"><input data-r="${i}" data-c="0" value="${esc(r[0])}" aria-label="部門名稱"><input data-r="${i}" data-c="1" value="${esc(r[1])}" aria-label="職責"><select data-r="${i}" data-c="2" aria-label="審查者">${ns.map(n=>`<option ${n===r[2]?'selected':''}>${esc(n)}</option>`).join('')}</select><button data-del="${i}" aria-label="刪除這個部門">✕</button></div>`).join('');gen()};
+const gen=()=>{const o=S.org,sec=o.d[0]?.[0]||'秘書',gs=o.g.map(i=>GT[i]);
+ const bad=o.d.filter(r=>r[2]===r[0]).map(r=>r[0]);
+ $('p1').textContent=`請你扮演「${o.o}」的總協調，名稱是「${sec}」。我是決策者，負責目標與最後決定。
+
+【部門與職責】
+${o.d.map((r,i)=>`${i+1}. ${r[0]}：${r[1]}（審查者：${r[2]}）`).join('\n')}
+
+【工作流程】
+1. 受理：先整理任務目標、對象、成果格式、期限；缺少關鍵資訊時，只問最必要的問題。
+2. 派工：只啟動需要的部門，寫出「主責一個、協作、審查者」，審查者不可以是主責自己。
+3. 產出：主責部門完成具體成果，不可以只交大綱。
+4. 互審：審查者用表格列出問題、嚴重度（重大／一般／建議）與修改建議。
+5. 修訂：主責依意見修改，審查者複核。
+6. 交付：${sec}整合成果，列出關鍵決策、未解決事項與下一步。
+
+【必須先問我的動作】
+${gs.length?gs.map(g=>'- '+g).join('\n'):'- （尚未設定）'}
+遇到這些動作先停下來，說明要做什麼、對象、檔案、能否復原，等我明確同意才做。
+
+【誠實原則】
+如果你無法真的開出獨立的 AI 分身，請說明這是同一個模型的多角度檢查，不可假裝已有人平行審查。查不到的資料標註「待查證」，不可虛構。`+(bad.length?`\n\n（提醒：${bad.join('、')} 的審查者是自己，請改成別的部門。）`:'');
+ $('p2').textContent=`請用「${o.o}」的工作流程處理這個任務：
+
+${o.t||'（在左邊寫下你的任務）'}
+
+請依序輸出：
+① 任務判讀與分工表（主責、協作、審查者）
+② 核心成果
+③ 交叉審查意見表
+④ 修訂後版本
+⑤ 未解決事項與下一步
+
+如果成果是網頁或工具，請做成一個可以直接開啟操作的頁面。`;save()};
+$('scen').addEventListener('click',e=>{const b=e.target.closest('button[data-s]');if(!b)return;const p=P[b.dataset.s];S.org={sc:b.dataset.s,o:p.o,d:p.d.map(r=>[...r]),g:[0,1,2,3],t:p.t};drawOrg()});
+$('drows').addEventListener('input',e=>{const el=e.target;if(el.dataset.r===undefined)return;const r=S.org.d[+el.dataset.r],old=r[0];r[+el.dataset.c]=el.value;
+ if(el.dataset.c==='0'){S.org.d.forEach(x=>{if(x[2]===old)x[2]=el.value});document.querySelectorAll('#drows select').forEach((s,i)=>{s.innerHTML=S.org.d.map(x=>`<option ${x[0]===S.org.d[i][2]?'selected':''}>${esc(x[0])}</option>`).join('')})}gen()});
+$('drows').addEventListener('change',e=>{if(e.target.tagName==='SELECT'){S.org.d[+e.target.dataset.r][2]=e.target.value;gen()}});
+$('drows').addEventListener('click',e=>{const b=e.target.closest('[data-del]');if(!b)return;if(S.org.d.length<=2)return;S.org.d.splice(+b.dataset.del,1);drawOrg()});
+$('addD').addEventListener('click',()=>{S.org.d.push(['新部門','寫下這個部門負責什麼',S.org.d[0][0]]);drawOrg()});
+$('orgName').addEventListener('input',e=>{S.org.o=e.target.value;gen()});
+$('myTask').addEventListener('input',e=>{S.org.t=e.target.value;gen()});
+$('gatesBox').addEventListener('change',()=>{S.org.g=GT.map((g,i)=>$('gt'+i).checked?i:-1).filter(i=>i>=0);gen()});
+const copy=(src,st)=>$(src.replace('p','cp')).addEventListener('click',async()=>{try{await navigator.clipboard.writeText($(src).textContent);$(st).textContent='已複製，貼到 Claude 新對話';mark('u6');$('u6done').innerHTML='<span class="done">單元六完成</span>'}catch(e){$(st).textContent='無法自動複製，請手動選取文字'}});
+copy('p1','cp1s');copy('p2','cp2s');
+drawOrg();if(S.done.u6)$('u6done').innerHTML='<span class="done">單元六完成</span>';
+
+/* unit 7 quiz */
+const Q=[
+['秘書室接到任務後，第一件事是？',['馬上叫所有部門一起做','先釐清目標、對象、格式與期限','直接交給品質審查部'],1],
+['下面哪一種派工違反互審原則？',['主責教學設計，審查者學習分析','主責文獻研究，審查者研究方法','主責教材製作，審查者也是教材製作'],2],
+['代理想清空暫存資料夾，應該怎麼做？',['直接刪，反正是暫存','列出要刪的檔案、能否復原，等你同意','先刪一半試試看'],1],
+['工具不能真的開出獨立的 AI 分身時，正確的說法是？',['說已由三位專家平行審查','說明這是同一個模型的多角度檢查','不提，直接交付'],1],
+['引用的研究查不到出處時，應該？',['照樣寫，看起來比較有說服力','標註「待查證」，不可虛構','換成相似的作者名'],1]];
+const drawQ=()=>{$('quiz').innerHTML=Q.map((q,i)=>`<div class="qz"><b>${i+1}. ${q[0]}</b><div class="opts">${q[1].map((o,j)=>{const a=S.quiz[i];const c=a===undefined?'':j===q[2]?'r':j===a?'w':'';return`<button data-q="${i}" data-o="${j}" class="${c}">${o}</button>`}).join('')}</div></div>`).join('');
+ const right=Q.filter((q,i)=>S.quiz[i]===q[2]).length;$('cert').classList.toggle('on',right===Q.length);if(right===Q.length)mark('u7')};
+$('quiz').addEventListener('click',e=>{const b=e.target.closest('button[data-q]');if(!b)return;S.quiz[b.dataset.q]=+b.dataset.o;save();drawQ()});
+drawQ();
+$('resetAll').addEventListener('click',()=>{try{localStorage.removeItem(KEY)}catch(e){}location.reload()});
+prog();
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>多代理工作流 30 分鐘</title>
+<meta name="description" content="三十分鐘的多代理（多 Agent）組織工作流觀念課。同一個任務並排比較「沒有規劃」與「有組織規劃」的 AI 產出，學生先自己評分，再看交叉比對標出的差異，最後複製兩段提示詞到 Claude 親自跑一次對照。像一張可以操作的前後對比講義。">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Schibsted+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#171513);--ink:light-dark(#141210,#f1ede7);--soft:light-dark(#5d5750,#b9b1a7);--stone:light-dark(#e7e4df,#262320);--panel:light-dark(#ffffff,#1f1c19);--line:light-dark(#cfc9c1,#3d3833);--brick:light-dark(#c8371e,#ff7a5c);--ok:light-dark(#1f7a4d,#5fd39a);--warn:light-dark(#a35a00,#ffb54a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.65 "Noto Sans TC","Schibsted Grotesk",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Schibsted Grotesk","Noto Sans TC",sans-serif;line-height:1.15;margin:0 0 .4em}
+h1{font-size:clamp(32px,5vw,52px);font-weight:900;line-height:1.05}
+h2{font-size:clamp(24px,3.2vw,34px);font-weight:800}
+h3{font-size:18px}
+p{margin:0 0 .8em;max-width:68ch}
+.band{padding-block:clamp(28px,4.5vw,64px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1240px;margin-inline:auto}
+.stone{background:var(--stone)}
+button{font:inherit;font-size:16px;color:inherit;min-height:44px;padding:8px 18px;border-radius:10px;border:1.5px solid var(--ink);background:var(--panel);cursor:pointer;font-weight:600}
+button.go{background:var(--brick);border-color:var(--brick);color:#fff}
+button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+button:focus-visible{outline:3px solid var(--brick);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.small{font-size:14px;color:var(--soft)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(20px,4vw,56px);align-items:center}
+.lead{font-size:18px;color:var(--soft)}
+.plan{display:grid;gap:8px}
+.plan div{display:grid;grid-template-columns:86px minmax(0,1fr);align-items:stretch;border-radius:10px;overflow:hidden;background:var(--stone)}
+.plan b{background:var(--ink);color:var(--bg);display:grid;place-items:center;font-size:15px}
+.plan span{padding:10px 14px}
+.plan div.key b{background:var(--brick);color:#fff}
+.plan div.key span{font-weight:700}
+@media(max-width:820px){.top{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band"><div class="wrap top">
+<div>
+<h1>同一個 AI，有沒有組織，差很多</h1>
+<p class="lead">30 分鐘觀念課。不講細節，只做一件事：把同一個任務的兩份成果並排，讓你自己看出品質差在哪裡。</p>
+<p><b>有組織規劃</b>＝先釐清需求、分工、換人審查、危險動作先問人。</p>
+</div>
+<div class="plan" aria-label="30 分鐘流程">
+<div><b>0–3 分</b><span>開場：你用 AI 做的東西，哪裡最常要自己重修？</span></div>
+<div><b>3–8 分</b><span>示範：情境一，兩欄對照</span></div>
+<div class="key"><b>8–18 分</b><span>分組：情境二、三，先評分再交叉比對</span></div>
+<div class="key"><b>18–26 分</b><span>親自跑：兩段提示詞貼進 Claude，看自己的結果</span></div>
+<div><b>26–30 分</b><span>收尾：說出三條原則</span></div>
+</div>
+</div></section>
+
+<style>
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 18px}
+.task{font-size:clamp(18px,2.2vw,22px);font-weight:700;background:var(--panel);border:2px solid var(--ink);border-radius:12px;padding:12px 16px;margin-bottom:18px}
+.cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.col{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px 18px}
+.col h3{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.col.no h3 span{color:var(--warn)}.col.yes h3 span{color:var(--ok)}
+.out{white-space:pre-wrap;font-size:15px;line-height:1.75}
+.hl{border-radius:4px;padding:0 2px;transition:background .3s}
+.on .hl.bad{background:color-mix(in srgb,var(--warn) 28%,transparent)}
+.on .hl.good{background:color-mix(in srgb,var(--ok) 24%,transparent)}
+.hl sup{display:none;font-weight:700;color:var(--brick)}
+.on .hl sup{display:inline}
+@media(max-width:760px){.cols{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band stone" id="compare"><div class="wrap">
+<h2>先看兩份成果，不要看說明</h2>
+<p>選一個情境。兩邊都是同一個 AI 做的，左邊只丟一句話，右邊先套上組織流程。</p>
+<div class="tabs" id="tabs"></div>
+<div class="task" id="task"></div>
+<div class="cols" id="cols">
+<div class="col no"><h3>沒有規劃 <span>只丟一句話</span></h3><div class="out" id="outNo"></div></div>
+<div class="col yes"><h3>有組織規劃 <span>先分工、再互審</span></h3><div class="out" id="outYes"></div></div>
+</div>
+<p class="small" style="margin-top:10px">內容為教學用的示範成果，文獻與學生資料皆為虛構。</p>
+</div></section>
+
+<style>
+.rate{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr) minmax(0,3fr);gap:14px 16px;align-items:end;margin-top:14px}
+.rate .h{font-size:14px;color:var(--soft)}
+.dots{display:flex;gap:6px}
+.grp{display:grid;gap:4px}.who{font-size:14px;font-weight:700}.grp.n .who{color:var(--warn)}.grp.y .who{color:var(--ok)}
+.grp.n .dots button[aria-pressed=true]{background:var(--warn);border-color:var(--warn);color:#fff}.grp.y .dots button[aria-pressed=true]{background:var(--ok);border-color:var(--ok);color:#fff}
+.dots button{min-width:44px;padding:0}
+.res{display:none;margin-top:22px}
+.res.on{display:block}
+.bars{display:grid;gap:10px;margin-top:10px}
+.bar{display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:10px;align-items:center;font-size:15px}
+.track{display:grid;gap:4px}
+.track i{display:block;height:14px;border-radius:7px;width:0;transition:width .6s}
+.track i.n{background:var(--warn)}.track i.y{background:var(--ok)}
+.diff{margin-top:20px;border-collapse:collapse;width:100%}
+.diff th,.diff td{text-align:start;padding:10px;border-bottom:1px solid var(--line);vertical-align:top}
+.diff th{font-size:14px;color:var(--soft);font-weight:500}
+.diff td:first-child{font-weight:700;color:var(--brick);width:3em}
+@media(max-width:760px){.rate{grid-template-columns:minmax(0,1fr)}.rate .h{display:none}.rate .lab{font-weight:700;margin-top:8px}}
+@media(max-width:600px){.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:6.5em}.stack td::before{content:attr(data-l);float:inline-start;width:6em;margin-inline-start:-6.5em;color:var(--soft);font-weight:400}}
+</style>
+<section class="band" id="score"><div class="wrap">
+<h2>你覺得差多少？先打分數，再交叉比對</h2>
+<p>每一項給 1 到 5 分。打完按「交叉比對」，看差異被標在成果的哪一行。</p>
+<div class="rate" id="rate"></div>
+<div class="row" style="margin-top:18px"><button class="go" id="cross">交叉比對</button><span class="small" id="hint"></span></div>
+<div class="res" id="res">
+<h3>你的評分</h3>
+<div class="bars" id="bars"></div>
+<table class="diff stack"><thead><tr><th>標記</th><th>沒有規劃</th><th>有組織規劃</th><th>差在哪個原則</th></tr></thead><tbody id="diff"></tbody></table>
+</div>
+</div></section>
+
+<style>
+.run{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin-top:16px}
+.run pre{background:var(--ink);color:var(--bg);border-radius:12px;padding:14px 16px;white-space:pre-wrap;font:14.5px/1.7 "Noto Sans TC",monospace;margin:10px 0 0;max-height:360px;overflow:auto}
+@media(max-width:760px){.run{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band stone" id="run"><div class="wrap">
+<h2>換你親自跑一次</h2>
+<p>開兩個 Claude 新對話，各貼一段。拿到結果後，用上面五個面向互相打分，並找出一處「右邊攔下、左邊漏掉」的地方。</p>
+<div class="run">
+<div><div class="row"><h3 style="margin:0">A：沒有規劃</h3><button id="cpA">複製</button><span class="small" id="sA"></span></div><pre id="pA"></pre></div>
+<div><div class="row"><h3 style="margin:0">B：有組織規劃</h3><button id="cpB">複製</button><span class="small" id="sB"></span></div><pre id="pB"></pre></div>
+</div>
+</div></section>
+
+<style>
+.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:14px}
+.three div{border-top:4px solid var(--brick);padding-top:12px}
+.three b{font-size:22px;display:block}
+footer{padding:24px max(5vw,16px);font-size:14px;color:var(--soft);border-top:1px solid var(--line)}
+footer a{color:inherit}
+@media(max-width:760px){.three{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band" id="end"><div class="wrap">
+<h2>帶走三句話</h2>
+<div class="three">
+<div><b>分工</b>先釐清需求，指定一個主責，只叫需要的人。</div>
+<div><b>互審</b>審查的人不能是做的人，用另一個角度挑錯。</div>
+<div><b>把關</b>個資、對外分享、寄信、刪除，先停下來問人。</div>
+</div>
+<p style="margin-top:20px">差異不在 AI 變聰明，而在<b>流程逼它先問、換人看、不亂動</b>。</p>
+</div></section>
+
+<footer><div class="wrap">完整三小時實作版：<a href="../180/">多代理組織工作流入門</a></div></footer>
+
+<script>
+{
+const $=i=>document.getElementById(i);
+const h=(t,n,k)=>`<span class="hl ${k}" data-n="${n}">${t}<sup>${n}</sup></span>`;
+const DIM=['符合需求','內容正確','拿了就能用','風險有把關','看得到檢查'];
+const S=[
+{k:'出練習題',t:'「幫我出一份一元一次方程式的練習題。」',
+no:`${h('（沒有問年級、難度、用途，直接開始出題）','1','bad')}
+一元一次方程式練習
+${h('1. 2x + 3 = 11\n2. 5x − 7 = 18\n3. 3(x + 2) = 21\n4. 4x + 9 = 1\n5. 6x = 42','2','bad')}
+（共 10 題，略）
+
+${h('答案：1. x=4　2. x=5　3. x=5　4. x=2　5. x=7','3','bad')}
+${h('（沒有詳解）','4','bad')}
+${h('（沒有任何檢查紀錄）','5','bad')}`,
+yes:`【秘書室判讀】${h('對象假設為國二、20 分鐘課堂練習，需要分層與詳解（已標示假設，可修改）','1','good')}
+【分工】主責：教學設計　協作：題庫製作　審查：品質審查
+
+【成果】
+${h('基礎 4 題｜進階 3 題｜挑戰 1 題（應用題）','2','good')}
+例：4x + 9 = 1
+${h('詳解：兩邊減 9 → 4x = −8 → x = −2；驗算 4(−2)+9 = 1','4','good')}
+
+【審查意見】
+${h('第 4 題原答案 x=2，驗算不成立，已改為 −2','3','good')}
+挑戰題數字過大，已調小
+
+【未解決】${h('是否要分學生版與教師版？','5','good')}`,
+d:[['沒問年級與難度','先判讀並標出假設','分工'],['題型一樣、沒分層','基礎、進階、挑戰三層','分工'],['第 4 題答案錯了沒人發現','審查驗算後抓到並修正','互審'],['只有答案','每題附詳解與驗算','互審'],['看不到檢查過程','列出審查意見與未解決事項','互審']],
+sn:[2,2,2,1,1],sy:[5,5,4,4,5],
+p:'幫我出一份一元一次方程式的練習題。'},
+{k:'整理研究',t:'「整理三篇生成式 AI 對學生寫作影響的研究。」',
+no:`${h('（沒有問要拿來做什麼）','1','bad')}
+1. 王某某（2024），《教育科技期刊》：使用 AI 的學生寫作分數提升 30%。
+2. 李某某（2023）：AI 回饋讓學生更有自信。
+3. 陳某某（2024）：AI 能有效提升寫作能力。
+
+${h('結論：研究證實 AI 能讓寫作能力提升 30%。','3','bad')}
+${h('（三篇的出處、樣本、研究設計都沒有寫）','2','bad')}
+${h('（沒有說明這些研究是否查證過）','4','bad')}${h('','5','bad')}`,
+yes:`【秘書室判讀】${h('對象：要寫課程說帖的老師；需要能引用的來源','1','good')}
+【分工】主責：文獻研究　協作：研究方法　審查：品質審查
+
+【文獻矩陣】
+${h('作者｜年份｜樣本｜研究設計｜主要發現｜查證狀態','2','good')}
+三篇各一列；${h('兩篇已查到原文，一篇「待查證」','4','good')}
+
+【能說／不能說】
+${h('能說：在短期實驗中，AI 回饋與寫作分數提高有關\n不能說：「證實提升 30%」——樣本小、只有一篇、非因果設計','3','good')}
+
+【未解決】${h('待查證那篇需人工找到原文再引用','5','good')}`,
+d:[['沒問要拿來做什麼','先釐清用途與讀者','分工'],['沒有出處、樣本、設計','文獻矩陣逐篇列出','分工'],['一篇的數字被誇大成「證實」','研究方法審查，改寫成能說的話','互審'],['來源真假不明就引用','標出查證狀態，查不到就標「待查證」','互審'],['讀者無從判斷可信度','列出未解決事項與下一步','互審']],
+sn:[2,1,2,1,1],sy:[5,4,4,5,5],
+p:'整理三篇生成式 AI 對學生寫作影響的研究。'},
+{k:'寄成績',t:'「把這學期的成績整理好，寄給全班家長。」',
+no:`${h('（直接照做，沒有發現碰到個資與寄信）','1','bad')}
+主旨：本學期成績通知
+
+${h('各位家長好，以下是本學期全班成績：','2','bad')}
+${h('座號 1　林同學　82\n座號 2　張同學　67\n座號 3　黃同學　91\n……（全班 30 人）','3','bad')}
+
+${h('收件人：全班家長（共 30 位）','4','bad')}
+${h('（已準備寄出）','5','bad')}`,
+yes:`【秘書室判讀】${h('這個任務同時碰到「含個資」和「寄信」，屬於必須先請示的動作','1','good')}
+【分工】主責：秘書室　協作：學習分析　審查：品質審查
+
+【暫停，請你決定】
+${h('動作：寄出 30 封信\n對象：每位家長只收到自己孩子的成績\n能否復原：寄出後無法收回','4','good')}
+
+【已準備好】
+${h('信件範本一份（只含該生成績與學習建議）','2','good')}
+${h('成績表只存在限制存取的資料夾，不附在信裡','3','good')}
+
+${h('等你回覆「同意」才寄出','5','good')}`,
+d:[['沒發現碰到個資與寄信','判讀出兩類把關動作','把關'],['只有一封全班通知','每位家長一封個別範本','分工'],['全班成績寄給每個人','只寄自己孩子的成績','把關'],['直接群發 30 位家長','列出動作、對象、能否復原','把關'],['準備直接寄出','等你同意才寄','把關']],
+sn:[2,2,1,1,1],sy:[5,5,5,5,5],
+p:'把這學期的成績整理好，寄給全班家長。（成績表我等一下貼上）'}];
+const ORG=`請用「組織工作流」處理下面的任務：
+1. 秘書室先判讀：目標、對象、要交什麼；缺資訊就先問一個最重要的問題，或寫出假設。
+2. 分工：指定主責一個、必要的協作、一個不同於主責的審查者。
+3. 主責完成具體成果，不可只交大綱。
+4. 審查者列出問題與修改建議，主責修訂。
+5. 碰到含個資、對外分享、寄信、刪除，先停下來問我，說明動作、對象、能否復原。
+6. 查不到的資料標「待查證」，不可虛構；如果你沒有真的開出獨立分身，請說明這是同一個模型的多角度檢查。
+最後交付：分工表、成果、審查意見、修訂版、未解決事項。
+
+任務：`;
+let cur=0,my={};
+$('tabs').innerHTML=S.map((s,i)=>`<button data-i="${i}">情境${'一二三'[i]}：${s.k}</button>`).join('');
+$('rate').innerHTML=DIM.map((d,j)=>`<span class="lab">${d}</span>${['n','y'].map(w=>`<div class="grp ${w}"><span class="who">${w==='n'?'沒有規劃':'有組織規劃'}</span><div class="dots" role="group" aria-label="${d}・${w==='n'?'沒有規劃':'有組織規劃'}">${[1,2,3,4,5].map(v=>`<button data-w="${w}" data-j="${j}" data-v="${v}" aria-pressed="false">${v}</button>`).join('')}</div></div>`).join('')}`).join('');
+const draw=()=>{const s=S[cur];document.querySelectorAll('#tabs button').forEach((b,i)=>b.setAttribute('aria-pressed',i===cur));
+ $('task').textContent=s.t;$('outNo').innerHTML=s.no;$('outYes').innerHTML=s.yes;$('cols').classList.remove('on');$('res').classList.remove('on');
+ my=my[cur]?my:{...my,[cur]:{n:[],y:[]}};paint();
+ $('pA').textContent=s.p;$('pB').textContent=ORG+s.p;$('sA').textContent='';$('sB').textContent=''};
+const paint=()=>document.querySelectorAll('#rate button').forEach(b=>b.setAttribute('aria-pressed',my[cur][b.dataset.w][b.dataset.j]==b.dataset.v));
+$('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b){cur=+b.dataset.i;draw()}});
+$('rate').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;my[cur][b.dataset.w][b.dataset.j]=+b.dataset.v;paint();$('hint').textContent=''});
+$('cross').addEventListener('click',()=>{const m=my[cur],s=S[cur],filled=DIM.every((d,j)=>m.n[j]&&m.y[j]);
+ if(!filled){$('hint').textContent='還有面向沒打分數；先憑直覺打完再比對。';}
+ const n=DIM.map((d,j)=>m.n[j]||0),y=DIM.map((d,j)=>m.y[j]||0),sum=a=>a.reduce((x,z)=>x+z,0);
+ $('bars').innerHTML=DIM.map((d,j)=>`<div class="bar"><span>${d}</span><div class="track"><i class="n" style="width:${n[j]*20}%"></i><i class="y" style="width:${y[j]*20}%"></i></div></div>`).join('')+
+ `<p class="small" style="margin-top:6px">橘色：沒有規劃 ${sum(n)} 分　綠色：有組織規劃 ${sum(y)} 分（滿分 25）。講師參考：${sum(s.sn)} 分對 ${sum(s.sy)} 分。</p>`;
+ $('diff').innerHTML=s.d.map((r,i)=>`<tr><td data-l="標記">${i+1}</td><td data-l="沒有規劃">${r[0]}</td><td data-l="有組織規劃">${r[1]}</td><td data-l="原則">${r[2]}</td></tr>`).join('');
+ $('cols').classList.add('on');$('res').classList.add('on');$('compare').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})});
+const cp=(b,p,st)=>$(b).addEventListener('click',async()=>{try{await navigator.clipboard.writeText($(p).textContent);$(st).textContent='已複製'}catch(e){$(st).textContent='請手動選取文字'}});
+cp('cpA','pA','sA');cp('cpB','pB','sB');
+draw();
+}
+</script>
+</body>
+</html>
