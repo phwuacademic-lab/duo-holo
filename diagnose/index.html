@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>診斷助教</title>
+<meta name="description" content="高中數學老師用的診斷助教：出口票點人數、手動登記批改結果、按座號追蹤迷思，再整理出下一節課的補救重點與同類題。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap">
+<style>
+/* VOICE everyday teaching tool, calm and precise
+   IDEA a teacher's marking desk: squared paper, a five-station cycle drawn in ink, red pen for errors, blue ink for correct
+   PICTURE the cycle ring itself; tapping a station opens its working panel
+   COLOUR white grid paper, navy ink, red pen, blue ink, highlighter yellow for the current station
+   TYPE Noto Sans TC 900 + Noto Sans TC
+   LAYOUT laptop: ring sticky at left, panel at right; phone: title, ring, panel stacked */
+:root{color-scheme:light dark;--bg:light-dark(#fbfcff,#0f1724);--grid:light-dark(#e4ebf7,#1a2537);--ink:light-dark(#16233a,#e6edf8);--soft:light-dark(#56637a,#9fb0c8);--card:light-dark(#fff,#152033);--line:light-dark(#cfd9ea,#2a3953);--pen:light-dark(#d7263d,#ff6b7d);--blue:light-dark(#1f4fd1,#7fa6ff);--hl:light-dark(#ffe066,#8a7314)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background-color:var(--bg);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:24px 24px;color:var(--ink);font:16px/1.6 "Noto Sans TC",system-ui,sans-serif;overflow-x:clip}
+button,select,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{max-width:1180px;margin:0 auto;padding:20px max(16px,env(safe-area-inset-left,0px)) 4px}
+.top h1{font-size:clamp(32px,7vw,48px);line-height:1.05;letter-spacing:-.02em;font-weight:900;margin:0}
+.top p{margin:6px 0 0;color:var(--soft);font-size:15px}
+.unit{display:inline-flex;gap:8px;align-items:center;margin-top:10px;font-size:14px;border:1px solid var(--line);background:var(--card);border-radius:20px;padding:4px 12px}
+.unit b{color:var(--blue)}
+.demo{margin-top:10px;font-size:14px;padding:8px 12px;border-radius:10px;background:color-mix(in srgb,var(--hl) 45%,transparent)}
+.layout{max-width:1180px;margin:0 auto;padding:8px max(16px,env(safe-area-inset-left,0px)) 40px;display:grid;gap:20px}
+@media(min-width:900px){.layout{grid-template-columns:380px minmax(0,1fr);align-items:start}.ringbox{position:sticky;top:16px}}
+.ringbox{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:10px}
+.ringbox svg{display:block;width:100%;height:auto;max-height:420px}
+.ringbox svg text{font-family:"Noto Sans TC",system-ui,sans-serif}
+.node{cursor:pointer}
+.node:focus-visible circle{stroke:var(--blue);stroke-width:4}
+.legend{font-size:13px;color:var(--soft);text-align:center;margin:4px 0 6px}
+</style>
+<header class="top">
+<h1>診斷助教</h1>
+<p>備課、上課、批改、追蹤觀念、補救，一圈接一圈。紀錄只存在這台裝置的瀏覽器。</p>
+<span class="unit">目前單元 <b>對數不等式</b>・高二數學 A</span>
+<div class="demo" id="demo" hidden>目前顯示的是 6 位學生的示範資料。存入第一筆真實紀錄後，示範資料就會消失。</div>
+</header>
+<div class="layout">
+<div class="ringbox"><svg id="ring" viewBox="0 0 360 360" role="img" aria-label="五站循環：備課、上課、登記批改、追蹤觀念、補救"></svg><p class="legend">點一站開始；紅色數字是該站待處理的事項</p></div>
+
+<style>
+.panel{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:20px clamp(16px,3vw,28px)}
+.panel h2{font-size:clamp(24px,4.5vw,32px);line-height:1.1;letter-spacing:-.02em;font-weight:900;margin:0 0 4px}
+.panel .lead{color:var(--soft);margin:0 0 16px;font-size:15px}
+.panel h3{font-size:17px;margin:20px 0 8px;font-weight:900}
+.btn{min-height:46px;padding:0 18px;border-radius:12px;border:1.5px solid var(--ink);background:var(--card);font-weight:700}
+.btn.pri{background:var(--ink);color:var(--bg)}
+.btn:disabled{opacity:.45;cursor:default}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.field{display:grid;gap:4px;font-size:14px;color:var(--soft)}
+.field input,.field select{min-height:46px;padding:8px 12px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);font-size:16px;color:var(--ink)}
+.myth{display:inline-block;font-size:13px;font-weight:700;color:var(--pen);border:1.5px solid var(--pen);border-radius:6px;padding:0 6px;white-space:nowrap}
+.ok{color:var(--blue);font-weight:900}.no{color:var(--pen);font-weight:900}
+.list{display:grid;gap:8px;margin:0;padding:0;list-style:none}
+.list li{border:1px solid var(--line);border-radius:12px;padding:10px 14px}
+.link{color:var(--blue);font-weight:700}
+.msg{margin-top:10px;font-size:14px;padding:10px 12px;border-radius:10px;border-left:4px solid var(--blue);background:color-mix(in srgb,var(--blue) 7%,transparent)}
+.msg.bad{border-color:var(--pen);background:color-mix(in srgb,var(--pen) 7%,transparent)}
+.tally{display:grid;gap:8px}
+.tl{display:grid;grid-template-columns:2em minmax(0,1fr) auto;gap:10px;align-items:center;border:1px solid var(--line);border-radius:12px;padding:8px 10px}
+.tl .k{font-weight:900}
+.tl .ctl{display:flex;align-items:center;gap:6px}
+.tl .ctl button{width:44px;height:44px;border-radius:10px;border:1.5px solid var(--line);background:transparent;font-size:20px;font-weight:700}
+.tl .ctl span{min-width:2ch;text-align:center;font-weight:900;font-variant-numeric:tabular-nums}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:8px 6px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{font-size:13px;color:var(--soft);font-weight:700}
+td.c{text-align:center;white-space:nowrap;font-variant-numeric:tabular-nums}
+td select{min-height:40px;border-radius:8px;border:1px solid var(--line);background:var(--card);padding:4px}
+.mk{letter-spacing:.1em;font-weight:900}
+.mk .x{color:var(--pen)}.mk .v{color:var(--blue)}
+.bars{display:grid;gap:8px}
+.bar{display:grid;grid-template-columns:2.6em minmax(0,1fr) 3.4em;gap:10px;align-items:center;font-size:14px}
+.bar .t{height:24px;border-radius:6px;background:var(--line);position:relative;overflow:hidden}
+.bar .f{position:absolute;inset:0 auto 0 0;background:color-mix(in srgb,var(--pen) 35%,transparent);border-right:3px solid var(--pen)}
+.bar .l{position:absolute;left:8px;top:50%;transform:translateY(-50%);white-space:nowrap;font-size:13px}
+.bar .v{text-align:right;font-weight:900;font-variant-numeric:tabular-nums}
+.thumbs{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.thumbs img{width:84px;height:84px;object-fit:cover;border-radius:8px;border:1px solid var(--line)}
+.out{white-space:pre-wrap;font-size:15px;border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-top:10px}
+@media(max-width:600px){table{font-size:13px}th,td{padding:6px 4px}}
+</style>
+<main class="panel" id="panel" aria-live="polite"></main>
+</div>
+
+<script>
+{
+const MY={M1:'底數介於 0 與 1，不等號沒反向',M2:'忘了真數條件或沒取交集',M3:'對數律用錯（把和拆開）',M4:'位數、首數判斷錯',M5:'底數含未知數沒分情形',R:'進位、估算失誤'};
+const MK=Object.keys(MY);
+const KEY=[
+{q:'A1',a:'−1 < x < 3',t:'M1'},{q:'A2',a:'x < −1 或 x > 3',t:'M1'},{q:'A3',a:'½ < x < 5',t:'M2'},{q:'A4',a:'1 < x ≤ 5',t:'M1'},
+{q:'B1',a:'(A)',t:'M1',o:{B:'M1',C:'M2',D:'M1',E:'M2'}},{q:'B2',a:'(B)',t:'M2',o:{A:'M2',C:'M1',D:'M3',E:'M2'}},
+{q:'B3',a:'(B) 18',t:'M1',o:{A:'R',C:'M3',D:'M1'}},{q:'B4',a:'(B) 第 4 位，數字 3',t:'M4',o:{A:'M4',C:'M4'}},
+{q:'B5',a:'(B) 1 < x < 2',t:'M5',o:{A:'M5',C:'M5',D:'M1'}},
+{q:'E1',a:'t = 13',t:'M1'},{q:'E2',a:'1 項',t:'M4'},{q:'E3',a:'(B)(C)(D)(E)',t:'M4'}];
+const KQ=Object.fromEntries(KEY.map(k=>[k.q,k]));
+const OPT={B1:['−1 < x < 2','2 < x < 5','x < 2','x > 2','−1 < x < 5'],B2:['−3 ≤ x ≤ 3','1 < x ≤ 3','x ≤ −3 或 x ≥ 3','0 < x ≤ 4','x ≤ 3'],B3:['17','18','7','不存在'],B4:['第 3 位，數字 3','第 4 位，數字 3','第 5 位，數字 3'],B5:['−1 < x < 2','1 < x < 2','0 < x < 1 或 1 < x < 2','x > 2']};
+const SIM={M1:'使 (3/4)ⁿ < 0.01 的最小正整數 n（答 17）',M2:'log₃x + log₃(x − 2) ≤ 1（答 2 < x ≤ 3）',M3:'log₂(x + 1) + log₂(x − 1) 先合併成哪一式？（答 log₂(x² − 1)）',M4:'(3/5)¹⁰ 從小數點後第幾位不為 0（答第 3 位，數字 6）',M5:'log_x 9 < 2（答 0 < x < 1 或 x > 3）',R:'半衰期 5 小時，200 毫克降到 20 毫克以下至少幾小時（答 17）'};
+const ACT={M1:'用 GeoGebra 並排 y = 2ˣ 與 y = (½)ˣ，拉一條水平線，請學生說出哪一邊的 x 比較大；接著做 3 題只判斷不等號方向的快問快答。',M2:'每題先在數線上塗出真數範圍，再解不等式，最後兩段重疊處才是答案；兩人互查有沒有畫交集。',M3:'發「積 ↔ 和」配對卡，用 log(1 + 1) ≠ log 1 + log 1 當反例，讓學生自己說出錯在哪。',M4:'把 −3.35、−0.2、−5.9 改寫成「負整數 + 0 到 1 的尾數」，再判斷各是小數點後第幾位。',M5:'發兩框格學習單：左框「底數 > 1」、右框「0 < 底數 < 1」，各自跑完四步驟再合併。',R:'練習「至少幾年、最小整數」題，算出結果後先代回原式檢查，再決定進位。'};
+const DEMO=(()=>{const r=[];const P=[['2026-12-01',3,{B1:'M1',E1:'M1'}],['2026-12-01',12,{B4:'M4'}],['2026-12-01',27,{A3:'M2'}],['2026-12-08',3,{B1:'M1',B3:'M1'}],['2026-12-08',7,{B2:'M2',A3:'M2'}],['2026-12-08',12,{B1:'M1'}],['2026-12-08',18,{}],['2026-12-08',21,{B5:'M5',B2:'M3'}],['2026-12-08',27,{B3:'R'}]];
+ P.forEach(([d,s,w],i)=>r.push({id:'demo'+i,type:'photo',seat:s,date:d,items:KEY.map(k=>({q:k.q,ok:!w[k.q],myth:w[k.q]||null}))}));
+ r.push({id:'demoT',type:'ticket',q:'B1',date:'2026-12-09',counts:[19,9,4,2,1]});return r})();
+const h=s=>String(s??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+const today=()=>{const t=new Date();return `${t.getFullYear()}-${String(t.getMonth()+1).padStart(2,'0')}-${String(t.getDate()).padStart(2,'0')}`};
+const $=id=>document.getElementById(id);
+let stage=0,recs=[],coll=null,dbState='local',sample=null,ticket={q:'B1',counts:[0,0,0,0,0]},draft=null,photos=[],busy=false,actText='',msg='';
+try{const t=JSON.parse(localStorage.getItem('diag-local')||'[]');if(Array.isArray(t))recs=t}catch(e){}
+try{const s=+localStorage.getItem('diag-stage');if(s>=0&&s<5)stage=s}catch(e){}
+const data=()=>recs.length?recs:DEMO;
+function saveRec(rec){rec.id='r'+Date.now();if(coll){coll.doc(rec.id).set(rec).catch(()=>{msg='存入雲端失敗，請稍後再試。';render()})}else{recs=[...recs,rec];try{localStorage.setItem('diag-local',JSON.stringify(recs))}catch(e){}}}
+function delRec(id){if(coll)coll.doc(id).delete().catch(()=>{});else{recs=recs.filter(r=>r.id!==id);try{localStorage.setItem('diag-local',JSON.stringify(recs))}catch(e){}}}
+function analyze(){
+ const R=data().slice().sort((a,b)=>(a.date+(a.id||'')).localeCompare(b.date+(b.id||'')));
+ const seat={},rate={};MK.forEach(m=>rate[m]={w:0,n:0});
+ for(const r of R){
+  if(r.type==='photo'){const bad=new Set();let any=false;for(const it of r.items){if(it.ok==null||!KQ[it.q])continue;any=true;if(!it.ok)bad.add(it.myth&&MY[it.myth]?it.myth:KQ[it.q].t)}
+   if(!any)continue;const S=seat[r.seat]||(seat[r.seat]={});MK.forEach(m=>{rate[m].n++;if(bad.has(m))rate[m].w++;(S[m]||(S[m]=[])).push(bad.has(m)?0:1)})}
+  if(r.type==='ticket'){const k=KQ[r.q];const tot=r.counts.reduce((a,b)=>a+b,0);MK.forEach(m=>rate[m].n+=tot);r.counts.forEach((c,i)=>{const L='ABCDE'[i];if(!k.a.startsWith('('+L)){const m=k.o[L]||k.t;rate[m].w+=c}})}}
+ const need={},better=[];
+ for(const s in seat)for(const m in seat[s]){const a=seat[s][m],n=a.length;if(!a[n-1])(need[m]||(need[m]=[])).push(n>=2&&!a[n-2]?s+'（連 2 次）':String(s));if(n>=2&&a[n-1]&&!a[n-2])better.push([+s,m])}
+ for(const m in need)need[m].sort((a,b)=>parseInt(a)-parseInt(b));
+ const top=MK.map(m=>({m,w:rate[m].w,n:rate[m].n,p:rate[m].n?rate[m].w/rate[m].n:0})).filter(x=>x.w>0).sort((a,b)=>b.p-a.p||b.w-a.w);
+ return {seat,rate,need,better,top}}
+const ST=['備課','上課','登記批改','追蹤觀念','補救'];
+function ring(){
+ const A=analyze();const badge=[0,0,draft?1:0,Object.values(A.need).reduce((s,a)=>s+a.length,0),Math.min(3,A.top.length)];
+ const cx=180,cy=180,R=124,r=42;const pt=i=>{const a=-Math.PI/2+i*2*Math.PI/5;return[cx+R*Math.cos(a),cy+R*Math.sin(a)]};
+ let s=`<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--soft)"/></marker></defs>`;
+ for(let i=0;i<5;i++){const a1=-Math.PI/2+i*2*Math.PI/5+0.40,a2=-Math.PI/2+(i+1)*2*Math.PI/5-0.40;s+=`<path d="M${cx+R*Math.cos(a1)} ${cy+R*Math.sin(a1)}A${R} ${R} 0 0 1 ${cx+R*Math.cos(a2)} ${cy+R*Math.sin(a2)}" fill="none" stroke="var(--soft)" stroke-width="2" stroke-dasharray="${i===4?'5 5':'0'}" marker-end="url(#ar)"/>`}
+ const rounds=data().length;
+ s+=`<text x="${cx}" y="${cy-6}" text-anchor="middle" font-size="15" font-weight="900" fill="var(--ink)">對數不等式</text><text x="${cx}" y="${cy+16}" text-anchor="middle" font-size="13" fill="var(--soft)">${rounds} 次紀錄</text>`;
+ ST.forEach((n,i)=>{const [x,y]=pt(i);const on=i===stage;const lines=n.length>2?[n.slice(0,2),n.slice(2)]:[n];
+  s+=`<g class="node" data-st="${i}" tabindex="0" role="button" aria-label="${n}"><circle cx="${x}" cy="${y}" r="${r}" fill="${on?'var(--hl)':'var(--card)'}" stroke="var(--ink)" stroke-width="${on?3:1.5}"/>`;
+  lines.forEach((l,j)=>{s+=`<text x="${x}" y="${y+5+(j-(lines.length-1)/2)*17}" text-anchor="middle" font-size="15" font-weight="${on?900:700}" fill="var(--ink)">${l}</text>`});
+  s+=`<text x="${x}" y="${y-r-6}" text-anchor="middle" font-size="12" fill="var(--soft)">${i+1}</text>`;
+  if(badge[i])s+=`<circle cx="${x+r*.72}" cy="${y-r*.72}" r="12" fill="var(--pen)"/><text x="${x+r*.72}" y="${y-r*.72+4.5}" text-anchor="middle" font-size="13" font-weight="900" fill="#fff">${badge[i]}</text>`;
+  s+=`</g>`});
+ $('ring').innerHTML=s}
+const myth=m=>`<span class="myth">${h(m)} ${h(MY[m]||'新錯誤類型')}</span>`;
+function pPrep(){const A=analyze();const t=A.top.slice(0,3);
+ return `<h2>1　備課</h2><p class="lead">本單元的練習與五個迷思。上一圈找到的補救重點會自動出現在這裡。</p>
+ ${t.length?`<div class="msg"><b>下一節開頭先補救：</b>${t.map(x=>h(x.m)).join('、')}（細節見第 5 站）</div>`:''}
+ <h3>教材</h3><ul class="list"><li><a class="link" href="../math-log/">學生用：對數不等式解題板</a></li></ul>
+ <h3>本單元迷思</h3><ul class="list">${MK.map(m=>`<li>${myth(m)}<br><span style="font-size:14px">補救：${h(ACT[m])}</span></li>`).join('')}</ul>
+ <div class="row" style="margin-top:16px"><button class="btn pri" data-go="1" type="button">備好了，去上課 →</button></div>`}
+function pClass(){const o=OPT[ticket.q],k=KQ[ticket.q];const tot=ticket.counts.slice(0,o.length).reduce((a,b)=>a+b,0);
+ return `<h2>2　上課：出口票</h2><p class="lead">下課前用一題選擇題當出口票，舉手或收紙條後在這裡點人數。每個錯誤選項都對應一個迷思。</p>
+ <label class="field" style="max-width:260px">出口票題目<select id="tq">${Object.keys(OPT).map(q=>`<option ${q===ticket.q?'selected':''}>${q}</option>`).join('')}</select></label>
+ <div class="tally" style="margin-top:12px">${o.map((t,i)=>{const L='ABCDE'[i];const ok=k.a.startsWith('('+L);return `<div class="tl"><span class="k ${ok?'ok':'no'}">${L}</span><span>${h(t)}<br>${ok?'<span class="ok" style="font-size:13px">正確答案</span>':myth(k.o[L])}</span><span class="ctl"><button type="button" data-dec="${i}" aria-label="${L} 減一">−</button><span>${ticket.counts[i]}</span><button type="button" data-inc="${i}" aria-label="${L} 加一">+</button></span></div>`}).join('')}</div>
+ <div class="row" style="margin-top:12px"><button class="btn pri" id="saveT" type="button" ${tot?'':'disabled'}>存入紀錄（${tot} 人）</button><button class="btn" data-go="2" type="button">下一站：登記批改 →</button></div>`}
+function pGrade(){
+ const tb=draft?`<h3>座號 ${h(draft.seat)} 的批改結果</h3>${draft.hasName?'<div class="msg bad">照片裡好像看得到姓名或學號。紀錄只存座號，照片不會保存；下次請先遮住再拍。</div>':''}
+ <div class="scroll"><table><thead><tr><th>題</th><th>標準答案</th><th>對錯</th><th>迷思</th></tr></thead><tbody>${draft.items.map((it,i)=>`<tr><td class="c">${h(it.q)}</td><td>${h(it.answer)}</td><td class="c"><select data-ok="${i}" aria-label="${h(it.q)} 對錯"><option value="1" ${it.ok===true?'selected':''}>✓</option><option value="0" ${it.ok===false?'selected':''}>✗</option><option value="" ${it.ok==null?'selected':''}>?</option></select></td><td><select data-my="${i}" aria-label="${h(it.q)} 迷思"><option value="">—</option>${MK.map(m=>`<option ${it.myth===m?'selected':''}>${m}</option>`).join('')}</select></td></tr>`).join('')}</tbody></table></div>
+ <p class="lead" style="margin-top:8px">答錯的題目可以再選迷思；選「?」的題目，存入時會略過。</p>
+ <div class="row"><button class="btn pri" id="saveG" type="button">存入座號 ${h(draft.seat)} 的紀錄</button><button class="btn" id="dropG" type="button">放棄這份</button></div>`:'';
+ return `<h2>3　登記批改</h2><p class="lead">對照標準答案改完後，填座號，按「登記這位學生」，再把答錯的題目改成 ✗。只記座號，不要填姓名。</p>
+ <div class="row" style="align-items:end"><label class="field" style="width:120px">座號<input id="seat" type="number" inputmode="numeric" min="1" max="60" value="${h(draft?draft.seat:'')}"></label>
+</div>
+ <div class="thumbs" id="thumbs"></div>
+ <div class="row" style="margin-top:12px"><button class="btn pri" id="manual" type="button">登記這位學生</button></div>
+ ${msg?`<div class="msg bad">${h(msg)}</div>`:''}
+ ${tb}
+ <h3>標準答案</h3><div class="scroll"><table><thead><tr><th>題</th><th>答案</th><th>主要考的迷思</th></tr></thead><tbody>${KEY.map(k=>`<tr><td class="c">${k.q}</td><td>${h(k.a)}</td><td>${myth(k.t)}</td></tr>`).join('')}</tbody></table></div>
+ <div class="row" style="margin-top:12px"><button class="btn" data-go="3" type="button">下一站：追蹤觀念 →</button></div>`}
+function marks(a){return (a||[]).slice(-3).map(v=>v?'<span class="v">✓</span>':'<span class="x">✗</span>').join('')||'·'}
+function pTrack(){const A=analyze();const seats=Object.keys(A.seat).map(Number).sort((a,b)=>a-b);
+ const bars=MK.map(m=>{const r=A.rate[m];const p=r.n?Math.round(r.w/r.n*100):0;return `<div class="bar"><span class="myth" style="justify-self:start">${m}</span><div class="t"><div class="f" style="width:${p}%"></div><span class="l">${h(MY[m])}</span></div><span class="v">${r.n?p+'%':'—'}</span></div>`}).join('');
+ return `<h2>4　追蹤觀念</h2><p class="lead">合併所有批改與出口票，看全班卡在哪個迷思、誰連續錯了兩次。</p>
+ <h3>全班各迷思答錯比例</h3><p class="lead" style="margin:-4px 0 10px">每份批改或每張出口票，犯了這個迷思就算一次。</p><div class="bars">${bars}</div>
+ <h3>個人追蹤（最近三次，左舊右新）</h3>${seats.length?`<div class="scroll"><table><thead><tr><th>座號</th>${MK.map(m=>`<th>${m}</th>`).join('')}</tr></thead><tbody>${seats.map(s=>`<tr><td class="c">${s}</td>${MK.map(m=>`<td class="c mk">${marks(A.seat[s][m])}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`:'<p class="lead">還沒有登記批改的紀錄。</p>'}
+ <h3>需要補救（最近一次仍錯）</h3>${Object.keys(A.need).length?`<ul class="list">${Object.entries(A.need).map(([m,s])=>`<li>${myth(m)}　座號 ${s.sort((a,b)=>a-b).join('、')}</li>`).join('')}</ul>`:'<p class="lead">目前沒有。</p>'}
+ ${A.better.length?`<h3>進步了</h3><ul class="list">${A.better.map(([s,m])=>`<li>座號 ${s}：${h(m)} 上次錯、這次對</li>`).join('')}</ul>`:''}
+ <h3>紀錄</h3><ul class="list">${data().slice().reverse().map(r=>`<li>${h(r.date)}　${r.type==='photo'?`登記批改・座號 ${h(r.seat)}・錯 ${r.items.filter(i=>i.ok===false).length} 題`:`出口票 ${h(r.q)}・${r.counts.reduce((a,b)=>a+b,0)} 人`}${recs.length?` <button class="btn" style="min-height:36px;padding:0 10px;font-size:13px;margin-left:6px" data-del="${h(r.id)}" type="button">刪除</button>`:''}</li>`).join('')}</ul>
+ <div class="row" style="margin-top:12px"><button class="btn pri" data-go="4" type="button">產生補救計畫 →</button></div>`}
+function pFix(){const A=analyze();const t=A.top.slice(0,3);
+ return `<h2>5　下次備課：補救</h2><p class="lead">依答錯率排出前三個迷思，下一節開頭 10 分鐘先處理，再回到第 1 站繼續上新內容。</p>
+ ${t.length?`<ol class="list">${t.map(x=>`<li>${myth(x.m)}　答錯率 <b>${Math.round(x.p*100)}%</b>（${x.w}/${x.n}）<br><span style="font-size:14px"><b>活動：</b>${h(ACT[x.m])}</span><br><span style="font-size:14px"><b>同類題：</b>${h(SIM[x.m])}</span>${A.need[x.m]?`<br><span style="font-size:14px"><b>個別作業：</b>座號 ${A.need[x.m].join('、')}</span>`:''}</li>`).join('')}</ol>`:'<p class="lead">還沒有錯題資料，先完成第 2 或第 3 站。</p>'}
+ ${actText?`<div class="out" id="actOut">${h(actText)}</div>`:''}${msg?`<div class="msg bad">${h(msg)}</div>`:''}
+ <div class="row" style="margin-top:16px"><button class="btn" data-go="0" type="button">↻ 帶著補救重點回到備課</button></div>`}
+function render(){$('demo').hidden=recs.length>0;ring();$('panel').innerHTML=[pPrep,pClass,pGrade,pTrack,pFix][stage]();try{localStorage.setItem('diag-stage',stage)}catch(e){}}
+function go(i){stage=i;msg='';render();$('panel').scrollIntoView({behavior:'smooth',block:'start'})}
+async function shrink(file){const img=await createImageBitmap(file);const k=Math.min(1,1600/Math.max(img.width,img.height));const c=document.createElement('canvas');c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);c.getContext('2d').drawImage(img,0,0,c.width,c.height);return await new Promise(r=>c.toBlob(r,'image/jpeg',0.85))}
+async function grade(){
+ const seat=$('seat').value.trim();if(!seat){msg='請先填座號。';render();return}
+ if(!photos.length){msg='請先選擇作答照片。';render();return}
+ if(!sample){msg='這個檢視無法使用 Claude 批改。';render();return}
+ busy=true;msg='';render();
+ const key=KEY.map(k=>`${k.q}：${k.a}（主要迷思 ${k.t}${k.o?'；誤答 '+Object.entries(k.o).map(([a,b])=>`(${a})→${b}`).join(' '):''}）`).join('\n');
+ const prompt=`你是高中數學批改助教。照片是一位學生寫的「對數不等式學習單」，可能只拍到部分題目。\n標準答案與迷思對照：\n${key}\n迷思代碼：${MK.map(m=>m+' '+MY[m]).join('；')}\n請逐題讀出學生的最後答案（看不清楚就寫"?"並把 ok 設為 null；沒拍到的題目不要列出），判斷對錯。答錯時依誤答選項或錯誤步驟判斷迷思代碼；對不上任何一種時 myth 寫 null，並在 note 用一句話描述錯誤。note 每題不超過 25 字。如果照片中看得到學生姓名或學號，hasName 設為 true。\n只回傳 JSON：{"hasName":false,"items":[{"q":"A1","answer":"…","ok":true,"myth":null,"note":"…"}]}`;
+ try{const imgs=[];for(const f of photos.slice(0,4))imgs.push(await shrink(f));
+  const v=await sample.json(prompt,{images:imgs,modelTier:'default'});
+  const items=(v&&Array.isArray(v.items)?v.items:[]).filter(i=>KQ[i.q]).map(i=>({q:i.q,answer:String(i.answer??''),ok:i.ok===true?true:i.ok===false?false:null,myth:MY[i.myth]?i.myth:null,note:String(i.note??'')}));
+  if(!items.length)msg='沒有讀到任何題目，請換一張更清楚、正對紙面的照片。';else draft={seat,hasName:!!(v&&v.hasName),items:items.sort((a,b)=>KEY.findIndex(k=>k.q===a.q)-KEY.findIndex(k=>k.q===b.q))};
+ }catch(e){msg=e&&e.code==='rate_limited'?'Claude 目前忙碌，請過一分鐘再試。':e&&e.code==='not_granted'?'沒有取得使用 Claude 的同意。':'批改失敗：'+(e&&e.message||'請再試一次')}
+ busy=false;render()}
+async function plan(){const A=analyze();const t=A.top.slice(0,3);busy=true;msg='';actText='';render();
+ const brief=t.map(x=>`${x.m}（${MY[x.m]}）答錯率 ${Math.round(x.p*100)}%，需個別補救座號：${(A.need[x.m]||[]).join('、')||'無'}`).join('\n');
+ try{const r=await sample(`你是高中數學老師的備課助手。單元：對數不等式（高二數學 A）。下一節課開頭只有 10 分鐘做補救。全班診斷結果：\n${brief}\n請寫一份可直接照著上的 10 分鐘補救流程：分成 2 到 3 段，每段標分鐘數、老師說什麼或做什麼、學生做什麼，各附一題例題與答案（答案要正確）；最後一行列出要發給哪些座號什麼個別作業。用繁體中文，純文字條列，不要用 Markdown 標題符號，總長 300 字內。`,{modelTier:'default',onText:({text})=>{actText=text;const o=$('actOut');if(o)o.textContent=text;else render()}});actText=r.text}
+ catch(e){msg=e&&e.code==='rate_limited'?'Claude 目前忙碌，請過一分鐘再試。':'撰寫失敗，請再試一次。'}
+ busy=false;render()}
+document.addEventListener('click',async e=>{const t=e.target.closest('button,[data-st]');if(!t)return;
+ if(t.dataset.st!==undefined){go(+t.dataset.st);return}
+ if(t.dataset.go!==undefined){go(+t.dataset.go);return}
+ if(t.dataset.inc!==undefined){ticket.counts[+t.dataset.inc]++;render();return}
+ if(t.dataset.dec!==undefined){const i=+t.dataset.dec;ticket.counts[i]=Math.max(0,ticket.counts[i]-1);render();return}
+ if(t.id==='saveT'){saveRec({type:'ticket',q:ticket.q,date:today(),counts:ticket.counts.slice(0,OPT[ticket.q].length)});ticket.counts=[0,0,0,0,0];msg='';render();return}
+ if(t.id==='grade'){grade();return}
+ if(t.id==='manual'){const seat=$('seat').value.trim()||'1';draft={seat,hasName:false,items:KEY.map(k=>({q:k.q,answer:k.a,ok:true,myth:null,note:''}))};render();return}
+ if(t.id==='saveG'&&draft){saveRec({type:'photo',seat:+draft.seat||draft.seat,date:today(),items:draft.items.filter(i=>i.ok!==null).map(i=>({q:i.q,ok:i.ok,myth:i.ok?null:i.myth}))});draft=null;photos=[];msg='';go(3);return}
+ if(t.id==='dropG'){draft=null;render();return}
+ if(t.dataset.del){delRec(t.dataset.del);render();return}
+ if(t.id==='plan'){plan();return}
+ if(t.id==='copy'){try{await navigator.clipboard.writeText(actText);t.textContent='已複製'}catch(err){t.textContent='請長按文字複製'}}
+});
+document.addEventListener('keydown',e=>{const g=e.target.closest&&e.target.closest('[data-st]');if(g&&(e.key==='Enter'||e.key===' ')){e.preventDefault();go(+g.dataset.st)}});
+document.addEventListener('change',e=>{const t=e.target;
+ if(t.id==='tq'){ticket={q:t.value,counts:[0,0,0,0,0]};render()}
+ if(t.dataset.ok!==undefined&&draft){draft.items[+t.dataset.ok].ok=t.value===''?null:t.value==='1'}
+ if(t.dataset.my!==undefined&&draft){draft.items[+t.dataset.my].myth=t.value||null}
+ if(t.id==='pics'){photos=[...t.files].slice(0,4);$('thumbs').innerHTML='';photos.forEach(f=>{const i=document.createElement('img');i.alt='作答照片';i.src=URL.createObjectURL(f);$('thumbs').appendChild(i)})}
+});
+render();
+(async()=>{const use=window.claude&&window.claude.use;if(!use){sample=false;return}
+ try{const s=await window.claude.use('sample');if(s){const lim=await s.limits().catch(()=>({}));sample=lim&&lim.images?s:false}else sample=false}catch(e){sample=false}
+ try{const [d,u]=await Promise.all([window.claude.use('db'),window.claude.use('user')]);if(d&&u){const id=await u.id();coll=d.collection('data/users/'+id);const timer=setTimeout(()=>{msg='雲端紀錄載入逾時，暫時使用本機資料。';render()},10000);
+  coll.onSnapshot(snap=>{clearTimeout(timer);if(snap.metadata&&snap.metadata.fromCache&&!snap.docs.length)return;recs=snap.docs.map(x=>Object.assign({id:x.id},x.data()));render()},()=>{clearTimeout(timer)})}}catch(e){}
+ render()})();
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>對數不等式解題板</title>
+<meta name="description" content="高中數學對數不等式的互動解題板，適合手機瀏覽。學生先作答選擇題，答錯會說明屬於哪一種迷思，再一步一步打開解題步驟，關鍵步驟會先出提示讓人自己想。每題附一句話記住與同類題，頁面底部統計個人常犯的迷思。外觀像方格筆記本上的解題卡，類似拍照解題 App 的解題板。">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap">
+<style>
+/* VOICE everyday learning, calm and encouraging
+   IDEA a solution card on squared notebook paper, corrected in red pen, key step marked with highlighter
+   PICTURE the open problem card: question, choices, then the solution board unfolding step by step
+   COLOUR white grid paper, navy ink, red correction pen, yellow highlighter
+   TYPE Noto Sans TC 900 for titles + Noto Sans TC for text
+   LAYOUT one centred column up to 760px; problem chips scroll sideways; on phone a sticky bottom bar for prev/next */
+:root{color-scheme:light dark;--bg:light-dark(#fbfcff,#0f1724);--grid:light-dark(#e3eaf7,#1b2638);--ink:light-dark(#16233a,#e6edf8);--soft:light-dark(#55627a,#9fb0c8);--card:light-dark(#ffffff,#152033);--line:light-dark(#cfd9ea,#2a3953);--pen:light-dark(#d7263d,#ff6b7d);--blue:light-dark(#1f4fd1,#7fa6ff);--hl:light-dark(#ffe066,#7a6514);--hlink:light-dark(#16233a,#fff3c2)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background-color:var(--bg);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:24px 24px;color:var(--ink);font:16px/1.6 "Noto Sans TC",system-ui,sans-serif;overflow-x:clip;padding-bottom:84px}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.wrap{max-width:760px;margin:0 auto;padding:20px max(16px,env(safe-area-inset-left,0px)) 0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header h1{font-size:clamp(30px,7vw,44px);line-height:1.05;letter-spacing:-.02em;font-weight:900;margin:0 0 6px;text-wrap:balance}
+header p{margin:0;color:var(--soft);font-size:15px}
+.prog{display:flex;align-items:center;gap:10px;margin:14px 0 4px;font-size:14px;color:var(--soft)}
+.bar{flex:1;height:8px;border-radius:8px;background:var(--line);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--blue);width:0;transition:width .3s}
+.rule{margin:14px 0 0;padding:10px 14px;border:1px solid var(--line);border-radius:12px;background:var(--card);font-size:14px;display:flex;flex-wrap:wrap;gap:4px 14px}
+.rule b{color:var(--blue)}
+.chips{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;padding:14px 0 6px;scrollbar-width:thin}
+.chip{flex:none;scroll-snap-align:start;min-height:44px;padding:6px 14px;border-radius:22px;border:1px solid var(--line);background:var(--card);font-size:14px;white-space:nowrap}
+.chip[aria-current=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.chip .m{margin-left:6px;font-weight:700}
+.chip .ok{color:var(--blue)}.chip .no{color:var(--pen)}
+.chip[aria-current=true] .ok,.chip[aria-current=true] .no{color:inherit}
+</style>
+<div class="wrap">
+<header>
+<h1>對數不等式解題板</h1>
+<p>先自己作答，再一步步打開解法。題目改寫自段考與 115 學測模考。</p>
+<div class="prog"><span id="progTxt">0 / 8 題</span><div class="bar"><i id="progBar"></i></div></div>
+<div class="rule"><span><b>①</b> 列條件</span><span><b>②</b> 化同底</span><span><b>③</b> 看底數定方向</span><span><b>④</b> 取交集</span></div>
+</header>
+<nav class="chips" id="chips" aria-label="題目"></nav>
+</div>
+
+<style>
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px clamp(16px,4vw,28px);margin-top:8px;box-shadow:0 2px 0 var(--line)}
+.tag{display:inline-block;font-size:13px;color:var(--soft);margin-bottom:6px}
+.q{font-size:clamp(18px,4.4vw,21px);font-weight:700;line-height:1.5;margin:0 0 6px}
+.qm{font-size:clamp(19px,5vw,24px);text-align:center;margin:10px 0 14px;overflow-x:auto;padding:4px 0}
+.hint{font-size:14px;color:var(--soft);margin:0 0 10px}
+.opts{display:grid;gap:10px}
+.opt{display:flex;gap:12px;align-items:flex-start;text-align:left;width:100%;min-height:52px;padding:12px 14px;border:1.5px solid var(--line);border-radius:12px;background:transparent;transition:border-color .15s,background .15s}
+.opt:hover{border-color:var(--blue)}
+.opt .k{flex:none;width:28px;height:28px;border-radius:50%;border:1.5px solid currentColor;display:grid;place-items:center;font-size:14px;font-weight:700}
+.opt.sel{border-color:var(--blue);background:color-mix(in srgb,var(--blue) 8%,transparent)}
+.opt.right{border-color:var(--blue);background:color-mix(in srgb,var(--blue) 12%,transparent)}
+.opt.wrong{border-color:var(--pen);background:color-mix(in srgb,var(--pen) 9%,transparent)}
+.opt:disabled{cursor:default}
+.check{margin-top:12px;min-height:48px;width:100%;border:0;border-radius:12px;background:var(--ink);color:var(--bg);font-weight:700}
+.check:disabled{opacity:.45;cursor:default}
+.fb{margin-top:12px;padding:12px 14px;border-radius:12px;font-size:15px;border-left:4px solid var(--blue);background:color-mix(in srgb,var(--blue) 7%,transparent)}
+.fb.bad{border-color:var(--pen);background:color-mix(in srgb,var(--pen) 7%,transparent)}
+.fb b{display:block;margin-bottom:2px}
+.myth{display:inline-block;margin-top:6px;font-size:13px;font-weight:700;color:var(--pen);border:1.5px solid var(--pen);border-radius:6px;padding:0 6px}
+</style>
+<div class="wrap"><section class="card" id="qcard" aria-live="polite"></section></div>
+
+<style>
+.board{margin-top:14px}
+.board h2{font-size:20px;margin:0 0 10px;font-weight:900;letter-spacing:-.01em}
+.given{display:grid;grid-template-columns:5.2em minmax(0,1fr);gap:6px 12px;font-size:15px;margin-bottom:12px}
+.given dt{color:var(--soft);font-weight:700}
+.given dd{margin:0}
+.steps{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.step{display:grid;grid-template-columns:32px minmax(0,1fr);gap:10px;align-items:start;animation:rise .25s ease-out}
+.step .n{width:32px;height:32px;border-radius:50%;background:var(--ink);color:var(--bg);display:grid;place-items:center;font-weight:700;font-size:14px}
+.step .t{padding-top:3px;overflow-x:auto}
+.think{background:linear-gradient(transparent 55%,var(--hl) 55%);color:var(--hlink);font-weight:700}
+.reveal{margin-top:4px;min-height:44px;padding:8px 16px;border-radius:10px;border:1.5px solid var(--ink);background:transparent;font-weight:700}
+.next{margin-top:12px;min-height:46px;width:100%;border-radius:12px;border:1.5px dashed var(--ink);background:transparent;font-weight:700}
+.memo{margin-top:16px;padding:14px 16px;border-radius:12px;background:var(--ink);color:var(--bg);font-size:17px;font-weight:700}
+.memo small{display:block;font-size:13px;font-weight:500;opacity:.75;margin-bottom:2px}
+.errs{margin:12px 0 0;padding-left:1.2em;font-size:15px}
+.errs li{margin:4px 0}
+@keyframes rise{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+</style>
+<div class="wrap"><section class="card" id="bcard" hidden></section></div>
+
+<style>
+.sim h2{font-size:20px;margin:0 0 4px;font-weight:900}
+.sim .sub{font-size:14px;color:var(--soft);margin:0 0 10px}
+</style>
+<div class="wrap"><section class="card sim" id="scard" hidden></section></div>
+
+<style>
+.ins h2{font-size:20px;margin:0 0 4px;font-weight:900}
+.ins .sub{font-size:14px;color:var(--soft);margin:0 0 12px}
+.row{display:grid;grid-template-columns:2.6em minmax(0,1fr) 2.4em;gap:10px;align-items:center;margin:8px 0;font-size:14px}
+.row .code{font-weight:900;color:var(--pen)}
+.row .track{height:22px;border-radius:6px;background:var(--line);position:relative;overflow:hidden}
+.row .fill{position:absolute;inset:0 auto 0 0;background:var(--pen);border-radius:6px;transition:width .3s}
+.row .lbl{position:absolute;left:8px;top:50%;transform:translateY(-50%);font-size:13px;white-space:nowrap;color:var(--ink);paint-order:stroke}
+.row .v{text-align:right;font-variant-numeric:tabular-nums;font-weight:700}
+.reset{margin-top:12px;min-height:44px;padding:8px 14px;border-radius:10px;border:1px solid var(--line);background:transparent;font-size:14px}
+.note{font-size:13px;color:var(--soft);margin-top:10px}
+</style>
+<div class="wrap"><section class="card ins" id="ins">
+<h2>我的迷思紀錄</h2>
+<p class="sub">每次選錯都會記一筆，先從最長的那條開始複習。</p>
+<div id="mbars"></div>
+<button class="reset" id="reset" type="button">清除紀錄重新開始</button>
+<p class="note">紀錄只存在這台裝置的瀏覽器。</p>
+</section></div>
+
+<style>
+.dock{position:fixed;left:0;right:0;bottom:0;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(6px);border-top:1px solid var(--line);padding:10px max(16px,env(safe-area-inset-left,0px)) calc(10px + env(safe-area-inset-bottom,0px))}
+.dock div{max-width:760px;margin:0 auto;display:flex;gap:10px;align-items:center}
+.dock button{min-height:46px;padding:0 18px;border-radius:12px;border:1.5px solid var(--ink);background:var(--card);font-weight:700}
+.dock span{flex:1;text-align:center;font-size:14px;color:var(--soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+</style>
+<div class="dock"><div><button id="prev" type="button">← 上一題</button><span id="where"></span><button id="next" type="button">下一題 →</button></div></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<script>
+{
+const MY={M1:'底數介於 0 與 1，不等號沒反向',M2:'忘了真數條件或沒取交集',M3:'對數律用錯（如把和拆開）',M4:'位數、首數判斷錯',M5:'底數含未知數沒分情形',R:'進位、估算失誤'};
+const P=[
+{id:'B1',tag:'學習單 B1',q:'不等式的解為何？',m:'\\log_{\\frac13}(x+1)>\\log_{\\frac13}(5-x)',ans:0,
+ o:[['$-1<x<2$'],['$2<x<5$','M1','底數 $\\tfrac13$ 小於 1，比真數時不等號要反過來。'],['$x<2$','M2','方向對了，但還要和真數條件 $-1<x<5$ 取交集。'],['$x>2$','M1','沒反向，也沒取交集。'],['$-1<x<5$','M2','這只是真數條件，還沒解不等式。']],
+ g:['底數 $\\tfrac13$，兩邊同底','$x$ 的範圍','底數 $<1$ 時對數函數遞減'],
+ s:[['列條件：$x+1>0$ 且 $5-x>0$，得 $-1<x<5$'],['底數 $\\tfrac13$ 比 1 大還是小？不等號要不要翻？','比 1 小，函數遞減，所以 $x+1<5-x$'],['解得 $x<2$'],['和條件取交集：$-1<x<2$']],
+ memo:'底數小於 1，比真數時不等號翻面。',
+ sim:{q:'$\\log_{\\frac12}(x-1)>\\log_{\\frac12}(7-x)$ 的解為何？',ans:0,o:[['$1<x<4$'],['$4<x<7$','M1','底數 $\\tfrac12<1$，要反向。'],['$x<4$','M2','別忘了真數條件 $1<x<7$。'],['$x>4$','M1','沒反向也沒取交集。']]}},
+{id:'B2',tag:'學習單 B2',q:'不等式的解為何？',m:'\\log_2(x+1)+\\log_2(x-1)\\le 3',ans:1,
+ o:[['$-3\\le x\\le 3$','M2','還要和真數條件 $x>1$ 取交集。'],['$1<x\\le 3$'],['$x\\le-3$ 或 $x\\ge3$','M1','底數 2 大於 1，不等號方向不變。'],['$0<x\\le 4$','M3','$\\log_2a+\\log_2b=\\log_2(ab)$，不是 $\\log_2(a+b)$。'],['$x\\le 3$','M2','只留上界，漏了真數條件。']],
+ g:['兩個以 2 為底的對數相加','$x$ 的範圍','對數律：和變積；底數 $>1$ 遞增'],
+ s:[['列條件：$x+1>0$ 且 $x-1>0$，得 $x>1$'],['合併：$\\log_2[(x+1)(x-1)]\\le\\log_2 8$'],['底數 2 比 1 大，不等號怎麼處理？','不變：$x^2-1\\le 8$，得 $-3\\le x\\le 3$'],['取交集：$1<x\\le 3$']],
+ memo:'先寫真數條件，最後一定取交集。',
+ sim:{q:'$\\log_3x+\\log_3(x-2)\\le 1$ 的解為何？',ans:0,o:[['$2<x\\le3$'],['$-1\\le x\\le3$','M2','還要和 $x>2$ 取交集。'],['$x\\le-1$ 或 $x\\ge3$','M1','底數 3 大於 1，方向不變。'],['$1<x\\le\\tfrac52$','M3','是 $\\log_3[x(x-2)]$，不是 $\\log_3(2x-2)$。']]}},
+{id:'B3',tag:'學習單 B3',q:'使不等式成立的最小正整數 $n$ 為何？（$\\log2\\approx0.3010$，$\\log3\\approx0.4771$）',m:'\\left(\\tfrac23\\right)^{n}<0.001',ans:1,
+ o:[['17','R','$n>17.04$ 要進位成 18；$n=17$ 時約 0.00102，還不夠小。'],['18'],['7','M3','$\\log\\tfrac23=\\log2-\\log3$，不能只寫 $-\\log3$。'],['不存在','M1','除以負數 $\\log\\tfrac23$ 時，不等號要反向。']],
+ g:['$\\tfrac23$ 的 $n$ 次方要小於 0.001','最小正整數 $n$','兩邊取常用對數'],
+ s:[['取對數：$n\\log\\tfrac23<\\log0.001=-3$'],['算出 $\\log\\tfrac23=0.3010-0.4771=-0.1761$'],['兩邊除以 $-0.1761$，不等號怎麼辦？','除以負數要反向：$n>\\dfrac{3}{0.1761}\\approx17.04$'],['最小正整數 $n=18$']],
+ memo:'除以負的對數，不等號要翻面。',
+ sim:{q:'使 $\\left(\\tfrac34\\right)^n<0.01$ 的最小正整數 $n$？（$\\log3\\approx0.4771$，$\\log4\\approx0.6020$）',ans:1,o:[['16','R','$n>16.01$，要進位成 17。'],['17'],['不存在','M1','除以負數要反向。'],['4','M3','$\\log\\tfrac34=\\log3-\\log4$，別漏掉 $\\log3$。']]}},
+{id:'B4',tag:'學習單 B4',q:'寫成小數後，從小數點後第幾位開始不為 0？那個數字是多少？（$\\log2\\approx0.3010$，$\\log3\\approx0.4771$）',m:'\\left(\\tfrac23\\right)^{20}',ans:1,
+ o:[['第 3 位，數字 3','M4','$-3.522$ 的首數是 $-4$，不是 $-3$。'],['第 4 位，數字 3'],['第 5 位，數字 3','M4','小數的位置就是首數的絕對值，不用再加 1。']],
+ g:['$\\tfrac23$ 的 20 次方','第一個非 0 數字的位置與大小','首數與尾數'],
+ s:[['取對數：$20(0.3010-0.4771)=-3.522$'],['$-3.522$ 的首數是多少？','寫成「整數＋0 到 1 之間」：$-3.522=-4+0.478$，首數 $-4$'],['尾數 0.478 介於 $\\log3=0.4771$ 與 $\\log4=0.6020$，所以數字是 3'],['首數 $-4$：從小數點後第 4 位開始，約 0.0003007']],
+ memo:'負對數先拆成「負整數＋正尾數」。',
+ sim:{q:'$\\left(\\tfrac35\\right)^{10}$ 從小數點後第幾位開始不為 0？（$\\log3\\approx0.4771$，$\\log5\\approx0.6990$，$\\log6\\approx0.7781$，$\\log7\\approx0.8451$）',ans:1,o:[['第 2 位，數字 6','M4','$-2.219=-3+0.781$，首數是 $-3$。'],['第 3 位，數字 6'],['第 4 位，數字 6','M4','位置就是首數的絕對值。']]}},
+{id:'B5',tag:'學習單 B5',q:'不等式的解為何？',m:'\\log_x(x+2)>2',ans:1,
+ o:[['$-1<x<2$','M5','沒寫底數條件，也沒分情形。'],['$1<x<2$'],['$0<x<1$ 或 $1<x<2$','M5','$0<x<1$ 時不等號要反向，那一段其實無解。'],['$x>2$','M1','底數比 1 大的情形不用反向。']],
+ g:['底數是未知數 $x$','$x$ 的範圍','底數與 1 的大小決定方向'],
+ s:[['列條件：$x>0$、$x\\ne1$（真數 $x+2>0$ 自動成立）'],['底數 $x$ 比 1 大還是小？','不知道，所以分兩種情形'],['情形一 $x>1$：$x+2>x^2$，得 $-1<x<2$，取交集 $1<x<2$'],['情形二 $0<x<1$：$x+2<x^2$，得 $x<-1$ 或 $x>2$，無解'],['合併：$1<x<2$']],
+ memo:'底數有 $x$，就畫兩個框分開算。',
+ sim:{q:'$\\log_x 9<2$ 的解為何？',ans:0,o:[['$0<x<1$ 或 $x>3$'],['$x>3$','M5','只算了 $x>1$ 的情形；$0<x<1$ 時也成立。'],['$-3<x<3$','M1','把兩種情形都當成反向，也忘了底數條件。'],['$x<-3$ 或 $x>3$','M2','底數必須大於 0 且不等於 1。']]}},
+{id:'E1',tag:'學測模考 · 改寫自 115-E4 數A',q:'某藥物成分的半衰期是 3 小時。經過 $t$ 小時（整數）後，質量才低於初始的 5%。$t$ 最小是多少？（$\\log2\\approx0.3010$）',m:'\\left(\\tfrac12\\right)^{t/3}<0.05',ans:1,
+ o:[['12','R','$t>12.97$，要進位成 13。'],['13'],['9','R','3 個半衰期只剩 12.5%，還沒低於 5%。'],['不存在','M1','除以負的 $\\log\\tfrac12$ 要反向。']],
+ g:['每 3 小時剩一半','最小整數 $t$','取對數、除以負數要反向'],
+ s:[['剩下的比例是 $\\left(\\tfrac12\\right)^{t/3}$，要小於 $\\tfrac1{20}$'],['取對數：$\\tfrac t3\\cdot(-0.3010)<-\\log20=-1.3010$'],['兩邊除以 $-0.3010$，方向？','反向：$\\tfrac t3>4.322$，所以 $t>12.97$'],['最小整數 $t=13$；驗算 $(\\tfrac12)^{13/3}\\approx0.0496$']],
+ memo:'「至少幾小時」：算出來一律往上進位。',
+ sim:{q:'半衰期 5 小時，200 毫克要降到 20 毫克以下，至少幾小時？（$\\log2\\approx0.3010$）',ans:1,o:[['16','R','$t>16.6$，要進位成 17。'],['17'],['15','R','15 小時剩 25 毫克，還沒低於 20。'],['10','R','10 小時剩 50 毫克。']]}},
+{id:'E2',tag:'學測模考 · 改寫自 115-E3 數A',q:'等比數列首項 10、公比 4，共 20 項。有幾項是 10 位數？（$\\log2\\approx0.3010$）',m:'a_n=10\\cdot4^{\\,n-1}',ans:1,
+ o:[['0 項','R','第 15 項約 $2.68\\times10^9$，正是 10 位數。'],['1 項'],['2 項','M4','10 位數的首數是 9，不是 10。'],['3 項','R','重新算 $n-1$ 的範圍，只有一個整數。']],
+ g:['$\\log a_n=1+0.6020(n-1)$','10 位數的項數','位數 = 首數 + 1'],
+ s:[['取對數：$\\log a_n=1+0.6020(n-1)$'],['10 位數的 $\\log$ 要落在哪？','$9\\le\\log a_n<10$'],['$13.29\\le n-1<14.95$，只有 $n-1=14$'],['只有第 15 項，約 $2.68\\times10^9$']],
+ memo:'n 位數：首數是 n − 1。',
+ sim:{q:'首項 1、公比 2、共 30 項的等比數列，有幾項是 5 位數？（$\\log2\\approx0.3010$）',ans:1,o:[['2 項','R','$n-1$ 可以是 14、15、16 三個整數。'],['3 項'],['4 項','R','範圍是 $13.29\\le n-1<16.61$。'],['5 項','M4','5 位數的首數是 4。']]}},
+{id:'E3',tag:'學測模考 · 改寫自 115-E1',q:'下列哪些 $x$ 滿足 $|x-\\pi|<2.2$？（可複選）',m:'0.94<x<5.34',multi:true,ans:[1,2,3,4],
+ o:[['$\\log1$'],['$\\log9$'],['$\\log28$'],['$\\log2583$'],['$\\log199999$']],
+ wrongNote:['M4','用首數判斷整數部分：$\\log9\\approx0.954$ 剛好大於 0.94，$\\log199999$ 略小於 5.301。'],
+ g:['$\\pi\\approx3.14$','哪些對數值落在區間內','用首數估整數部分'],
+ s:[['$|x-\\pi|<2.2$ 就是 $0.94<x<5.34$'],['$\\log1=0$ 不在範圍；$\\log9=2\\log3\\approx$？','$\\approx0.954$，剛好在範圍內'],['$\\log28\\approx1.447$，$\\log2583\\approx3.41$，都在範圍內'],['$\\log199999<\\log(2\\times10^5)=5.301<5.34$，也在範圍內']],
+ memo:'估對數：先看位數定整數，再用 log2、log3 定小數。',
+ sim:{q:'下列哪些 $x$ 滿足 $1<x<3$？（可複選）',multi:true,ans:[1,2],o:[['$\\log9$'],['$\\log15$'],['$\\log999$'],['$\\log1000$'],['$\\log2^{10}$']],wrongNote:['M4','$\\log1000=3$ 不小於 3；$\\log2^{10}=3.01$。']}}
+];
+const KEY='logineq-board-v1';
+let S={cur:0,p:{},myth:{}};
+try{const t=JSON.parse(localStorage.getItem(KEY)||'null');if(t&&t.p)S=Object.assign(S,t)}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const st=id=>S.p[id]||(S.p[id]={pick:[],done:false,ok:null,step:0,shown:{},spick:[],sdone:false,sok:null});
+const L='ABCDE';
+const $=id=>document.getElementById(id);
+const math=el=>{if(window.renderMathInElement)renderMathInElement(el,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],throwOnError:false})};
+const h=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+const tex=s=>window.katex?katex.renderToString(s,{throwOnError:false,displayMode:true}):'$$'+h(s)+'$$';
+const same=(a,b)=>a.length===b.length&&a.every(v=>b.includes(v));
+function optsHTML(o,pick,done,ans,multi,pre){
+ const right=multi?ans:[ans];
+ return o.map((x,i)=>{let c='opt';if(done){if(right.includes(i))c+=' right';else if(pick.includes(i))c+=' wrong'}else if(pick.includes(i))c+=' sel';
+ return `<button type="button" class="${c}" data-${pre}="${i}" ${done?'disabled':''} aria-pressed="${pick.includes(i)}"><span class="k">${L[i]}</span><span>${h(x[0])}</span></button>`}).join('')}
+function fbHTML(item,pick,ok){
+ if(ok)return '<div class="fb"><b>答對了！</b>往下打開解題板，看看每一步的理由。</div>';
+ let why='',code='';
+ if(item.multi){[code,why]=item.wrongNote}else{const w=item.o[pick[0]];code=w[1]||'';why=w[2]||''}
+ return `<div class="fb bad"><b>再想一下</b>${h(why)}${code?`<br><span class="myth">${code} ${MY[code]}</span>`:''}</div>`}
+function chips(){
+ $('chips').innerHTML=P.map((x,i)=>{const s=S.p[x.id];const m=s&&s.done?(s.ok?'<span class="m ok">✓</span>':'<span class="m no">✗</span>'):'';
+ return `<button type="button" class="chip" data-go="${i}" aria-current="${i===S.cur}">${x.id}${m}</button>`}).join('');
+ const n=P.filter(x=>S.p[x.id]&&S.p[x.id].done).length;$('progTxt').textContent=`${n} / ${P.length} 題`;$('progBar').style.width=(n/P.length*100)+'%';
+ const a=$('chips').querySelector('[aria-current=true]');if(a)a.scrollIntoView({block:'nearest',inline:'center'})}
+function render(){
+ const it=P[S.cur],s=st(it.id);
+ $('qcard').innerHTML=`<span class="tag">${it.tag}</span><p class="q">${h(it.q)}</p><div class="qm">${tex(it.m)}</div>${it.multi?'<p class="hint">選出所有正確的選項，再按「送出」。</p>':''}<div class="opts">${optsHTML(it.o,s.pick,s.done,it.ans,it.multi,'o')}</div>${s.done?fbHTML(it,s.pick,s.ok):`<button type="button" class="check" id="send" ${s.pick.length?'':'disabled'}>送出答案</button>`}`;
+ const b=$('bcard');b.hidden=!s.done;
+ if(s.done){
+  const steps=it.s.slice(0,s.step).map((x,i)=>{const key=x.length>1;const open=s.shown[i];
+   return `<li class="step"><span class="n">${i+1}</span><div class="t">${key?`<span class="think">先想想：${h(x[0])}</span><br>${open?h(x[1]):`<button type="button" class="reveal" data-show="${i}">想好了，看這一步</button>`}`:h(x[0])}</div></li>`}).join('');
+  const last=it.s[s.step-1];const blocked=last&&last.length>1&&!s.shown[s.step-1];const fin=s.step>=it.s.length&&!blocked;
+  b.innerHTML=`<div class="board"><h2>解題板</h2><dl class="given"><dt>已知</dt><dd>${h(it.g[0])}</dd><dt>要求</dt><dd>${h(it.g[1])}</dd><dt>核心觀念</dt><dd>${h(it.g[2])}</dd></dl><ol class="steps">${steps}</ol>${!fin&&!blocked?`<button type="button" class="next" id="nstep">${s.step?'下一步':'開始第一步'}</button>`:''}${fin?`<div class="memo"><small>一句話記住</small>${h(it.memo)}</div>${it.multi?'':`<ul class="errs">${it.o.filter(x=>x[1]).map((x,i)=>`<li>選 ${h(x[0])}：${h(x[2])}</li>`).join('')}</ul>`}`:''}</div>`}
+ const c=$('scard'),fin2=s.done&&s.step>=it.s.length&&!(it.s[s.step-1].length>1&&!s.shown[s.step-1]);c.hidden=!fin2;
+ if(fin2){const m=it.sim;c.innerHTML=`<h2>再練一題</h2><p class="sub">同類題，確認自己真的會了。</p><p class="q" style="font-size:18px">${h(m.q)}</p><div class="opts">${optsHTML(m.o,s.spick,s.sdone,m.ans,m.multi,'s')}</div>${s.sdone?fbHTML(m,s.spick,s.sok):`<button type="button" class="check" id="ssend" ${s.spick.length?'':'disabled'}>送出答案</button>`}`}
+ $('where').textContent=`${S.cur+1} / ${P.length}　${it.tag}`;$('prev').disabled=S.cur===0;$('next').disabled=S.cur===P.length-1;
+ chips();bars();math($('qcard'));math(b);math(c);save()}
+function bars(){
+ const ks=Object.keys(MY),mx=Math.max(1,...ks.map(k=>S.myth[k]||0));
+ $('mbars').innerHTML=ks.map(k=>{const v=S.myth[k]||0;return `<div class="row"><span class="code">${k}</span><div class="track"><div class="fill" style="width:${v/mx*100}%;opacity:${v?0.28:0}"></div><span class="lbl">${MY[k]}</span></div><span class="v">${v}</span></div>`}).join('')}
+function tally(item,pick,ok){if(ok)return;const c=item.multi?item.wrongNote[0]:item.o[pick[0]][1];if(c)S.myth[c]=(S.myth[c]||0)+1}
+document.addEventListener('click',e=>{
+ const t=e.target.closest('button');if(!t)return;const it=P[S.cur],s=st(it.id);
+ if(t.dataset.go){S.cur=+t.dataset.go;render();window.scrollTo({top:0,behavior:'smooth'});return}
+ if(t.dataset.o!==undefined&&!s.done){const i=+t.dataset.o;if(it.multi)s.pick=s.pick.includes(i)?s.pick.filter(v=>v!==i):[...s.pick,i];else s.pick=[i];render();return}
+ if(t.id==='send'){s.done=true;s.ok=it.multi?same(s.pick,it.ans):s.pick[0]===it.ans;tally(it,s.pick,s.ok);render();return}
+ if(t.id==='nstep'){s.step++;render();return}
+ if(t.dataset.show!==undefined){s.shown[t.dataset.show]=true;render();return}
+ if(t.dataset.s!==undefined&&!s.sdone){const i=+t.dataset.s;if(it.sim.multi)s.spick=s.spick.includes(i)?s.spick.filter(v=>v!==i):[...s.spick,i];else s.spick=[i];render();return}
+ if(t.id==='ssend'){s.sdone=true;s.sok=it.sim.multi?same(s.spick,it.sim.ans):s.spick[0]===it.sim.ans;tally(it.sim,s.spick,s.sok);render();return}
+ if(t.id==='prev'&&S.cur>0){S.cur--;render();window.scrollTo({top:0,behavior:'smooth'});return}
+ if(t.id==='next'&&S.cur<P.length-1){S.cur++;render();window.scrollTo({top:0,behavior:'smooth'});return}
+ if(t.id==='reset'){S={cur:0,p:{},myth:{}};render();return}
+});
+document.addEventListener('keydown',e=>{if(e.target.closest('input,textarea'))return;if(e.key==='ArrowRight'&&S.cur<P.length-1){S.cur++;render()}if(e.key==='ArrowLeft'&&S.cur>0){S.cur--;render()}});
+render();
+window.addEventListener('load',render);
+}
+</script>
+</body>
+</html>
