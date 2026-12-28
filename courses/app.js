@@ -5,6 +5,10 @@ const PUB=!/claude/.test(location.hostname)&&location.protocol!=='file:'?1:0;
 const ext='target="_blank" rel="noopener"';
 const dl=(x,t,c='')=>PUB?`<a class="btn ${c}" href="${x.pack[1]}" download="${E(x.pack[2])}">${t}</a>`:`<a class="btn ${c}" href="${x.pack[0]}" ${ext}>${t}</a>`;
 $('courses').innerHTML=COURSES.map(k=>`<section class="course ${k.col}" id="c-${k.id}"><div class="w g"><div class="v"><video controls preload="none" playsinline poster="img/${k.id}.jpg" src="video/${k.id}.mp4" aria-label="${k.name}課程解說影片，${k.min}"></video></div><div><h2>${k.name}</h2><p class="q">${k.ask}</p><p>${k.text}</p><ul class="wk">${k.weeks.map((w,i)=>`<li><b>第 ${i+1} 週</b><span>${w}</span></li>`).join('')}</ul><p style="font-size:15px">線上非同步，兩週。要準備：${k.need}。</p><div class="acts"><a class="btn main" href="${k.site[PUB]}" ${ext}>進入課程網站</a>${dl(k,'下載學生課程包')}<button data-say="c-${k.id}">聽介紹</button></div></div></div></section>`).join('');
+// AI 影片：直式短片和橫式影片分開排
+const FILM=[['web','網頁程式設計：課程解說','3 分 8 秒','兩週學會讀懂、親手修改 AI 寫的網頁。'],['game','遊戲式學習：課程解說','3 分 2 秒','先設計學習，再用玩家的資料改遊戲。'],['stat','統計學：課程解說','3 分 5 秒','用模擬看懂不確定性，做出能被檢查的分析。'],['isle','七座島工作坊：總覽','2 分 26 秒','十場兩小時工作坊，各解決一個教學問題。'],['pork','料理教室：豬肉餡餅套餐','2 分 7 秒','紙雕風格，從和麵到上桌，最後教四個英文單字。'],['beef','料理教室：牛肉可樂餅套餐','1 分 51 秒','紙雕風格，做一份日式定食，順便學日文。'],['camp','露營：斧頭劈柴與焚火','2 分 11 秒','紙雕風格，安全劈柴、生火到收拾灰燼。'],['clay','黏土市集：定格動畫','20 秒，無聲','黏土質感的市集一角，每秒 12 格。']];
+const film=([i,t,m,d])=>`<article id="v-${i}"><video controls preload="none" playsinline poster="img/${i}.jpg" src="video/${i}.mp4" aria-label="${t}，${m}"></video><h4>${t}</h4><p>${d}<small>${m}</small></p></article>`;
+$('fw').innerHTML=FILM.slice(0,4).map(film).join('');$('fs').innerHTML=FILM.slice(4).map(film).join('');
 document.addEventListener('play',e=>document.querySelectorAll('video').forEach(v=>v!==e.target&&v.pause()),true);
 // 工作坊清單
 const HT={0:'不限',1:'1 小時',2:'2 小時',3:'3 小時',4:'4 小時'},CT={all:'全部',start:'第一次接觸',sub:'學科專場',adv:'進階創作',data:'資料與 AI 協作'};
@@ -28,6 +32,6 @@ const show=w=>{
 const route=()=>{const k=location.hash.slice(1)||'home',w=SHOPS.find(x=>x.id===k);$('home').hidden=!!w;$('shop').hidden=!w;document.querySelectorAll('video').forEach(v=>w&&v.pause());
  if(w){show(w);scrollTo({top:0,behavior:'instant'})}else{const t=k==='home'?null:$(k);t?t.scrollIntoView({behavior:'instant'}):scrollTo({top:0,behavior:'instant'})}
  document.title=w?w.title+'｜真南人課程總館':'真南人課程總館';
- document.querySelectorAll('nav a').forEach(a=>{const on=a.hash.slice(1)===(w?'workshops':/^c-/.test(k)?'courses':k);on?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current')})};
+ document.querySelectorAll('nav a').forEach(a=>{const on=a.hash.slice(1)===(w?'workshops':/^c-/.test(k)?'courses':/^v-/.test(k)?'films':k);on?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current')})};
 addEventListener('hashchange',route);route();
 }

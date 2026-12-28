@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><title>真南人 3D 虛擬主播</title>
+<meta name="description" content="3D 虛擬主播（VTuber）操作台。立體的真人比例角色會呼吸、眨眼、轉頭、做表情與手勢，輸入講稿就會對嘴唸出來並顯示字幕，也能用鏡頭跟著臉部動作、用麥克風對嘴，背景可換成直播間、夜營或綠幕。韓系偶像造型與舞台，黑色西裝配銀鍊，暗色舞台與紅白燈光，走酷帥路線。">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#0e1018;--panel:#1c2030;--ink:#f3f5fa;--mut:#a7b0c6;--red:#d3223a;--line:#343b52}
+*{box-sizing:border-box;min-width:0}html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Noto Sans TC","PingFang TC",sans-serif;display:flex;flex-direction:column;overflow:hidden}
+button,select,textarea{font:inherit;color:inherit}button{cursor:pointer}:focus-visible{outline:3px solid #fff;outline-offset:2px}
+</style></head><body>
+<style>
+#stage{position:relative;flex:1 1 0;min-height:0;overflow:hidden;background:#0e1120}#stage canvas{display:block;position:absolute;inset:0;touch-action:none}
+#sub{position:absolute;left:50%;bottom:18px;transform:translateX(-50%);max-width:92%;width:max-content;background:rgba(8,9,14,.9);color:#fff;font-weight:700;font-size:clamp(16px,2.6vw,24px);line-height:1.4;padding:7px 16px;border-radius:3px;border-bottom:4px solid var(--red);text-align:center}#sub:empty{display:none}
+#load{color:#fff;position:absolute;inset:0;display:grid;place-items:center;font-weight:700;font-size:20px;background:#0e1120}
+#views{position:absolute;right:10px;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:6px}#views button,#show{min-height:44px;padding:0 14px;border:0;border-radius:4px;background:rgba(16,19,30,.8);font-weight:700}#views button[aria-pressed=true]{background:var(--red);color:#fff}
+#show{position:absolute;left:10px;top:10px;display:none}body.clean #panel,body.clean #views{display:none}body.clean #show{display:block;opacity:.25}
+#cam{position:absolute;left:10px;top:10px;width:112px;border-radius:4px;transform:scaleX(-1);display:none;border:2px solid var(--red)}
+</style>
+<main id="stage"><div id="load" role="status">真南人準備上場…</div><div id="views" role="group" aria-label="鏡位"><button data-v="face">特寫</button><button data-v="half" aria-pressed="true">半身</button><button data-v="full">全身</button></div><video id="cam" playsinline muted></video><button id="show">顯示控制台</button><div id="sub" aria-live="polite"></div></main>
+<style>
+#panel{flex:none;background:var(--bg);border-top:4px solid var(--red)}
+#tabs{display:flex;background:var(--panel);overflow-x:auto}#tabs button{flex:1 0 auto;min-height:46px;padding:0 12px;border:0;background:none;color:var(--mut);font-weight:700}#tabs button[aria-selected=true]{background:var(--bg);color:var(--ink);box-shadow:inset 0 -3px var(--red)}
+.pane{display:none;padding:12px 16px 14px;height:176px;overflow-y:auto;max-width:1100px;margin:auto}.pane.on{display:block}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.row button,.row select{min-height:44px;padding:0 16px;border:1px solid var(--line);border-radius:4px;background:var(--panel);font-weight:500}.row button:hover{border-color:var(--mut)}.row button[aria-pressed=true]{background:#f3f5fa;color:#0e1018;border-color:#f3f5fa}.row .go{background:var(--red);border-color:var(--red);color:#fff;font-weight:700}
+#text{display:block;width:100%;height:78px;resize:none;background:#090b12;border:1px solid var(--line);border-radius:4px;padding:9px 12px;margin-bottom:10px;line-height:1.5}#voice{flex:1 1 130px;max-width:300px}
+.note{margin:10px 0 0;color:var(--mut);font-size:14px;max-width:44em}
+@media(max-height:560px){.pane{height:132px}#text{height:44px}}
+</style>
+<section id="panel" aria-label="控制台"><div id="tabs" role="tablist"></div>
+<div class="pane" id="p-talk"><label for="text" style="position:absolute;clip-path:inset(50%)">講稿</label><textarea id="text">大家好，我是真南人！歡迎來到我的直播間。今天要跟大家聊聊，怎麼用 AI 把自己變成 3D 虛擬主播。喜歡的話，記得按讚追蹤喔！</textarea><div class="row"><button class="go" id="say">開始說</button><select id="voice" aria-label="聲音"></select><button id="demo">自動展示</button></div></div>
+<div class="pane" id="p-face"><div class="row" id="faces"></div><p class="note">再按一次就恢復自然表情。說話時也會保留表情。</p></div>
+<div class="pane" id="p-act"><div class="row" id="acts"></div></div>
+<div class="pane" id="p-scene"><div class="row" id="scenes"></div><p class="note">錄製時選「綠幕」，再按「隱藏控制台」，就能在直播或剪輯軟體裡去背。</p><div class="row" style="margin-top:10px"><button id="hide">隱藏控制台</button></div></div>
+<div class="pane" id="p-live"><div class="row"><button class="go" id="track">開啟鏡頭追蹤</button><button id="mic">開啟麥克風對嘴</button></div><p class="note" id="lmsg">開鏡頭後，真南人會跟著你轉頭、眨眼、張嘴和微笑。影像只在你的裝置上處理，不會上傳。手機 App 不提供鏡頭與麥克風，請改用電腦瀏覽器。</p></div>
+</section>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+<script type="module" src="main.js"></script>
+</body></html>

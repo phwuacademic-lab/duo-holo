@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<title>MX-5 保養 3D 教室</title>
+<meta name="description" content="互動式 3D 汽車保養教學。選一項保養後，一步一步看哪個零件要動、用什麼工具、鎖多緊；也能回答問題找故障原因、點零件看用途、看電路走向，並填入自己車子的規格。內容對應 2005 年馬自達 MX-5 渦輪版，包含更換正時皮帶。畫面是黃色背景上的一台銀灰色雙座敞篷車。Interactive 3D car repair guide, step-by-step maintenance trainer.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap">
+<style>
+:root{color-scheme:light dark;--stage:light-dark(#f5c22b,#5a4300);--bg:light-dark(#fff,#17150f);--ink:light-dark(#17150f,#f7f2e4);--soft:light-dark(#5c574a,#b9b19c);--line:light-dark(#dedace,#3b372b);--fill:light-dark(#f4f1e7,#25221a);--act:light-dark(#0a4bdb,#86adff);--onact:light-dark(#fff,#0b1530);--warn:light-dark(#b3200e,#ff9d8c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;overflow:hidden}
+button,input{font:inherit;color:inherit}button{cursor:pointer;background:none;border:0;min-height:44px;text-align:start}
+:focus-visible{outline:3px solid var(--act);outline-offset:2px}
+h1,h2,h3,p,ul,ol,dl,dd{margin:0;padding:0}ul,ol{list-style:none}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+#app{height:100%;display:grid;grid-template-columns:minmax(0,1fr) minmax(340px,420px)}
+#stage{position:relative;background:var(--stage);overflow:hidden;touch-action:none}
+#stage canvas{display:block;position:absolute;inset:0}
+#stage h1{position:absolute;left:20px;top:14px;font-size:26px;font-weight:900;line-height:1.15;pointer-events:none;z-index:2;background:var(--stage);padding:2px 8px;margin-left:-8px;border-radius:4px}
+#wait{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:20px;font-weight:700}
+#tag{position:absolute;z-index:2;left:0;top:0;background:var(--act);color:var(--onact);font-weight:700;font-size:14px;padding:3px 10px;border-radius:4px;pointer-events:none;white-space:nowrap}
+.num{position:absolute;z-index:2;left:0;top:0;width:24px;height:24px;border-radius:50%;background:#17150f;color:#fff;font-weight:700;font-size:14px;line-height:24px;text-align:center;pointer-events:none}
+#tools{position:absolute;z-index:3;left:16px;right:16px;bottom:14px;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+#tools button,#tools label{background:var(--bg);border-radius:6px;padding:0 14px;font-weight:500;font-size:15px;min-height:44px;display:flex;align-items:center;gap:8px}
+#tools button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+#tools input{width:96px;accent-color:var(--act)}
+[hidden]{display:none!important}
+#side{display:flex;flex-direction:column;height:100%;overflow:hidden}
+#tabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));border-bottom:1px solid var(--line);flex:none}
+#tabs button{text-align:center;font-weight:500;font-size:15px;padding:0;min-height:52px;border-bottom:3px solid transparent}
+#tabs button[aria-selected=true]{font-weight:900;border-color:var(--ink)}
+#body{flex:1;overflow:auto;padding:20px}
+#nav{flex:none;display:grid;grid-template-columns:1fr auto 1.6fr;gap:8px;padding:12px 20px;border-top:1px solid var(--line)}
+.btn{border-radius:6px;padding:0 16px;text-align:center;font-weight:700;background:var(--fill)}
+.btn.go{background:var(--act);color:var(--onact)}.btn:disabled{opacity:.4;cursor:default}
+@media(max-width:820px){#app{grid-template-columns:minmax(0,1fr);grid-template-rows:43% minmax(0,1fr)}#stage h1{font-size:19px;left:14px;top:9px}#tools{left:10px;right:10px;bottom:8px;gap:6px}#tools button,#tools label{padding:0 11px;font-size:14px}#body{padding:14px 16px}#nav{padding:8px 16px}#tabs button{min-height:46px;font-size:14px}}
+</style>
+<div id="app">
+<section id="stage" aria-label="3D 車輛模型"><h1>MX-5 保養 3D 教室</h1><div id="wait">正在載入 3D 模型</div><div id="tag" hidden></div>
+<div id="tools"><button id="xray" aria-pressed="false">透視車身</button><button id="home">重設視角</button><label id="exl" for="ex" hidden>分解<input id="ex" type="range" min="0" max="100" value="0"></label></div></section>
+<style>
+#body h2{font-size:23px;line-height:1.3;font-weight:900;margin-bottom:8px}
+#body h3{font-size:16px;font-weight:700;margin:20px 0 4px}
+.dim{color:var(--soft);font-size:15px}
+.rows>li{border-top:1px solid var(--line)}.rows>li:last-child{border-bottom:1px solid var(--line)}
+.rows button{width:100%;padding:12px 0;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;align-items:baseline}
+.rows b{font-size:17px}.rows small{font-size:14px;color:var(--soft)}.rows small.w{grid-column:1/-1}
+.rows button:hover b{color:var(--act)}
+.bar{display:flex;gap:2px;margin:6px 0 14px}.bar i{flex:1;height:6px;background:var(--line)}.bar i.on{background:var(--act)}
+.back{color:var(--act);font-weight:700;padding:0;font-size:15px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px}
+dl{margin-top:14px;border-bottom:1px solid var(--line)}dl div{display:grid;grid-template-columns:4.2em minmax(0,1fr);gap:10px;padding:9px 0;border-top:1px solid var(--line)}dt{font-weight:700}
+.chk{display:inline-block;font-size:13px;font-weight:700;border:1px solid currentColor;border-radius:4px;padding:0 6px;margin-inline-start:6px;color:var(--act)}
+.warn{margin-top:14px;padding:10px 12px;background:light-dark(#fde7e2,#421a13);color:light-dark(#7c1406,#ffc7bc);border-radius:6px;font-weight:500}
+.opts{display:grid;gap:8px;margin-top:16px}.opts button{background:var(--fill);border-radius:6px;padding:10px 14px;font-weight:500}.opts button:hover{outline:2px solid var(--act)}
+details{margin-top:18px}summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center}
+details button{width:100%;padding:6px 0;font-size:15px}details button.cur{font-weight:900;color:var(--act)}
+.f{display:block;margin-top:14px;font-weight:700}.f input,#find{display:block;width:100%;min-height:46px;margin-top:4px;padding:0 12px;border:1px solid var(--soft);border-radius:6px;background:var(--bg);font-size:16px;font-weight:400}
+</style>
+<aside id="side"><div id="tabs" role="tablist"></div><div id="body" aria-live="polite"></div><div id="nav" hidden><button class="btn" id="prev">上一步</button><button class="btn" id="again">重播</button><button class="btn go" id="next">下一步</button></div></aside>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/controls/OrbitControls.js"></script>
+<script src="data.js"></script>
+<script src="model.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

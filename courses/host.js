@@ -1,8 +1,8 @@
 // 真南人虛擬主播：首頁主播台＋右下角隨行主播。聲音是事先合成的語音，按了才會播放。
 {
 const $=i=>document.getElementById(i),SKIN='#edc3a0',calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
-const NAME={home:'課程總館',courses:'三門大學課程','c-web':'網頁程式設計','c-game':'遊戲式學習','c-stat':'統計學',workshops:'十五場工作坊',start:'怎麼開始'};
-const NEXT={home:[['我是修課同學','courses'],['我想開研習','workshops'],['先看怎麼開始','start']],courses:[['網頁程式設計','c-web'],['遊戲式學習','c-game'],['統計學','c-stat']],'c-web':[['遊戲式學習','c-game'],['統計學','c-stat']],'c-game':[['統計學','c-stat'],['網頁程式設計','c-web']],'c-stat':[['網頁程式設計','c-web'],['遊戲式學習','c-game']],workshops:[['第一次參加','ws3'],['語言','isle-lang'],['運動','isle-sport'],['音樂','isle-music']],start:[['大學課程','courses'],['工作坊','workshops']]};
+const NAME={home:'課程總館',courses:'三門大學課程','c-web':'網頁程式設計','c-game':'遊戲式學習','c-stat':'統計學',workshops:'十五場工作坊',films:'AI 影片',start:'怎麼開始'};
+const NEXT={home:[['我是修課同學','courses'],['我想開研習','workshops'],['先看怎麼開始','start']],courses:[['網頁程式設計','c-web'],['遊戲式學習','c-game'],['統計學','c-stat']],'c-web':[['遊戲式學習','c-game'],['統計學','c-stat']],'c-game':[['統計學','c-stat'],['網頁程式設計','c-web']],'c-stat':[['網頁程式設計','c-web'],['遊戲式學習','c-game']],workshops:[['第一次參加','ws3'],['語言','isle-lang'],['運動','isle-sport'],['音樂','isle-music']],films:[['大學課程','courses'],['工作坊','workshops'],['怎麼開始','start']],start:[['大學課程','courses'],['工作坊','workshops']]};
 const shop=k=>SHOPS.find(w=>w.id===k),name=k=>NAME[k]||shop(k).title;
 const next=k=>{if(NEXT[k])return NEXT[k];const i=SHOPS.indexOf(shop(k)),n=SHOPS[(i+1)%SHOPS.length];return[['下一場：'+n.title,n.id],['回工作坊','workshops']]};
 let uid=0;
@@ -37,8 +37,8 @@ const tick=ts=>{run=0;if(!on&&(calm||document.hidden))return;loop();if(ts-last<4
  const a=on?1:.35;q('.bd',g=>g.setAttribute('transform',`translate(${(-14+Math.sin(s*1.1)*4*a).toFixed(2)} ${(-2-m*3*a+Math.sin(s*2.1)*1.6*a).toFixed(2)}) scale(1.025)`))};
 const vis=()=>{const r=stage.getBoundingClientRect();return!$('home').hidden&&r.bottom>150&&r.top<innerHeight*.8};
 // 看到哪一區，就準備介紹哪一區
-const spy=()=>{const v=vis();f.classList.toggle('off',v);if($('home').hidden||on||scrollY===hold)return;if(hold>=0&&Math.abs(scrollY-hold)<160)return;hold=-1;let k='home';for(const i of['c-web','c-game','c-stat','workshops','start']){const e=$(i);if(e&&e.getBoundingClientRect().top<innerHeight*.45)k=i}set(k)};
-const go=()=>{const k=location.hash.slice(1)||'home';hold=Math.round(scrollY);set(HOST[k]?k:'home');f.classList.toggle('off',vis());if(on&&!vis())setOpen(true)};
+const spy=()=>{const v=vis();f.classList.toggle('off',v);if($('home').hidden||on||scrollY===hold)return;if(hold>=0&&Math.abs(scrollY-hold)<160)return;hold=-1;let k='home';for(const i of['c-web','c-game','c-stat','workshops','films','start']){const e=$(i);if(e&&e.getBoundingClientRect().top<innerHeight*.45)k=i}set(k)};
+const go=()=>{const k=location.hash.slice(1)||'home';hold=Math.round(scrollY);set(HOST[k]?k:/^v-/.test(k)?'films':'home');f.classList.toggle('off',vis());if(on&&!vis())setOpen(true)};
 addEventListener('scroll',spy,{passive:true});addEventListener('hashchange',()=>requestAnimationFrame(go));
 document.addEventListener('click',e=>{const b=e.target.closest('[data-say]');if(b){play(b.dataset.say);return}if(e.target.closest('.go'))on?stop():play(cur);else if(e.target.closest('.mu')){A.muted=!A.muted;q('.mu',x=>{x.textContent=A.muted?'開啟聲音':'關閉聲音'})}else if(e.target.closest('#host .face')){if(open_){setOpen(false)}else{setOpen(true);if(!on)play(cur)}}else if(e.target.closest('#host .x')){if(on)stop();setOpen(false);f.querySelector('.face').focus()}});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&open_){if(on)stop();setOpen(false)}});

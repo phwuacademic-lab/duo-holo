@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><title>真南人漫劇 3D 角色</title>
+<meta name="description" content="漫劇風格的 3D 角色操作台（VTuber、動漫人像）。刺蝟頭、深藍西裝的真南人會呼吸、眨眼、單邊微笑，能做招牌動作、輸入講稿對嘴說話並出字幕，也能用鏡頭跟著臉部動作。紅、青、黑、白的漫畫畫風，背景有速度線、網點與棋盤格，並有綠幕。">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#0a0a0c;--panel:#1b1b20;--ink:#fff;--mut:#b9bcc4;--red:#d90a0a;--line:#3b3b44}
+*{box-sizing:border-box;min-width:0}html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Noto Sans TC","PingFang TC",sans-serif;display:flex;flex-direction:column;overflow:hidden}
+button,select,textarea{font:inherit;color:inherit}button{cursor:pointer}:focus-visible{outline:3px solid #fff;outline-offset:2px}
+</style></head><body>
+<style>
+#stage{position:relative;flex:1 1 0;min-height:0;overflow:hidden;background:#d90a0a}#stage canvas{display:block;position:absolute;inset:0;touch-action:none}
+#sub{position:absolute;left:50%;bottom:20px;transform:translateX(-50%);max-width:94%;width:max-content;color:#fff;font-weight:900;font-size:clamp(20px,3.4vw,34px);line-height:1.35;text-align:center;-webkit-text-stroke:7px #0a0a0c;paint-order:stroke fill;filter:drop-shadow(2px 1px 0 #d90a0a) drop-shadow(-2px -1px 0 #00e2ef);pointer-events:none}#sub b{color:#00e2ef}#fx{position:absolute;left:9%;top:9%;font-weight:900;font-size:clamp(46px,9vw,96px);color:#fff;-webkit-text-stroke:14px #0a0a0c;paint-order:stroke fill;filter:drop-shadow(4px 2px 0 #d90a0a) drop-shadow(-4px -2px 0 #00e2ef);transform:rotate(-9deg) scale(0);pointer-events:none}#fx.go{animation:pop 1.3s cubic-bezier(.2,1.7,.4,1) both}@keyframes pop{0%{transform:rotate(-20deg) scale(0)}18%{transform:rotate(-9deg) scale(1.15)}30%,80%{transform:rotate(-9deg) scale(1);opacity:1}100%{transform:rotate(-9deg) scale(1.05);opacity:0}}#sub:empty{display:none}
+#load{color:#fff;position:absolute;inset:0;display:grid;place-items:center;font-weight:700;font-size:20px;background:#d90a0a}
+#views{position:absolute;right:10px;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:6px}#views button,#show{min-height:44px;padding:0 14px;border:0;border-radius:4px;background:rgba(16,19,30,.8);font-weight:700}#views button[aria-pressed=true]{background:#fff;color:#d90a0a}
+#show{position:absolute;left:10px;top:10px;display:none}body.clean #panel,body.clean #views{display:none}body.clean #show{display:block;opacity:.25}
+#cam{position:absolute;left:10px;top:10px;width:112px;border-radius:4px;transform:scaleX(-1);display:none;border:2px solid var(--red)}
+</style>
+<main id="stage"><div id="load" role="status">真南人準備上場…</div><div id="views" role="group" aria-label="鏡位"><button data-v="face">特寫</button><button data-v="half" aria-pressed="true">半身</button><button data-v="full">全身</button></div><video id="cam" playsinline muted></video><button id="show">顯示控制台</button><div id="fx" aria-hidden="true"></div><div id="sub" aria-live="polite"></div></main>
+<style>
+#panel{flex:none;background:var(--bg);border-top:4px solid var(--red)}
+#tabs{display:flex;background:var(--panel);overflow-x:auto}#tabs button{flex:1 0 auto;min-height:46px;padding:0 12px;border:0;background:none;color:var(--mut);font-weight:700}#tabs button[aria-selected=true]{background:var(--bg);color:var(--ink);box-shadow:inset 0 -3px var(--red)}
+.pane{display:none;padding:12px 16px 14px;height:176px;overflow-y:auto;max-width:1100px;margin:auto}.pane.on{display:block}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.row button,.row select{min-height:44px;padding:0 16px;border:1px solid var(--line);border-radius:4px;background:var(--panel);font-weight:500}.row button:hover{border-color:var(--mut)}.row button[aria-pressed=true]{background:#f3f5fa;color:#0e1018;border-color:#f3f5fa}.row .go{background:var(--red);border-color:var(--red);color:#fff;font-weight:700}
+#text{display:block;width:100%;height:78px;resize:none;background:#090b12;border:1px solid var(--line);border-radius:4px;padding:9px 12px;margin-bottom:10px;line-height:1.5}#voice{flex:1 1 130px;max-width:300px}
+.note{margin:10px 0 0;color:var(--mut);font-size:14px;max-width:44em}
+@media(max-height:560px){.pane{height:132px}#text{height:44px}}
+</style>
+<section id="panel" aria-label="控制台"><div id="tabs" role="tablist"></div>
+<div class="pane" id="p-talk"><label for="text" style="position:absolute;clip-path:inset(50%)">講稿</label><textarea id="text">放心，三分鐘。大家好，我是真南人！歡迎來到秘密基地。露營、生火、晚餐，全部包在我身上。有事找真南人！</textarea><div class="row"><button class="go" id="say">開始說</button><select id="voice" aria-label="聲音"></select><button id="demo">自動展示</button></div><p class="note" id="vmsg" role="status" hidden></p></div>
+<div class="pane" id="p-face"><div class="row" id="faces"></div><p class="note">再按一次就恢復自然表情。說話時也會保留表情。</p></div>
+<div class="pane" id="p-act"><div class="row" id="acts"></div></div>
+<div class="pane" id="p-scene"><div class="row" id="scenes"></div><p class="note">錄製時選「綠幕」，再按「隱藏控制台」，就能在直播或剪輯軟體裡去背。</p><div class="row" style="margin-top:10px"><button id="hide">隱藏控制台</button></div></div>
+<div class="pane" id="p-live"><div class="row"><button class="go" id="track">開啟鏡頭追蹤</button><button id="mic">開啟麥克風對嘴</button></div><p class="note" id="lmsg">開鏡頭後，真南人會跟著你轉頭、眨眼、張嘴和微笑。影像只在你的裝置上處理，不會上傳。手機 App 不提供鏡頭與麥克風，請改用電腦瀏覽器。</p></div>
+</section>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+<script type="module" src="main.js"></script>
+</body></html>
