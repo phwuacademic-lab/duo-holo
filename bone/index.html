@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>真南人骨骼教室</title>
+<meta name="claude:search" content="可以旋轉、拆開的立體骨骼互動教材，由漫畫角色真南人解說。點任何一塊骨頭，會看到中英文名稱、位置、骨性標誌與記憶方法；另有從頭到腳的導覽、把骨架拼回去的遊戲，以及找骨頭測驗。紅青黑白漫畫風，類似三維解剖圖譜或骨骼拼圖。">
+<meta name="description" content="可以旋轉、拆開的立體骨架。點一塊骨頭，真南人就講給你聽；還能跟著導覽、拼骨架、做測驗。">
+<meta property="og:title" content="真南人骨骼教室">
+<meta property="og:description" content="可以旋轉、拆開的立體骨架。點一塊骨頭，真南人就講給你聽；還能跟著導覽、拼骨架、做測驗。">
+<meta property="og:image" content="https://phwuacademic-lab.github.io/duo-holo/bone/og.jpg">
+<meta property="og:url" content="https://phwuacademic-lab.github.io/duo-holo/bone/">
+<link rel="icon" href="face.webp">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap">
+<style>
+:root{color-scheme:dark;--r:#d4000a;--c:#12edf4;--k:#0a0a0f;--k2:#17171f;--k3:#2a2a35;--g:#c0c1cb}
+*{box-sizing:border-box;min-width:0}html,body{height:100%;margin:0}
+body{background:var(--k);color:#fff;font:16px/1.6 "Noto Sans TC",system-ui,sans-serif;overflow:hidden}
+button,input{font:inherit;color:inherit}button{cursor:pointer;min-height:44px;border:0;background:none;padding:0 14px}
+:focus-visible{outline:3px solid var(--c);outline-offset:2px}h1,h2,h3,p{margin:0}[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+#app{height:100%;display:grid;grid-template:auto minmax(0,1.3fr) minmax(0,1fr) auto/minmax(0,1fr)}
+</style></head><body>
+<style>
+#load{position:fixed;inset:0;z-index:20;background:var(--k);display:flex;flex-direction:column;transition:opacity .4s}#load.off{opacity:0;pointer-events:none}
+#load img{flex:1;min-height:0;width:100%;object-fit:cover;object-position:52% 15%}#load div{padding:22px max(20px,6vw) 34px}
+#load h2{font-weight:900;font-size:clamp(34px,9vw,52px);line-height:1.1}#load p{color:var(--g);margin-top:8px}#load i{display:block;height:8px;background:var(--k3);margin-top:16px}#load b{display:block;height:100%;width:2%;background:var(--c)}
+</style>
+<div id="load"><img src="hero.webp" alt="真南人伸手指向你，背後是紅色圓與放射線"><div><h2>真南人骨骼教室</h2><p id="lt">正在把骨頭搬進教室</p><i><b id="lb"></b></i></div></div>
+<div id="app">
+<style>
+header{display:flex;align-items:center;gap:10px;padding:6px 12px;grid-area:1/1/2/-1}header img{width:42px;height:42px;border-radius:50%}header h1{font-weight:900;font-size:20px;flex:1}
+header button{background:var(--k3);border-radius:22px;font-weight:700;font-size:15px}header button[aria-pressed=true]{background:var(--c);color:var(--k)}
+#stage{position:relative;overflow:hidden;background:#fff;touch-action:none;color:var(--k)}#stage canvas{position:absolute;inset:0;display:block}
+#bg{position:absolute;inset:0;width:100%;height:100%}#lines{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#labs span{position:absolute;left:0;top:0;background:var(--k);color:#fff;font-size:13px;font-weight:700;line-height:1.25;padding:3px 7px;white-space:nowrap;pointer-events:none}#labs small{display:block;font-size:13px;font-weight:400;color:var(--c)}
+.ctl{position:absolute;display:flex;gap:6px;left:8px;right:8px;overflow-x:auto;scrollbar-width:none}.ctl button{flex:none;background:var(--k);color:#fff;font-size:14px;font-weight:700;padding:0 12px;min-height:44px}.ctl button[aria-pressed=true]{background:var(--c);color:var(--k)}
+#top{top:8px}#reg{bottom:8px}#tag{position:absolute;left:50%;bottom:60px;transform:translateX(-50%);background:var(--r);color:#fff;font-weight:900;padding:3px 14px;white-space:nowrap;pointer-events:none}
+</style>
+<header><img src="face.webp" alt=""><h1>真南人骨骼教室</h1><button id="snd" aria-pressed="false">語音</button><button id="about">說明</button></header>
+<main id="stage"><svg id="bg" viewBox="0 0 1000 1000" preserveAspectRatio="xMidYMid slice" aria-hidden="true"></svg><svg id="lines" aria-hidden="true"></svg><div id="labs"></div><div class="ctl" id="top" role="group" aria-label="視角"></div><p id="tag" aria-live="polite" hidden></p><div class="ctl" id="reg" role="group" aria-label="區域"></div></main>
+<style>
+#panel{overflow-y:auto;background:var(--k2);padding:14px 16px 22px;overscroll-behavior:contain}
+#tabs{display:grid;grid-template-columns:repeat(4,1fr);background:var(--k);padding-bottom:env(safe-area-inset-bottom,0)}#tabs button{min-height:52px;font-weight:900;font-size:17px;color:var(--g);border-top:4px solid transparent}#tabs button[aria-selected=true]{color:#fff;border-color:var(--r);background:var(--k2)}
+#panel h2{font-weight:900;font-size:32px;line-height:1.15}#panel h3{font-size:16px;font-weight:700;margin:18px 0 6px}.en{color:var(--c);font-weight:500}
+.say{display:grid;grid-template-columns:64px 1fr;gap:14px;align-items:start;margin-top:12px}.say img{width:64px;height:64px;border-radius:50%;object-fit:cover}.say p{background:#fff;color:var(--k);padding:10px 14px;font-weight:500;position:relative}.say p::before{content:"";position:absolute;left:-10px;top:20px;border:solid transparent;border-width:7px 10px 7px 0;border-right-color:#fff}
+dl{margin:14px 0 0;display:grid;grid-template-columns:auto 1fr;gap:6px 14px}dt{color:var(--g)}dd{margin:0}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.chip{background:var(--k3);font-weight:500}.chip[aria-pressed=true]{background:#fff;color:var(--k);font-weight:700}
+.go{background:var(--c);color:var(--k);font-weight:900;padding:0 20px;min-height:48px}.go.r{background:var(--r);color:#fff}.sub{color:var(--g)}
+input[type=search]{width:100%;height:48px;background:var(--k);border:2px solid var(--k3);padding:0 14px;font-size:16px;border-radius:0;margin-top:14px}
+.sum{display:flex;height:52px;margin-top:12px;font-weight:900}.sum span{display:flex;align-items:center;justify-content:center;white-space:nowrap}
+.tray{display:grid;grid-template-columns:repeat(auto-fill,minmax(82px,1fr));gap:8px;margin-top:12px}.tray button{background:var(--r);padding:4px;height:88px}.tray img{width:100%;height:100%;object-fit:contain;display:block}.tray button[aria-pressed=true]{background:var(--c)}
+.opt{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}.opt button{background:var(--k3);font-weight:700;min-height:54px;line-height:1.25;padding:6px 10px}.opt .ok{background:var(--c);color:var(--k)}.opt .no{background:var(--r)}
+.meter{height:8px;background:var(--k3);margin:0 0 12px}.meter i{display:block;height:100%;background:var(--r)}
+.shot{display:block;width:100%;height:150px;object-fit:cover;object-position:50% 22%;margin-bottom:12px}.big{font-weight:900;font-size:52px;line-height:1}
+dialog{background:var(--k2);color:#fff;border:0;max-width:600px;width:calc(100% - 32px);max-height:84%;padding:20px;overflow:auto}dialog::backdrop{background:rgba(0,0,0,.7)}dialog h2{font-weight:900}dialog p{margin-top:10px}a{color:var(--c)}
+@media(min-width:800px){#app{grid-template:auto auto minmax(0,1fr)/minmax(0,1fr) minmax(340px,410px)}#stage{grid-area:2/1/4/2}#tabs{grid-area:2/2/3/3}#panel{grid-area:3/2/4/3}}
+</style>
+<section id="panel" role="tabpanel"></section><nav id="tabs" role="tablist"></nav></div>
+<dialog id="dlg"><h2>關於這間教室</h2>
+<p>骨頭的形狀來自公開的成年男性解剖資料，可以旋轉、拆開、逐塊點選。骨性標誌的位置由模型的幾何位置推算，是約略位置。</p>
+<p>成人通常有 206 塊骨頭，實際數目會因人而異。這個模型沒有收錄六塊耳小骨（錘骨、砧骨、鐙骨各兩塊），尾骨也沒有分開標示。牙齒、椎間盤、肋軟骨和種子骨另外標示，不算在 206 塊裡。</p>
+<p>教材文字為重新撰寫，尚未經解剖學教師審閱。考試請以課本為準，身體不適請就醫。</p>
+<p>骨骼模型：BodyParts3D，© The Database Center for Life Science，採用<a href="https://creativecommons.org/licenses/by/4.0/">姓名標示 4.0 國際授權</a>，<a href="https://dbarchive.biosciencedbc.jp/en/bodyparts3d/download.html">原始資料</a>。整理版取自 <a href="https://github.com/ashemag/human-atlas">Human Atlas</a>，本教材另外做了擷取、上色與標誌。</p>
+<div class="row"><button class="go" id="dx">知道了</button></div></dialog>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+<script type="module" src="app.js"></script>
+</body></html>
