@@ -1,7 +1,7 @@
 // 真南人虛擬主播：首頁主播台＋右下角隨行主播。聲音是事先合成的語音，按了才會播放。
 {
 const $=i=>document.getElementById(i),SKIN='#edc3a0',calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
-const NAME={home:'課程總館',courses:'三門大學課程','c-web':'網頁程式設計','c-game':'遊戲式學習','c-stat':'統計學',workshops:'十五場工作坊',films:'AI 影片',start:'怎麼開始'};
+const NAME={home:'課程總館',courses:'三門大學課程','c-web':'網頁程式設計','c-game':'遊戲式學習','c-stat':'統計學',workshops:'十六場工作坊',films:'AI 影片',start:'怎麼開始'};
 const NEXT={home:[['我是修課同學','courses'],['我想開研習','workshops'],['先看怎麼開始','start']],courses:[['網頁程式設計','c-web'],['遊戲式學習','c-game'],['統計學','c-stat']],'c-web':[['遊戲式學習','c-game'],['統計學','c-stat']],'c-game':[['統計學','c-stat'],['網頁程式設計','c-web']],'c-stat':[['網頁程式設計','c-web'],['遊戲式學習','c-game']],workshops:[['第一次參加','ws3'],['語言','isle-lang'],['運動','isle-sport'],['音樂','isle-music']],films:[['大學課程','courses'],['工作坊','workshops'],['怎麼開始','start']],start:[['大學課程','courses'],['工作坊','workshops']]};
 const shop=k=>SHOPS.find(w=>w.id===k),name=k=>NAME[k]||shop(k).title;
 const next=k=>{if(NEXT[k])return NEXT[k];const i=SHOPS.indexOf(shop(k)),n=SHOPS[(i+1)%SHOPS.length];return[['下一場：'+n.title,n.id],['回工作坊','workshops']]};
@@ -23,7 +23,7 @@ const paint=()=>{q('.go',b=>b.textContent=on?'停止介紹':'聽我介紹');q('.
  if(!on){cap(HOST[cur].t[0][0]);q('.bar i',i=>i.style.width='0')}
  q('.nx',n=>n.innerHTML=next(cur).map(([t,k])=>`<a href="#${k}" data-say="${k}">${t}</a>`).join(''))};
 const stop=()=>{on=false;soft=0;A.pause();mouth(0);paint()};
-const play=k=>{document.querySelectorAll('video').forEach(v=>v.pause());cur=k;on=true;soft=0;m=0;A.src=`voice/${k}.mp3`;const p=A.play(),me=A.src;p&&p.catch(e=>{if(on&&A.src===me&&e.name!=='AbortError')soft=performance.now()});if(!vis())setOpen(true);paint();loop()};
+const play=k=>{if(!HOST[k]){if(on)stop();return}document.querySelectorAll('video').forEach(v=>v.pause());cur=k;on=true;soft=0;m=0;A.src=`voice/${k}.mp3`;const p=A.play(),me=A.src;p&&p.catch(e=>{if(on&&A.src===me&&e.name!=='AbortError')soft=performance.now()});if(!vis())setOpen(true);paint();loop()};
 const set=k=>{if(k===cur||!HOST[k])return;on?play(k):(cur=k,paint())};
 const mouth=v=>q('.mo',g=>{g.style.display=v<.06?'none':'';if(v<.06)return;const dx=.5,dy=.866,o=30*v,tx=501+dx*-3*v,ty=172-dy*3*v,bx=504+dx*o,by=176+dy*o,top=`M484 186Q${tx} ${ty} 522 164`,all=`${top}Q${bx} ${by} 484 186Z`;g.querySelector('.cp').setAttribute('d',all);g.querySelector('.in').setAttribute('d',all);g.querySelector('.ln').setAttribute('d',all);const te=g.querySelector('.te');te.setAttribute('d',top);te.setAttribute('stroke-width',4+7*v);const to=g.querySelector('.to');to.setAttribute('cx',503+dx*o*.5);to.setAttribute('cy',176+dy*o*.52);to.setAttribute('transform',`rotate(-30 ${503+dx*o*.5} ${176+dy*o*.52})`);g.querySelector('.sh').setAttribute('transform',`translate(${dx*13*v} ${dy*13*v})`)});
 let last=0,run=0;
