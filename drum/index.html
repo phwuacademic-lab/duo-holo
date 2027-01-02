@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><title>真南人爵士鼓練習</title>
+<meta name="description" content="繁體中文的爵士鼓節奏練習遊戲。六關從單擊、雙擊、複合跳到八拍、搖滾與爵士搖擺，先聽一小節示範再跟著打，點螢幕鼓面或按鍵盤，結束後顯示準確度與左右手快慢。紅、青、黑、白漫畫風，有真南人角色陪練。">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&display=swap">
+<style>
+:root{--r:#d4000a;--c:#12edf4;--k:#0a0a0f;--w:#fff}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;color-scheme:dark;background:var(--k);color:var(--w);font:500 16px/1.6 "Noto Sans TC","PingFang TC",sans-serif;overflow-x:clip}
+button,input{font:inherit;color:inherit}button{cursor:pointer;min-height:44px;border:0}
+:focus-visible{outline:3px solid var(--c);outline-offset:2px}
+.in{max-width:900px;margin:auto;padding-inline:16px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+#stage{position:relative;height:min(56.25vw,36vh,360px);min-height:190px;background:var(--r);overflow:hidden}
+#stage[data-p=hero],#stage[data-p=snap],#stage[data-p=echo],#stage[data-p=grin]{background:#fff}
+#stage img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;visibility:hidden}
+#stage img.on{visibility:visible}
+#stage.beat img.on{transform:scale(1.025)}
+.lab{position:absolute;top:12px;writing-mode:vertical-rl;margin:0;font-weight:900;line-height:1.1;padding:10px 6px;background:var(--k);color:#fff;letter-spacing:.04em}
+h1.lab{left:max(12px,calc(50% - 438px));font-size:clamp(20px,3.6vh,32px)}
+#say{right:max(12px,calc(50% - 438px));font-size:clamp(20px,3.6vh,30px);background:#fff;color:var(--k);border:3px solid var(--k)}
+#say.r{background:var(--r);color:#fff}#say.c{background:var(--c)}
+</style>
+<header id="stage" data-p="stand"><img id="i-stand" class="on" src="img/stand.webp" alt="真南人單手插腰登場"><img id="i-snap" src="img/snap.webp" alt=""><img id="i-hero" src="img/hero.webp" alt=""><img id="i-grin" src="img/grin.webp" alt=""><img id="i-echo" src="img/echo.webp" alt="">
+<h1 class="lab">真南人爵士鼓</h1><div class="lab" id="say" aria-live="polite">選一關開打</div></header>
+<style>
+#lv{display:flex;overflow-x:auto;gap:8px;padding-block:12px;scrollbar-width:none}
+#lv button{flex:1 0 auto;padding:4px 12px;background:#26262f;font-weight:700;white-space:nowrap}
+#lv button[aria-pressed=true]{background:var(--c);color:var(--k)}
+#lv small{display:block;font-size:13px;line-height:1.2;font-weight:500}
+#sheet{background:#fff;color:var(--k);padding-block:12px 14px}
+#sheet p{margin:0 0 8px;font-size:15px;line-height:1.45}
+#g{position:relative;display:grid;gap:4px;grid-template-columns:44px repeat(var(--n),minmax(0,1fr))}
+#g b{font-size:13px;align-self:center;line-height:1.2}#g i{font-style:normal;font-size:13px;text-align:center;line-height:1.3}
+#g i.q{font-weight:900}
+.n{height:clamp(34px,5.4vh,48px);background:#ececf0;display:grid;place-items:center;font-weight:900;font-size:15px}
+.n.R{background:var(--r);color:#fff}.n.L{background:var(--c)}.n.F{background:var(--k);color:#fff}
+.n.a{font-size:20px;box-shadow:inset 0 0 0 3px var(--k)}.n.F.a{box-shadow:none}
+.n.now{transform:scale(1.12)}
+.n.p,.n.o,.n.m{position:relative}.n.p::after,.n.o::after,.n.m::after{position:absolute;inset:0;display:grid;place-items:center;font-size:14px;background:#fff;color:var(--k);border:3px solid var(--k)}
+.n.p::after{content:"準"}.n.o.e::after{content:"早"}.n.o.l::after{content:"晚"}.n.m::after{content:"漏";color:#777;border-color:#bbb}
+#head{position:absolute;top:0;bottom:0;width:3px;background:var(--k);left:0;visibility:hidden}
+</style>
+<nav class="in" id="lv" aria-label="關卡"></nav>
+<section id="sheet"><div class="in"><p id="tip"></p><div id="g"></div></div></section>
+<style>
+#pads{display:flex;justify-content:space-between;align-items:center;gap:10px;padding-block:14px;touch-action:none;user-select:none;-webkit-user-select:none}
+.pad{flex:1;max-width:230px;height:clamp(112px,19vh,170px);border-radius:50%;border:6px solid #fff;font-weight:900;font-size:18px;line-height:1.25;touch-action:none;-webkit-tap-highlight-color:transparent}
+.pad small{display:block;font-size:13px;font-weight:700}
+#pR{background:repeating-radial-gradient(circle,var(--r) 0 9px,#b40008 10px 11px)}
+#pL{background:radial-gradient(circle,var(--c) 58%,#0bb9bf 59% 64%,var(--c) 65%);color:var(--k)}
+#pF{background:radial-gradient(circle,#3b3b48 36%,#1b1b23 37%);max-width:150px}
+.pad.hit{transform:scale(.93);border-color:#ffe}
+#ctl{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding-bottom:14px}
+#go{flex:1 1 150px;background:var(--r);font-weight:900;font-size:19px;min-height:52px}#all{flex:1 1 150px;background:#fff;color:var(--k);font-weight:900;min-height:52px}
+.sp{display:flex;flex:1 1 280px;gap:8px;align-items:center}.sp button{width:44px;flex:none;background:#26262f;font-size:20px;font-weight:900}.sp input{flex:1;accent-color:var(--c);height:44px}.sp output{font-weight:900;white-space:nowrap}
+#res{background:var(--c);color:var(--k);padding-block:20px}#res h2{margin:0;font-size:36px;font-weight:900;line-height:1.1}#res p{margin:8px 0}
+.row{display:grid;grid-template-columns:52px minmax(0,1fr) 92px;gap:10px;align-items:center;font-weight:700;margin-top:6px}
+.bar{height:22px;background:#fff;position:relative}.bar::before{content:"";position:absolute;left:50%;top:-3px;bottom:-3px;width:2px;background:var(--k)}.bar span{position:absolute;top:3px;bottom:3px;width:10px;margin-left:-5px;background:var(--r)}
+.ax{display:flex;justify-content:space-between;font-size:13px;margin:4px 102px 0 62px}
+#res button{background:var(--k);color:#fff;font-weight:900;padding:0 18px;margin:12px 8px 0 0}
+#more{padding-block:22px 40px}#more h2{font-size:24px;font-weight:900;margin:0 0 8px}#more label{display:flex;gap:12px;align-items:center;min-height:44px}#more input[type=checkbox]{width:22px;height:22px;accent-color:var(--c);flex:none}#more input[type=range]{flex:1;accent-color:var(--c);height:44px}#more p{margin:8px 0;max-width:40em}
+</style>
+<div class="in" id="pads">
+<button class="pad" id="pL"></button><button class="pad" id="pF"></button><button class="pad" id="pR"></button></div>
+<div class="in" id="ctl"><button id="go">開始這一關</button><button id="all">六關連打</button>
+<div class="sp"><button id="dn" aria-label="慢一點">−</button><input id="bpm" type="range" min="40" max="160" step="1" aria-label="速度"><button id="up" aria-label="快一點">＋</button><output id="bo"></output></div></div>
+<section id="res" hidden><div class="in" id="rb"></div></section>
+<section class="in" id="more"><h2>練習設定</h2>
+<label><input type="checkbox" id="ns">我用真鼓、腿或枕頭打，不點螢幕也不計分</label>
+<label><input type="checkbox" id="gd">跟打時，示範聲繼續陪我打</label>
+<label>延遲補償<input type="range" id="lat" min="0" max="250" step="5"><output id="lo"></output></label>
+<p>鍵盤也能打：F 是左手，空白鍵是腳，J 是右手。藍牙耳機的聲音會晚到，建議用手機喇叭或有線耳機。iPhone 沒聲音時，請先關掉靜音模式。</p>
+<p>手腕放鬆，棒頭自然彈起。先慢而準，連續兩次八十分以上，再加快 5。手或手腕會痛就停下來休息。</p></section>
+<script>{
+const $=i=>document.getElementById(i),S={R:'右',L:'左',F:'踩'};
+// 每關：n 為一小節格數；R、L、F 為打擊格；a 為重音格
+const LV=[
+{t:'單擊',s:'右左右左',n:8,R:[0,2,4,6],L:[1,3,5,7],a:[0,4],d:'右左輪流，一手一下。兩手要一樣大聲。'},
+{t:'雙擊',s:'右右左左',n:8,R:[0,1,4,5],L:[2,3,6,7],a:[0,4],d:'每手連打兩下。第二下常會變小聲，別讓它偷懶。'},
+{t:'複合跳',s:'右左右右',n:8,R:[0,2,3,5],L:[1,4,6,7],a:[0,4],d:'右左右右、左右左左。第一下打重一點，就聽得出換手。'},
+{t:'基本八拍',s:'三肢合體',n:8,k:1,R:[0,1,2,3,4,5,6,7],L:[2,6],F:[0,4],a:[2,6],d:'右手鈸打滿八下，大鼓踩第 1、3 拍，小鼓打第 2、4 拍。'},
+{t:'搖滾',s:'大鼓多一腳',n:8,k:1,R:[0,1,2,3,4,5,6,7],L:[2,6],F:[0,4,5],a:[2,6],d:'和上一關只差一腳：第 3 拍後半再補踩一下大鼓。'},
+{t:'爵士搖擺',s:'叮，叮嗒叮',n:12,k:2,R:[0,3,5,6,9,11],L:[9],F:[3,9],a:[3,9],d:'一拍分三份，中間那份不打。右手打疊音鈸，左腳踩合鈸在第 2、4 拍，左手在第 4 拍輕點小鼓。'}];
+let st={};try{st=JSON.parse(localStorage.znrDrum||'{}')}catch(e){}
+st={lv:0,bpm:70,lat:0,ns:false,gd:false,best:{},...st};
+const save=()=>{try{localStorage.znrDrum=JSON.stringify(st)}catch(e){}};
+let ac,out,noise,run=null,view=-1,sayT;
+const lanes=l=>l.k?['R','L','F']:['R','L'];
+function pic(p){$('stage').dataset.p=p;document.querySelectorAll('#stage img').forEach(i=>i.classList.toggle('on',i.id=='i-'+p))}
+function say(t,c=''){$('say').textContent=t;$('say').className='lab '+c}
+function menu(){$('lv').innerHTML=LV.map((l,i)=>`<button data-i="${i}" aria-pressed="${i==st.lv}">${l.t}<small>${st.best[i]?'最佳 '+st.best[i]+' 分':l.s}</small></button>`).join('')}
+function show(i){view=i;const l=LV[i],sub=l.n/4;$('tip').textContent=l.d;$('g').style.setProperty('--n',l.n);
+ let h='<b></b>';for(let s=0;s<l.n;s++)h+=s%sub?`<i>${sub==3?(s%3==2?'嗒':'·'):'＋'}</i>`:`<i class="q">${s/sub+1}</i>`;
+ for(const k of lanes(l)){h+=`<b>${{R:l.k==2?'疊音鈸':l.k?'合鈸':'右手',L:l.k?'小鼓':'左手',F:l.k==2?'左腳':'大鼓'}[k]}</b>`;
+  for(let s=0;s<l.n;s++){const y=l[k].includes(s);h+=`<div class="n ${y?k:''} ${y&&k!='F'&&l.a.includes(s)&&!(l.k&&k=='R')?'a':''}" id="c${k}${s}">${y?S[k]:''}</div>`}}
+ $('g').innerHTML=h+'<div id="head"></div>';
+ $('pL').innerHTML=(l.k?'小鼓':'左手')+(l.k?'<small>左手</small>':'');$('pR').innerHTML=(l.k==2?'疊音鈸':l.k?'合鈸':'右手')+(l.k?'<small>右手</small>':'');
+ $('pF').innerHTML=l.k==2?'踩鈸<small>左腳</small>':'大鼓<small>右腳</small>';$('pF').hidden=!l.k;$('pF').style.display=l.k?'':'none'}
+function init(){if(!ac){ac=new (window.AudioContext||webkitAudioContext)({latencyHint:'interactive'});out=ac.createGain();out.gain.value=.8;out.connect(ac.destination);
+ noise=ac.createBuffer(1,ac.sampleRate,ac.sampleRate);const d=noise.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}return ac.resume()}
+function tone(t,f,f2,len,v,o,ty='sine'){const x=ac.createOscillator(),g=ac.createGain();x.type=ty;x.frequency.setValueAtTime(f,t);x.frequency.exponentialRampToValueAtTime(f2,t+len*.6);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+len);x.connect(g).connect(o);x.start(t);x.stop(t+len)}
+function hiss(t,ft,f,len,v,o){const x=ac.createBufferSource(),q=ac.createBiquadFilter(),g=ac.createGain();x.buffer=noise;q.type=ft;q.frequency.value=f;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+len);x.connect(q).connect(g).connect(o);x.start(t,Math.random()*.3);x.stop(t+len)}
+function snd(l,k,t,v=1,o=out){
+ if(!l.k){tone(t,k=='R'?330:220,k=='R'?250:165,.11,.7*v,o,'triangle');hiss(t,'bandpass',k=='R'?2600:1700,.05,.7*v,o)}
+ else if(k=='F'&&l.k==1)tone(t,150,45,.28,1*v,o),hiss(t,'lowpass',900,.02,.4*v,o);
+ else if(k=='F')hiss(t,'highpass',7000,.06,.45*v,o);
+ else if(k=='L')tone(t,210,150,.12,.45*v*(l.k==2?.6:1),o,'triangle'),hiss(t,'highpass',1500,l.k==2?.09:.17,.6*v*(l.k==2?.5:1),o);
+ else if(l.k==1)hiss(t,'highpass',8000,.06,.35*v,o);
+ else{hiss(t,'highpass',6500,.5,.16*v,o);tone(t,3150,3140,.35,.07*v,o);tone(t,4430,4420,.25,.05*v,o)}}
+const olat=()=>Math.min(.3,ac.outputLatency||ac.baseLatency||0);
+async function start(all){
+ await init();stop();const bar=240/st.bpm,g=ac.createGain();g.connect(out);
+ const r={all,bar,g,ev:[],notes:[],seg:[],i:0,extra:{},t0:ac.currentTime+.25,cur:-9};
+ let b=1;for(const i of all?LV.map((_,i)=>i):[st.lv]){r.seg.push({lv:i,b0:b,pl:all?2:4});
+  const l=LV[i],pl=all?2:4;for(let j=0;j<=pl;j++)for(const k of lanes(l))for(const s of l[k]){const t=(b+j)*bar+s/l.n*bar,ac2=!l.k&&!l.a.includes(s)?.55:1;
+   if(!j||st.gd)r.ev.push([t,o=>snd(l,k,o,ac2*(j?.6:1),g)]);
+   if(j){const ss=l[k],ix=ss.indexOf(s),gap=((ix+1<ss.length?ss[ix+1]:ss[0]+l.n)-s)/l.n*bar,pv=(s-(ix?ss[ix-1]:ss[ss.length-1]-l.n))/l.n*bar;r.notes.push({t,k,s,b:b+j,lv:i,w:Math.min(.16,gap*.49,pv*.49)})}}
+  b+=pl+1}
+ r.bars=b;for(let j=0;j<b*4;j++)r.ev.push([j*bar/4,o=>tone(o,j%4?1000:1500,j%4?990:1490,.05,j<4?.5:.22,g,'square')]);
+ r.ev.sort((x,y)=>x[0]-y[0]);r.notes.sort((x,y)=>x.t-y.t);run=r;show(r.seg[0].lv);$('res').hidden=true;$('go').textContent='停止';
+ $('stage').scrollIntoView({block:'start'});r.tm=setInterval(pump,25);pump();requestAnimationFrame(frame)}
+function pump(){const r=run;if(!r)return;while(r.i<r.ev.length&&r.t0+r.ev[r.i][0]<ac.currentTime+.15){const e=r.ev[r.i++];e[1](Math.max(ac.currentTime,r.t0+e[0]))}}
+function stop(){if(!run)return;clearInterval(run.tm);run.g.disconnect();run=null;$('go').textContent='開始這一關';$('stage').classList.remove('beat');show(st.lv);pic('stand');say('選一關開打')}
+function mark(n){const c=$('c'+n.k+n.s);if(c)c.classList.add(...(n.r=='p'?['p']:n.r=='m'?['m']:['o',n.d<0?'e':'l']))}
+function frame(){const r=run;if(!r)return;const t=ac.currentTime-olat()-r.t0,b=Math.floor(t/r.bar),ph=t/r.bar-b;
+ if(t<0)return requestAnimationFrame(frame);
+ const sg=[...r.seg].reverse().find(s=>b>=s.b0)||r.seg[0];
+ if(b!=r.cur&&b<r.bars){r.cur=b;if(view!=sg.lv)show(sg.lv);document.querySelectorAll('.n').forEach(c=>c.classList.remove('p','o','m','e','l'));
+  for(const n of r.notes)if(n.b==b&&n.r)mark(n);
+  if(b<1)pic('stand');else if(b==sg.b0){pic('snap');say('先聽一小節','c')}else{pic('hero');say(b==sg.b0+1?'換你打':'還有'+'零一二三四'[sg.b0+sg.pl-b+1]+'小節','r')}}
+ if(b<1)say(String(Math.min(4,Math.floor(ph*4)+1)));
+ const l=LV[sg.lv],hd=$('head'),f=$('cR0'),z=$('cR'+(l.n-1)),st8=Math.floor(ph*l.n);
+ if(b>0&&b<r.bars){hd.style.visibility='visible';const x0=f.offsetLeft,w=(z.offsetLeft-x0)/(l.n-1);hd.style.left=x0+f.offsetWidth/2+ph*l.n*w-1+'px';
+  if(r.ls!=b*99+st8){r.ls=b*99+st8;document.querySelectorAll('.n.now').forEach(c=>c.classList.remove('now'));for(const k of lanes(l))if(l[k].includes(st8))$('c'+k+st8).classList.add('now')}}
+ $('stage').classList.toggle('beat',ph*4%1<.25);
+ if(!st.ns)for(const n of r.notes)if(!n.r&&t-st.lat/1000>n.t+n.w){n.r='m';if(n.b==r.cur)mark(n)}
+ if(t>r.bars*r.bar+.45)return done(r);requestAnimationFrame(frame)}
+async function hit(k){const p=$('p'+k);p.classList.add('hit');setTimeout(()=>p.classList.remove('hit'),90);
+ if(!ac||ac.state!='running')await init();const l=LV[view];if(k=='F'&&!l.k)return;snd(l,k,ac.currentTime);
+ const r=run;if(!r||st.ns)return;const t=ac.currentTime-olat()-r.t0-st.lat/1000;let m=null;
+ for(const n of r.notes)if(n.k==k&&!n.r&&Math.abs(t-n.t)<=n.w&&(!m||Math.abs(t-n.t)<Math.abs(t-m.t)))m=n;
+ if(m){m.d=t-m.t;m.r=Math.abs(m.d)<=.05?'p':'o';if(m.b==r.cur)mark(m)}
+ else{const sg=r.seg.find(s=>t>(s.b0+1)*r.bar-.1&&t<(s.b0+s.pl+1)*r.bar);if(sg)r.extra[sg.lv]=(r.extra[sg.lv]||0)+1}}
+const med=a=>{a=[...a].sort((x,y)=>x-y);return a[a.length>>1]};
+function score(ns,ex){return Math.max(0,Math.round(100*(ns.reduce((s,n)=>s+(n.r=='p'?1:n.r=='o'?(Math.abs(n.d)<.09?.8:.5):0),0)-ex*.3)/ns.length))}
+function done(r){const ns=r.notes,ex=r.extra;stop();const R=$('rb');$('res').hidden=false;
+ if(st.ns){pic('grin');say('打完了','c');R.innerHTML='<h2>打完了</h2><p>這次沒有計分。覺得輕鬆，就把速度加 5 再來一次。</p>';}
+ else{const per=r.seg.map(s=>[s.lv,score(ns.filter(n=>n.lv==s.lv),ex[s.lv]||0)]),sc=Math.round(per.reduce((a,x)=>a+x[1],0)/per.length);
+  for(const [i,v] of per)if(v>(st.best[i]||0))st.best[i]=v;save();menu();
+  const h=ns.filter(n=>n.d!=null),off=h.length?Math.round(med(h.map(n=>n.d))*1000):0,miss=ns.filter(n=>n.r=='m').length,exs=Object.values(ex).reduce((a,b)=>a+b,0);
+  pic(sc>=80?'grin':sc>=50?'hero':'echo');say(sc>=80?'這手穩':sc>=50?'差一點點':'慢下來',sc>=80?'c':'r');
+  const low=per.reduce((a,x)=>x[1]<a[1]?x:a);
+  const adv=!h.length?'沒有收到你的敲擊。點上方鼓面，或到設定勾選「不計分」。':r.all&&low[1]>=90?'六關都很穩。速度加 5，再連打一次。':r.all?`最需要練的是「${LV[low[0]].t}」，${low[1]} 分。單獨練它。`:sc>=80?'夠穩了。速度加 5，或換下一關。':miss>ns.length*.3?'漏得比較多。速度先降 10，跟上再說。':off<-25?'整體偏快。等拍子到了再下手。':off>25?'整體偏慢。棒子提早一點準備。':'時間差不多，剩下是穩定度。同速度再打一次。';
+  const nm={R:'右手',L:'左手',F:'腳'};
+  R.innerHTML=`<h2>${sc} 分</h2><p>${ns.length} 下打到 ${h.length} 下，漏 ${miss} 下，多打 ${exs} 下。</p><p><b>${adv}</b></p>`+
+  ['R','L','F'].map(k=>{const a=h.filter(n=>n.k==k);if(!a.length)return'';const m=Math.round(med(a.map(n=>n.d))*1000);return`<div class="row">${nm[k]}<div class="bar"><span style="left:${Math.max(4,Math.min(96,50+m/3))}%"></span></div>${Math.abs(m)<10?'剛剛好':(m<0?'早 ':'晚 ')+Math.abs(m)+' 毫秒'}</div>`}).join('')+(h.length?'<div class="ax"><span>太早</span><span>準</span><span>太晚</span></div>':'')+
+  (h.length>7&&off>40?`<button id="cal">把固定慢的 ${off} 毫秒算成裝置延遲</button>`:'');
+  if($('cal'))$('cal').onclick=e=>{st.lat=Math.min(250,Math.round((st.lat+off)/5)*5);sync();e.target.textContent='已補償，再打一次';e.target.disabled=true}}
+ const again=document.createElement('button');again.textContent='再打一次';again.onclick=()=>start(r.all);R.append(again);
+ if(!r.all&&st.lv<5){const n=document.createElement('button');n.textContent='下一關：'+LV[st.lv+1].t;n.onclick=()=>{pick(st.lv+1);start(false)};R.append(n)}
+ $('res').scrollIntoView({block:'nearest'})}
+function sync(){$('bpm').value=st.bpm;$('bo').textContent='速度 '+st.bpm;$('lat').value=st.lat;$('lo').textContent=st.lat+' 毫秒';$('ns').checked=st.ns;$('gd').checked=st.gd;save()}
+function pick(i){stop();st.lv=i;save();menu();show(i);$('res').hidden=true;pic('stand');say('選一關開打')}
+function tempo(v){if(run)stop();st.bpm=Math.max(40,Math.min(160,v));sync()}
+$('lv').onclick=e=>{const b=e.target.closest('button');if(b)pick(+b.dataset.i)};
+$('go').onclick=()=>run?stop():start(false);$('all').onclick=()=>start(true);
+$('bpm').oninput=e=>tempo(+e.target.value);$('dn').onclick=()=>tempo(st.bpm-5);$('up').onclick=()=>tempo(st.bpm+5);
+$('lat').oninput=e=>{st.lat=+e.target.value;sync()};$('ns').onchange=e=>{stop();st.ns=e.target.checked;sync()};$('gd').onchange=e=>{stop();st.gd=e.target.checked;sync()};
+for(const k of 'RLF'){$('p'+k).addEventListener('pointerdown',e=>{e.preventDefault();hit(k)});$('p'+k).addEventListener('click',e=>{if(!e.detail&&!e.pointerType)hit(k)})}
+addEventListener('keydown',e=>{const k={KeyF:'L',KeyJ:'R',Space:'F'}[e.code];if(!k||e.repeat||e.ctrlKey||e.metaKey)return;if(k=='F'&&!run&&e.target.closest('button,input'))return;e.preventDefault();hit(k)});
+addEventListener('keyup',e=>{if(e.code=='Space'&&run)e.preventDefault()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)stop()});
+if(!LV[st.lv])st.lv=0;menu();show(st.lv);sync();
+}</script></body></html>

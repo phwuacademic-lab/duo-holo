@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>真南人開髖熱身</title>
+<meta name="description" content="開髖熱身互動教學網站，以紅青漫畫風角色示範十個髖關節熱身動作。可以切換起始與到位姿勢、查看步驟與常見錯誤、跟著計時器練三分鐘版或完整版、記錄練習前後的緊繃感，並做五題小測驗。別名：髖關節活動度、骨盆熱身、伸展跟練。">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap">
+<style>
+:root{--cy:#4db3da;--cyd:#0d5f80;--red:#cf3f31;--ink:#15181b;--pa:#eaf6fb}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:68px;scroll-behavior:smooth}
+body{margin:0;background:#fff;color:var(--ink);color-scheme:light;font:17px/1.7 "Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;overflow-x:clip}
+h1,h2,h3{font-weight:900;line-height:1.15;margin:0;text-wrap:balance}
+h2{font-size:clamp(30px,5vw,46px)}h3{font-size:22px}p{margin:0}
+button{font:inherit;color:inherit;cursor:pointer;min-height:48px;border:3px solid var(--ink);background:#fff;padding:8px 18px;font-weight:700;border-radius:4px;touch-action:manipulation;transition:transform .15s ease-out,background .15s ease-out}
+button:active{transform:translateY(2px)}button:disabled{opacity:.4;cursor:default}
+.go{background:var(--red);color:#fff}.go:hover{background:#b23327}
+:focus-visible{outline:4px solid var(--cyd);outline-offset:3px}
+.in{max-width:1160px;margin:auto;padding:0 18px}
+section{padding:64px 0}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+nav{position:sticky;top:0;z-index:5;background:var(--ink);color:#fff}
+nav .in{display:flex;align-items:center;gap:4px;height:56px}
+nav b{margin-right:auto;font-weight:900;white-space:nowrap}
+nav a{color:#fff;text-decoration:none;font-weight:700;padding:0 10px;height:56px;display:grid;place-items:center;white-space:nowrap}
+nav a:hover{background:var(--red)}
+@media(max-width:560px){nav b{display:none}nav .in{padding:0}nav a{flex:1;padding:0 4px}}
+.hero{padding:0;border-bottom:6px solid var(--ink);background:#fff}
+.hero img{display:block;width:100%;height:min(62vh,600px);object-fit:cover;object-position:50% 30%}
+.band{background:var(--cy);border-top:6px solid var(--ink)}
+.band .in{display:grid;grid-template-columns:1fr auto;gap:16px 32px;align-items:center;padding-block:24px}
+h1{font-size:clamp(38px,7vw,68px)}
+.band p{font-weight:500;max-width:34em;margin-top:8px}
+.acts{display:flex;gap:12px;flex-wrap:wrap}.acts button{min-height:60px;font-size:19px}
+@media(min-width:900px){.hero{display:grid;grid-template-columns:1.55fr 1fr}.hero img{height:auto;aspect-ratio:16/9.6;object-position:50% 50%}.band{border-top:0;border-left:6px solid var(--ink);display:grid;align-items:center}.band .in{grid-template-columns:1fr;margin:0;padding-inline:32px}h1{font-size:clamp(44px,5vw,76px)}.nine{position:sticky;top:76px}}
+@media(max-width:760px){.band .in{grid-template-columns:1fr}.hero img{height:44vh;min-height:250px}.acts button{flex:1;white-space:nowrap;padding-inline:10px}}
+</style>
+<nav aria-label="主要單元"><div class="in"><b>真南人開髖熱身</b><a href="#learn">學動作</a><a href="#practice">跟練</a><a href="#feel">比一比</a><a href="#quiz">小測驗</a></div></nav>
+<header class="hero">
+<img src="img/hero.webp" alt="真南人壓低身體做側弓步，背後是青色大圓與紅色小圓">
+<div class="band"><div class="in"><div><h1><span style="display:inline-block">真南人</span><span style="display:inline-block">開髖熱身</span></h1><p>久坐之後，髖部卡卡的？十個動作從躺著做到站起來，先看懂，再跟著真南人一起練。</p></div>
+<div class="acts"><button class="go" id="heroGo">馬上跟練</button><button id="heroLearn">先學動作</button></div></div></div>
+</header>
+
+<style>
+.safe{background:var(--ink);color:#fff;padding:28px 0}
+.safe .in{display:grid;grid-template-columns:repeat(3,1fr);gap:12px 36px}
+.safe strong{display:block;color:#8fdcf8;font-size:19px}
+@media(max-width:760px){.safe .in{grid-template-columns:1fr}}
+</style>
+<section class="safe" aria-label="安全提醒"><div class="in">
+<p><strong>感覺到拉伸就好</strong>輕微緊繃是正常的；刺痛、麻、髖部前側被夾住，就縮小幅度或停下來。</p>
+<p><strong>先暖身再開始</strong>原地踏步或快走兩三分鐘。動作放慢，不要彈震。</p>
+<p><strong>這些情況先問專業人員</strong>髖、膝、腰正在痛或剛受傷，開過刀、懷孕，或平衡不好。</p>
+</div></section>
+
+<style>
+#learn .top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:12px 24px;margin-bottom:22px}
+.bar{height:16px;border:3px solid var(--ink);background:#fff;border-radius:3px;overflow:hidden}.bar i{display:block;height:100%;background:var(--cy);width:0;transition:width .35s cubic-bezier(.2,.8,.3,1)}
+.prog{width:min(100%,300px);font-weight:700}
+.grid{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:28px;align-items:start}
+.nine{display:grid;grid-template-columns:repeat(3,1fr);gap:0;border:3px solid var(--ink)}
+.nine button{border:0;outline:1.5px solid var(--ink);border-radius:0;padding:6px 4px 8px;font-size:15px;line-height:1.25;position:relative;background:#fff}
+.nine img{display:block;width:100%;height:auto;mix-blend-mode:multiply}
+.nine [aria-pressed=true]{background:linear-gradient(#fff 72%,var(--cy) 72%);box-shadow:inset 0 0 0 5px var(--cy)}
+.nine .ok::after{content:"已學會";position:absolute;top:0;right:0;background:var(--red);color:#fff;font-size:13px;padding:1px 6px}
+.nine button:nth-child(4){grid-column:1/-1}.pair{display:grid;grid-template-columns:1fr 1fr;width:66%;margin:auto}
+.card{border:3px solid var(--ink)}
+.stage{position:relative;background:var(--pa);aspect-ratio:700/600;max-height:480px;width:100%;overflow:hidden}
+.stage img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;mix-blend-mode:multiply;transition:opacity .28s ease-in-out}
+.stage .b{opacity:0}.stage.end .a{opacity:0}.stage.end .b{opacity:1}
+.seg{display:grid;grid-template-columns:1fr 1fr 1.2fr;border-block:3px solid var(--ink)}
+.seg button{border:0;border-radius:0;min-height:54px;padding:6px}.seg button+button{border-left:3px solid var(--ink)}
+.seg [aria-pressed=true]{background:var(--ink);color:#fff}
+.tx{padding:20px}
+.tx h3{font-size:30px}.tx .dose{font-weight:700;color:var(--cyd);margin:4px 0 12px}
+.tx ol{margin:0 0 16px;padding-left:1.4em}.tx li{margin:4px 0}.tx li::marker{font-weight:900;color:var(--red)}
+.tx dl{display:grid;grid-template-columns:max-content 1fr;gap:6px 14px;margin:0 0 20px}.tx dt{font-weight:900}.tx dd{margin:0}
+.nav2{display:flex;gap:12px;flex-wrap:wrap}.nav2 .go{flex:1}
+@media(max-width:820px){.grid{grid-template-columns:1fr}.tx{padding:16px}.tx dl{grid-template-columns:1fr;gap:0}.tx dd{margin-bottom:8px}}
+</style>
+<section id="learn"><div class="in">
+<div class="top"><h2>十個動作，一格一格學</h2><div class="prog"><span id="lp">已學會 0／10 個</span><div class="bar"><i id="lb"></i></div></div></div>
+<div class="grid"><div class="nine" id="nine"></div>
+<article class="card" id="card">
+<div class="stage" id="stage"><img class="a" alt=""><img class="b" alt=""></div>
+<div class="seg"><button id="s0">起始</button><button id="s1">到位</button><button id="sp">連續播放</button></div>
+<div class="tx"><h3 id="mn"></h3><p class="dose" id="md"></p><ol id="ms"></ol><dl><dt>感覺在哪</dt><dd id="mf"></dd><dt>常見錯誤</dt><dd id="me"></dd><dt>太難的話</dt><dd id="mz"></dd></dl>
+<div class="nav2"><button id="prev">上一個</button><button class="go" id="done">我學會了，下一個</button></div></div>
+</article></div>
+</div></section>
+
+<style>
+#practice{background:var(--red);color:#fff;border-block:6px solid var(--ink)}
+.modes{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin:26px 0 18px}
+.modes button{color:var(--ink);text-align:left;padding:22px;display:block;font-weight:500;border-width:4px}
+.modes button:hover{background:var(--pa)}
+.modes b{display:block;font-weight:900;font-size:clamp(26px,4vw,38px);line-height:1.2}
+.strip{display:flex;margin:12px -6px 0}.strip img{flex:1;width:0;height:auto;mix-blend-mode:multiply}
+.opts{display:flex;flex-wrap:wrap;gap:8px 28px}
+.opts label{display:flex;gap:10px;align-items:center;min-height:44px;font-weight:700;cursor:pointer}
+.opts input{width:24px;height:24px;accent-color:var(--ink)}
+@media(max-width:760px){.modes{grid-template-columns:1fr}}
+</style>
+<section id="practice"><div class="in"><h2>跟著真南人練</h2>
+<div class="modes" id="modes"></div>
+<div class="opts"><label><input type="checkbox" id="oBeep" checked>提示音</label><label id="lVoice" hidden><input type="checkbox" id="oVoice">唸出動作名稱（裝置語音）</label></div>
+</div></section>
+
+<style>
+#feel .two{display:grid;grid-template-columns:1fr 1fr;gap:28px;margin:24px 0 16px}
+fieldset{border:3px solid var(--ink);padding:14px 18px 20px;margin:0}legend{font-weight:900;font-size:22px;padding:0 8px}
+.five{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}.five button{padding:0;min-height:58px;font-size:22px;font-weight:900}
+.five [aria-pressed=true]{background:var(--cy)}
+.ends{display:flex;justify-content:space-between;margin-top:6px}
+#fr{font-size:22px;font-weight:900;min-height:1.7em}
+@media(max-width:760px){#feel .two{grid-template-columns:1fr}}
+</style>
+<section id="feel"><div class="in"><h2>熱身前後，比一比</h2><p style="margin-top:10px">站起來走幾步、慢慢蹲一下，替髖部的緊繃感打分數。練完再打一次。</p>
+<div class="two" id="two"></div><p id="fr" aria-live="polite"></p>
+<button id="fu" hidden>復原上一次打分</button>
+</div></section>
+
+<style>
+#quiz{background:var(--cy);border-block:6px solid var(--ink)}
+.q{background:#fff;border:4px solid var(--ink);padding:22px;margin-top:22px}
+.q h3{font-size:clamp(21px,3vw,26px);line-height:1.4;margin:12px 0 16px}
+.q .op{display:grid;gap:12px}.q .op button{text-align:left;min-height:58px;font-weight:500}
+.op .yes{background:#d8f1db;border-color:#1d6b2b}.op .no{background:#fbdcd8;border-color:var(--red)}
+.ex{margin-top:16px;padding-top:14px;border-top:3px solid var(--ink)}
+.row{display:flex;gap:12px;flex-wrap:wrap;margin-top:16px}
+footer{padding:40px 0 60px}footer p{max-width:46em;margin-top:10px}footer a{color:var(--cyd)}
+#toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,120px);background:var(--ink);color:#fff;font-weight:700;padding:12px 22px;border-radius:4px;transition:transform .25s cubic-bezier(.2,.8,.3,1);z-index:30;visibility:hidden}
+#toast.on{transform:translate(-50%,0);visibility:visible}
+</style>
+<section id="quiz"><div class="in"><h2>五題小測驗</h2><div class="q" id="q" aria-live="polite"></div></div></section>
+
+<footer><div class="in"><h3>為什麼這樣排</h3>
+<p>順序從躺、坐、跪到站，把短時間停留的伸展放前面，用會動的動作收尾。研究回顧指出，每個肌群靜態伸展不到 60 秒，對運動表現的影響很小；動態伸展則適合放進熱身。每次練習的秒數是本網站設計的入門安排，可以依自己的狀況增減。</p>
+<p>參考：<a href="https://pubmed.ncbi.nlm.nih.gov/26642915/">Behm 等人 2016 年的系統性回顧</a>、<a href="https://pubmed.ncbi.nlm.nih.gov/21659901/">靜態伸展與肌力表現的系統性回顧</a>、<a href="https://pubmed.ncbi.nlm.nih.gov/29063454/">動態伸展的文獻分析</a></p>
+<p>本頁是一般運動教學，不能取代醫師或物理治療師的評估。「坐姿四字開合」的動作參考<a href="https://www.facebook.com/reel/1880890156427580">劉書豪 Noah 的短片</a>，文字與插圖重新製作。插圖以 Google Flow 生成。</p>
+<p style="margin-top:36px"><button id="reset">清除這台裝置上的紀錄</button></p>
+</div></footer>
+
+<style>
+#play{border:0;padding:0;width:100vw;height:100dvh;max-width:none;max-height:none;background:#fff;color:var(--ink)}
+#play::backdrop{background:#000}
+.pl{height:100%;display:grid;grid-template-rows:auto auto 1fr auto auto;gap:10px;max-width:900px;margin:auto;padding:14px 18px max(18px,env(safe-area-inset-bottom))}
+.ph{display:flex;justify-content:space-between;align-items:center;gap:12px;font-weight:700}
+.pl .stage{aspect-ratio:auto;height:100%;max-height:none;min-height:140px;border:3px solid var(--ink)}
+.pi{display:grid;grid-template-columns:1fr auto;gap:0 18px;align-items:center}
+.pi h3{font-size:clamp(26px,5vw,42px)}
+#pt{font-weight:900;font-size:clamp(64px,15vw,120px);line-height:1;font-variant-numeric:tabular-nums;min-width:1.2em;text-align:right}
+#play.rest .pi{color:var(--red)}
+.pc{display:grid;grid-template-columns:1fr 1.5fr 1fr;gap:12px}.pc button{min-height:60px;padding-inline:6px}
+.fin{display:grid;place-content:center;justify-items:center;text-align:center;gap:16px;height:100%;padding:24px;background:var(--pa)}
+.fin img{width:min(72vw,420px);mix-blend-mode:multiply}
+@media(max-height:520px){.pl{grid-template-rows:auto auto 1fr auto;grid-template-columns:1fr 1fr}.ph,.pl>.bar{grid-column:1/-1}.pl .stage{grid-row:3/5}#pc2{font-size:15px}}
+</style>
+<dialog id="play" aria-label="跟練計時器">
+<div class="pl" id="pl"><div class="ph"><span id="pn"></span><button id="px">結束</button></div><div class="bar"><i id="pb"></i></div>
+<div class="stage" id="pstage"><img class="a" alt=""><img class="b" alt=""></div>
+<div class="pi"><div><h3 id="ph" aria-live="polite"></h3><p id="pc2"></p></div><div id="pt" role="timer"></div></div>
+<div class="pc"><button id="pp">上一個</button><button class="go" id="pz">暫停</button><button id="pk">下一個</button></div></div>
+<div class="fin" id="fin" hidden><img src="img/squat-2.webp" alt="真南人深蹲合掌"><h2>做完了！</h2><p id="ft"></p><div class="row"><button class="go" id="fgo">去打練習後的分數</button><button id="fx">關閉</button></div></div>
+</dialog>
+<div id="toast" role="status"></div>
+
+<script>{
+const $=i=>document.getElementById(i);
+// id、名稱、兩側、次數、步驟、感覺、錯誤、降階、跟練口令
+const M=[
+["bridge","臀橋",0,"慢慢做 8 到 10 次",["仰躺，膝蓋彎曲，腳掌踩地與髖同寬。","吐氣，臀部用力把骨盆推高。","肩、髖、膝接近一直線時停一下，再慢慢放下。"],"臀部後側用力，髖部前側打開","拼命拱腰往上頂。把肋骨收住，抬到臀部最用力的高度就好。","只抬一半高度，或把腳稍微踩遠一點。","臀部出力，慢慢上、慢慢下"],
+["rock","開膝後坐",0,"慢慢做 8 到 10 次",["四足跪姿，手在肩膀下方，膝蓋打開比髖寬。","背部拉長，臀部慢慢往腳跟方向坐。","停一個呼吸，再回到起始位置。"],"大腿內側與髖部深處","為了坐更低而把腰拱圓。背開始變圓，就停在那裡。","膝蓋少打開一點，膝下墊毛巾。","背拉長，臀部往後坐"],
+["butterfly","蝴蝶式",0,"停 20 到 30 秒",["坐在地上，兩腳腳掌相對，手握腳踝。","坐高，讓脊椎往上延伸。","膝蓋自然往兩側放低，保持呼吸。"],"大腿內側","用手用力壓膝蓋，或上下彈震。讓重量自然帶下去。","臀部下方墊一本厚書或枕頭。","坐高，膝蓋放鬆往下"],
+["four","坐姿四字開合",1,"每側慢慢開合 5 到 6 次",["坐直，雙腳先伸直，一腳彎起踩地。","另一腳腳踝勾到彎起那腳的大腿上，腿的形狀像數字 4。","雙手抱胸坐高，雙腿慢慢往外倒成盤腿，再慢慢收回來。"],"上面那條腿的臀部後外側","駝背、腰往後癱。坐不高就先不要抱胸，改用手撐地。膝蓋有扭痛就停。","雙手撐在身後，腿只倒到一半，或坐在椅子上把腳踝勾到大腿。","坐高，雙腿慢慢往外倒，再收回來"],
+["switch","九十度轉髖",0,"左右來回 6 到 8 次",["坐地，雙手撐在身後，兩膝彎曲約九十度。","兩膝一起慢慢倒向一側，貼近地面。","抬起膝蓋，轉向另一側。"],"髖部外側與深處的轉動","用甩的，或膝蓋有扭痛還硬轉。轉動要從髖部開始。","腳踩寬、手撐遠，膝蓋只倒到一半。","膝蓋慢慢倒向另一側"],
+["kneel","跪姿弓箭步",1,"每側停 20 到 30 秒",["後膝墊毛巾，前腳踩穩，兩膝約九十度。","收緊後腳那側的臀部，身體保持直立。","整個骨盆往前移一點，停住呼吸幾次。"],"後腳那側的髖部前方","腰往前挺來假裝有拉到。先夾臀，再移動。","手扶椅子，前移幅度小一點。","夾住臀部，骨盆往前移"],
+["squat","深蹲開膝",0,"蹲下停 2 秒，做 6 到 8 次",["站得比肩膀稍寬，腳尖微微朝外。","臀部往下坐，胸口抬高。","手肘在膝蓋內側，輕輕把膝蓋往外推。"],"大腿內側、髖部與腳踝","腳跟離地、膝蓋往內夾。腳跟離地就蹲高一點。","手扶桌邊，或在腳跟下墊薄書。","腳跟踩穩，膝蓋朝腳尖"],
+["lunge","側弓步",1,"每側 6 到 8 次",["站寬，兩腳踩平。","臀部往後往旁邊坐，一腳彎、另一腳打直。","腳掌推地，回到中間。"],"打直那條腿的內側","彎曲的膝蓋往內倒。讓膝蓋對準腳尖方向。","步伐站窄一點，只坐一點點。","臀部往後坐，另一腳打直"],
+["gate","站姿開門",1,"每側 6 到 8 次",["手扶穩固的椅背，單腳站穩。","另一腳膝蓋抬到舒服的高度。","膝蓋像開門一樣往外打開，骨盆留在正面。"],"髖部外側與前方","整個身體跟著轉過去。只讓大腿轉動。","膝蓋抬低一點，腳尖可以點地。","膝蓋往外打開，骨盆不動"],
+["swing","前後擺腿",1,"每側 8 到 10 次",["手叉腰或側邊扶牆，單腳站穩，前後淨空。","另一腳像鐘擺往前擺。","再往後擺，上半身保持直立。"],"大腿後側與髖部前方輪流拉開","越甩越高、腰跟著晃。高度以身體不晃為準。","側邊扶牆，只擺到小腿高度。","像鐘擺，身體不要晃"]
+];
+const Q=[
+["做伸展時，髖部前側突然有被夾住的刺痛，該怎麼做？",["再撐十秒，讓它習慣","縮小幅度或停下來","改用彈震，快速通過"],1,"刺痛或夾擠感不是「有拉到」。先縮小幅度；還是會痛就停止，持續疼痛要找專業人員評估。"],
+["跪姿弓箭步時，想拉到後腳髖部前方，關鍵是什麼？",["把腰往前挺，越彎越好","先夾緊後腳那側臀部，再把骨盆往前移","上半身往前趴"],1,"先夾臀可以避免用腰代替髖部，伸展才會落在髖部前方。"],
+["深蹲開膝時腳跟一直離地，哪個調整比較好？",["蹲高一點，或在腳跟下墊薄書","踮著腳繼續往下蹲","把膝蓋往內夾"],0,"腳跟離地常和腳踝活動度有關。蹲高或墊高腳跟，可以讓你先把重心踩穩。"],
+["前後擺腿要擺多高？",["越高越好","擺到頭部高度才算","上半身不晃的高度就好"],2,"熱身要的是受控制的幅度。身體開始晃，就代表擺得太高或太快。"],
+["短時間的伸展做完、準備運動前，接著做什麼比較合適？",["馬上坐下來休息十分鐘","接著做側弓步、擺腿這類會動的動作","每個部位再停兩分鐘以上"],1,"短時間靜態伸展之後接動態動作，比較符合熱身研究的建議；每個部位停留 60 秒以上，較可能暫時影響力量表現。"]
+];
+const MODES=[["三分鐘快練",[1,4,5,7,9],28,8],["完整十式",[0,1,2,3,4,5,6,7,8,9],40,10]];
+const KEY="zhennanren-hip-v1";
+let S={cur:0,ok:[],before:0,after:0,qi:0,qa:[],beep:true,voice:false,runs:0,v:2};
+const load=o=>{if(o&&typeof o==="object"){if(!o.v&&o.cur>2)o.cur++;for(const k in S)if(typeof o[k]===typeof S[k])S[k]=o[k];S.v=2}};
+try{load(JSON.parse(localStorage.getItem(KEY)))}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+self.claude?.hot?.snapshot(()=>S);
+let tt;const toast=t=>{$("toast").textContent=t;$("toast").classList.add("on");clearTimeout(tt);tt=setTimeout(()=>$("toast").classList.remove("on"),2000)};
+const calm=matchMedia("(prefers-reduced-motion:reduce)");
+const setPair=(st,m)=>{const[a,b]=st.querySelectorAll("img");a.src=`img/${m[0]}-1.webp`;b.src=`img/${m[0]}-2.webp`;a.alt=m[1]+"起始姿勢";b.alt=m[1]+"到位姿勢";st.classList.remove("end")};
+const fmt=s=>{const m=Math.floor(s/60),r=s%60;return m?`${m} 分${r?" "+r+" 秒":"鐘"}`:`${s} 秒`};
+
+// 學動作
+let auto=0;
+const pose=e=>{$("stage").classList.toggle("end",e);$("s0").setAttribute("aria-pressed",!auto&&!e);$("s1").setAttribute("aria-pressed",!auto&&e);$("sp").setAttribute("aria-pressed",!!auto);$("sp").textContent=auto?"停止播放":"連續播放"};
+const stopA=()=>{clearInterval(auto);auto=0};
+const startA=()=>{stopA();auto=setInterval(()=>pose(!$("stage").classList.contains("end")),1400);pose(false)};
+const drawNine=()=>{$("nine").innerHTML=M.map((m,i)=>`<button data-i="${i}" aria-pressed="${i===S.cur}" class="${S.ok.includes(m[0])?"ok":""}">${i===3?`<span class="pair"><img src="img/four-1.webp" alt="" width="700" height="676"><img src="img/four-2.webp" alt="" width="700" height="676"></span>`:`<img src="img/${m[0]}-2.webp" alt="" width="700" height="676">`}${m[1]}</button>`).join("");
+$("lp").textContent=`已學會 ${S.ok.length}／${M.length} 個`;$("lb").style.width=S.ok.length/M.length*100+"%"};
+const show=()=>{const m=M[S.cur];setPair($("stage"),m);$("mn").textContent=m[1];$("md").textContent=`第 ${S.cur+1} 個，共 ${M.length} 個・${m[3]}`;$("ms").innerHTML=m[4].map(x=>`<li>${x}</li>`).join("");$("mf").textContent=m[5];$("me").textContent=m[6];$("mz").textContent=m[7];
+$("prev").disabled=!S.cur;const k=S.ok.includes(m[0]),last=S.cur===M.length-1;$("done").textContent=k?(last?"去跟練":"下一個"):(last?"我學會了":"我學會了，下一個");if(calm.matches){stopA();pose(false)}else startA();drawNine()};
+const toCard=()=>{const r=$("card").getBoundingClientRect();if(r.top<56||r.top>innerHeight*.6)$("card").scrollIntoView({block:"start"})};
+$("nine").onclick=e=>{const b=e.target.closest("button");if(!b)return;S.cur=+b.dataset.i;save();show();toCard()};
+$("s0").onclick=()=>{stopA();pose(false)};$("s1").onclick=()=>{stopA();pose(true)};
+$("sp").onclick=()=>{if(auto){stopA();pose(false)}else startA()};
+$("prev").onclick=()=>{S.cur--;save();show();toCard()};
+$("done").onclick=()=>{const id=M[S.cur][0],k=S.ok.includes(id),last=S.cur===M.length-1;if(!k){S.ok.push(id);toast(S.ok.length===M.length?"十個動作都學會了":"已儲存")}
+if(!last)S.cur++;else if(k)$("practice").scrollIntoView();save();show();if(!last)toCard()};
+$("heroLearn").onclick=()=>$("learn").scrollIntoView();$("heroGo").onclick=()=>$("practice").scrollIntoView();
+
+// 跟練
+const total=m=>m[1].length*(m[2]+m[3]);
+$("modes").innerHTML=MODES.map((m,i)=>`<button data-i="${i}"><b>${m[0]}</b>${m[1].length} 個動作・每個 ${m[2]} 秒・約 ${fmt(total(m))}<span class="strip">${m[1].slice(0,5).map(x=>`<img src="img/${M[x][0]}-2.webp" alt="">`).join("")}</span></button>`).join("");
+let ac;const beep=(f,d=.12)=>{if(!S.beep||!ac)return;try{const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=f;g.gain.setValueAtTime(.18,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+d);o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+d)}catch(e){}};
+const sy=self.speechSynthesis;let zh;
+const voices=()=>{zh=sy?.getVoices().find(v=>/zh[-_]TW/i.test(v.lang))||sy?.getVoices().find(v=>/^zh/i.test(v.lang));$("lVoice").hidden=!zh};
+if(sy){voices();sy.addEventListener?.("voiceschanged",voices)}
+const say=t=>{if(!S.voice||!zh)return;try{sy.cancel();const u=new SpeechSynthesisUtterance(t);u.voice=zh;u.lang=zh.lang;sy.speak(u)}catch(e){}};
+$("oBeep").checked=S.beep;$("oVoice").checked=S.voice;
+$("oBeep").onchange=e=>{S.beep=e.target.checked;save()};$("oVoice").onchange=e=>{S.voice=e.target.checked;save()};
+let R=null,tick=0;
+const phase=rest=>{const m=M[R.m[1][R.i]];R.rest=rest;R.dur=R.left=rest?R.m[3]:R.m[2];R.half=false;R.end=performance.now()+R.left*1e3;
+$("play").classList.toggle("rest",rest);setPair($("pstage"),m);$("pn").textContent=`第 ${R.i+1} 個，共 ${R.m[1].length} 個`;
+$("ph").textContent=(rest?"準備：":"")+m[1];$("pc2").textContent=rest?m[4][0]:(m[2]?"先做一側，中間會提醒換邊。":"")+m[8]+"。";$("pp").disabled=!R.i;
+if(rest)say("準備，"+m[1]);else{beep(880,.3);say(m[8])}draw()};
+const draw=()=>{$("pt").textContent=R.left;const n=R.m[1].length;$("pb").style.width=(R.i+(R.rest?0:1-R.left/R.dur))/n*100+"%"};
+const step=()=>{if(!R||R.pause)return;const l=Math.max(0,Math.ceil((R.end-performance.now())/1e3));if(l===R.left)return;R.left=l;
+const m=M[R.m[1][R.i]];
+if(!R.rest){if(!calm.matches&&(R.dur-l)%2===0)$("pstage").classList.toggle("end");if(calm.matches)$("pstage").classList.add("end");
+if(m[2]&&!R.half&&l<=R.dur/2){R.half=true;$("ph").textContent=m[1]+"：換邊";$("pc2").textContent=m[8]+"。";beep(660,.3);say("換邊")}}
+if(l>0&&l<=3)beep(520);
+if(l===0){if(R.rest)phase(false);else if(R.i<R.m[1].length-1){R.i++;phase(true)}else finish()}else draw()};
+const pauseT=p=>{if(!R||R.pause===p)return;R.pause=p;if(p)R.keep=R.end-performance.now();else R.end=performance.now()+R.keep;$("pz").textContent=p?"繼續":"暫停"};
+const close=()=>{clearInterval(tick);R=null;try{sy?.cancel()}catch(e){}$("play").close()};
+const finish=()=>{const m=R.m;clearInterval(tick);R=null;S.runs++;save();$("ft").textContent=`你完成了「${m[0]}」，${m[1].length} 個動作。累計練習 ${S.runs} 次。`;$("pl").hidden=true;$("fin").hidden=false;beep(990,.5);say("做完了，辛苦了")};
+$("modes").onclick=e=>{const b=e.target.closest("button");if(!b)return;try{ac??=new AudioContext();ac.resume()}catch(x){}
+stopA();pose(false);R={m:MODES[+b.dataset.i],i:0,pause:false};$("pl").hidden=false;$("fin").hidden=true;$("pz").textContent="暫停";$("play").showModal();phase(true);clearInterval(tick);tick=setInterval(step,120)};
+$("pz").onclick=()=>pauseT(!R.pause);
+const jump=d=>{if(!R)return;const n=R.i+d;if(n<0)return;if(n>=R.m[1].length)return finish();R.i=n;R.pause=false;$("pz").textContent="暫停";phase(true)};
+$("pp").onclick=()=>jump(-1);$("pk").onclick=()=>jump(1);$("px").onclick=close;$("fx").onclick=close;
+$("play").addEventListener("cancel",e=>{e.preventDefault();close()});
+$("fgo").onclick=()=>{close();$("feel").scrollIntoView()};
+document.addEventListener("visibilitychange",()=>{if(document.hidden)pauseT(true)});
+
+// 前後比較
+let undo=null;
+const feel=()=>{$("two").innerHTML=[["before","熱身前"],["after","熱身後"]].map(([k,t])=>`<fieldset><legend>${t}</legend><div class="five">${[1,2,3,4,5].map(n=>`<button data-k="${k}" data-n="${n}" aria-pressed="${S[k]===n}" aria-label="${t} ${n} 分">${n}</button>`).join("")}</div><div class="ends"><span>很輕鬆</span><span>很緊</span></div></fieldset>`).join("");
+const d=S.before-S.after;$("fr").textContent=!S.before?"先選熱身前的分數。":!S.after?"已記下熱身前的感覺。練完回來打第二次分數。":d>0?`緊繃感少了 ${d} 分。`:d===0?"感覺差不多。下次放慢一點，多注意呼吸。":`緊繃感多了 ${-d} 分。今天先休息，下次把幅度縮小。`;$("fu").hidden=!undo};
+$("two").onclick=e=>{const b=e.target.closest("button");if(!b)return;undo=[S.before,S.after];S[b.dataset.k]=+b.dataset.n;save();feel();toast("已儲存")};
+$("fu").onclick=()=>{[S.before,S.after]=undo;undo=null;save();feel();toast("已復原")};
+
+// 測驗
+const quiz=()=>{const n=Q.length;if(S.qi>=n){const c=S.qa.filter((a,i)=>a===Q[i][2]).length;$("q").innerHTML=`<h3>答對 ${c} 題，共 ${n} 題</h3><p>${c===n?"觀念很清楚，可以放心去跟練。":"回頭看看解說，再練一次會更穩。"}</p><div class="row"><button data-a="back">回上一題看解說</button></div><div class="row" style="margin-top:44px"><button data-a="re">重新作答</button></div>`;return}
+const q=Q[S.qi],a=S.qa[S.qi],has=Number.isInteger(a);
+$("q").innerHTML=`<b>第 ${S.qi+1} 題，共 ${n} 題</b><div class="bar"><i style="width:${(S.qi+(has?1:0))/n*100}%"></i></div><h3>${q[0]}</h3><div class="op">${q[1].map((t,i)=>`<button data-o="${i}" ${has?"disabled style=opacity:1":""} class="${has?(i===q[2]?"yes":i===a?"no":""):""}">${t}${has&&i===q[2]?"（正確）":has&&i===a?"（你的答案）":""}</button>`).join("")}</div>${has?`<div class="ex"><b>${a===q[2]?"答對了。":"再想想看。"}</b>${q[3]}</div>`:""}<div class="row">${S.qi?`<button data-a="back">上一題</button>`:""}${has?`<button data-a="undo">改答案</button><button class="go" data-a="next">${S.qi===n-1?"看結果":"下一題"}</button>`:""}</div>`};
+$("q").onclick=e=>{const b=e.target.closest("button");if(!b)return;const a=b.dataset.a;if(b.dataset.o)S.qa[S.qi]=+b.dataset.o;else if(a==="undo")S.qa[S.qi]=null;else if(a==="next")S.qi++;else if(a==="back")S.qi--;else if(a==="re"){S.qi=0;S.qa=[]}save();quiz()};
+
+let sure=0;$("reset").onclick=()=>{if(!sure){sure=1;$("reset").textContent="再按一次就會清除";setTimeout(()=>{sure=0;$("reset").textContent="清除這台裝置上的紀錄"},4000);return}
+S={cur:0,ok:[],before:0,after:0,qi:0,qa:[],beep:S.beep,voice:S.voice,runs:0,v:2};undo=null;save();all();toast("紀錄已清除")};
+const all=()=>{if(!M[S.cur])S.cur=0;if(S.qi<0||S.qi>Q.length)S.qi=0;show();feel();quiz()};
+const start=d=>{load(d);all()};
+all();self.claude?.hot?.ready?.(start);
+}</script>
+</body>
+</html>

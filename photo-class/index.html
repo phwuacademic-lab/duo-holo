@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW"><head><meta charset="utf-8">
+<title>真南人手機攝影教室</title>
+<meta name="description" content="可以親手操作的 iPhone 攝影教學網站。真南人帶八堂課：格線水平、對焦曝光、鏡頭倍率、人像景深、夜間模式、煙火、長時間曝光、修圖，每課在模擬手機上實際點按拖曳，按快門後左右拉動比較前後照片。另有上傳照片的修圖練習台與操作小抄。紅、青、黑白漫畫風格。">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;700;900&display=swap">
+<style>
+/* 紅底、青圓、黑白漫畫；手機是唯一的大道具 */
+:root{--red:#d8000f;--cy:#12dbe8;--ink:#111;--pa:#fff;--dim:#5a5a5a;--ye:#ffd60a}
+*{box-sizing:border-box;min-width:0}html{scroll-padding-top:70px;scroll-behavior:smooth}
+body{margin:0;background:var(--pa);color:var(--ink);color-scheme:light;font:16px/1.65 "Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;overflow-x:clip}
+h1,h2,h3{font-weight:900;line-height:1.15;margin:0;text-wrap:balance}p{margin:0}
+button,select{font:inherit;color:inherit;cursor:pointer}a{color:inherit}
+.in{max-width:1180px;margin:auto;padding-inline:max(16px,4vw)}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:8px 22px;border:3px solid var(--ink);background:#fff;font-weight:900;text-decoration:none;border-radius:0}
+.btn.go{background:var(--red);color:#fff}.btn:active{transform:translateY(2px)}
+:focus-visible{outline:3px solid #0067ff;outline-offset:3px}[hidden]{display:none!important}
+canvas{display:block}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+
+<style>
+.top{position:sticky;top:0;z-index:20;background:var(--ink);color:#fff}
+.top .in{display:flex;align-items:center;gap:14px;min-height:56px}
+.top b{font-weight:900;white-space:nowrap}.top nav{margin-left:auto;display:flex;gap:4px}
+.top nav a{min-height:44px;display:flex;align-items:center;padding:0 10px;text-decoration:none;font-weight:700;white-space:nowrap}
+.bar{height:6px;background:#3a3a3a}.bar i{display:block;height:100%;width:0;background:var(--cy);transition:width .4s cubic-bezier(.2,.8,.2,1)}
+@media(max-width:520px){.top b{font-size:15px}.top nav a{padding:0 7px;font-size:15px}}
+</style>
+<header class="top"><div class="in"><b>真南人手機攝影教室</b><nav><a href="#class">上課</a><a href="#lab">練習台</a><a href="#notes">小抄</a></nav></div><div class="bar" role="img" aria-label="課程進度"><i id="bar"></i></div></header>
+
+<style>
+.hero{background:var(--red);color:#fff;position:relative;overflow:hidden}
+.hero::before{content:"";position:absolute;inset:0;background:radial-gradient(#0003 28%,transparent 30%) 0 0/14px 14px;mask:linear-gradient(115deg,#000,transparent 45%);-webkit-mask:linear-gradient(115deg,#000,transparent 45%)}
+.hero .in{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);align-items:center;position:relative;gap:20px}
+.hero h1{font-size:clamp(36px,5.4vw,64px)}.hero p{margin:16px 0 22px;font-size:18px;max-width:26em}
+.hero .btn{border-color:#fff;color:var(--ink)}
+.stage{position:relative;height:clamp(390px,50vw,560px)}
+.stage::before{content:"";position:absolute;width:min(92%,540px);aspect-ratio:1;border-radius:50%;background:var(--cy);left:50%;top:52%;translate:-50% -50%}
+.stage>img{position:absolute;bottom:0;left:2%;height:94%;width:auto;max-width:none}
+.hphone{position:absolute;right:1%;bottom:22px;width:min(42%,232px);rotate:5deg;background:#111;border-radius:34px;padding:9px;box-shadow:14px 14px 0 #0005}
+.hphone .cmp{border-radius:26px;aspect-ratio:9/16}
+.cmp{position:relative;overflow:hidden;background:#222;aspect-ratio:3/4;--p:50%;cursor:ew-resize;touch-action:pan-y;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.cmp canvas,.cmp img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.cmp .a{clip-path:inset(0 0 0 var(--p))}
+.cmp::after{content:"";position:absolute;top:0;bottom:0;left:var(--p);width:4px;margin-left:-2px;background:#fff;pointer-events:none}
+.cmp i{position:absolute;left:var(--p);top:50%;width:44px;height:44px;margin:-22px;border-radius:50%;background:#fff;display:grid;place-items:center;pointer-events:none;box-shadow:0 2px 8px #0006}
+.cmp i::before{content:"";width:20px;height:12px;background:linear-gradient(#111,#111) 50%/2px 100% no-repeat;border-inline:3px solid #111}
+.cmp span{position:absolute;top:10px;padding:2px 10px;font-size:14px;font-weight:900;background:#111;color:#fff;pointer-events:none}
+.cmp .lb{left:10px}.cmp .la{right:10px;background:var(--cy);color:#111}
+.cmp input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;pointer-events:none}
+.cmp:has(input:focus-visible){outline:4px solid #0067ff;outline-offset:2px}
+@media(max-width:760px){.hero .in{grid-template-columns:minmax(0,1fr);padding-top:28px;gap:0}.stage{height:min(390px,98vw);width:100%;max-width:470px;margin:auto}.stage>img{left:-5%}.hphone{width:min(43%,200px)}}
+</style>
+<section class="hero"><div class="in"><div><h1>真南人手機攝影教室</h1><p>不用背參數。拿著這支模擬手機，親手點、拖、按快門，馬上看見前後差在哪。</p><a class="btn" href="#class" id="start">開始第一課</a></div>
+<div class="stage"><img src="img/man.webp" alt="真南人插著腰站著" width="830" height="1000"><div class="hphone"><div class="cmp" id="hero"><canvas width="360" height="640"></canvas><canvas class="a" width="360" height="640"></canvas><span class="lb">前</span><span class="la">後</span><i></i><input type="range" id="heror" value="50" aria-label="左右拉動，比較調整前後"></div></div></div></div></section>
+
+<style>
+.tabs{display:flex;gap:8px;overflow-x:auto;padding-block:22px 14px;scrollbar-width:thin}
+.tabs button{flex:none;min-height:48px;padding:6px 14px;border:3px solid var(--ink);background:#fff;font-weight:700;white-space:nowrap}
+.tabs button[aria-current=true]{background:var(--ink);color:#fff}
+.tabs .ok::before{content:"✓ ";color:var(--red);font-weight:900}.tabs .ok[aria-current=true]::before{color:var(--cy)}
+.les{display:grid;grid-template-columns:min(372px,40%) minmax(0,1fr);gap:20px clamp(20px,4vw,56px);grid-template-areas:"ph hd" "ph more";grid-template-rows:auto 1fr;align-items:start;padding-bottom:56px}
+.hd{grid-area:hd}.ph{grid-area:ph}.more{grid-area:more;display:grid;gap:30px}
+.hd small{font-size:15px;font-weight:700;color:var(--dim)}.hd h2{font-size:clamp(28px,4vw,42px);margin:2px 0 14px}
+.coach{display:grid;grid-template-columns:76px minmax(0,1fr);gap:18px;align-items:center}
+.av{width:76px;height:76px;border-radius:50%;background:url(img/man.webp) 2% 7%/245% auto no-repeat var(--cy);border:3px solid var(--ink)}
+.say{position:relative;border:3px solid var(--ink);padding:10px 14px;font-weight:700;background:#fff}
+.say::before{content:"";position:absolute;left:-10px;top:50%;width:14px;height:14px;background:#fff;border:solid var(--ink);border-width:0 0 3px 3px;rotate:45deg;translate:0 -50%}
+.task{list-style:none;padding:0;margin:16px 0 0;display:grid;gap:6px}
+.task li{display:grid;grid-template-columns:28px minmax(0,1fr);gap:10px;align-items:start}
+.task li::before{content:"";width:24px;height:24px;border:3px solid var(--ink);margin-top:1px}
+.task .ok::before{content:"✓";background:var(--cy);font-weight:900;display:grid;place-items:center;line-height:1}
+.phone{background:#111;border-radius:46px;padding:12px;color:#fff;max-width:372px;margin:auto;box-shadow:0 0 0 2px #555,10px 12px 0 var(--cy);user-select:none;-webkit-user-select:none}
+.scr{background:#000;border-radius:35px;overflow:hidden;position:relative;padding-bottom:10px}
+.isl{width:88px;height:24px;border-radius:12px;background:#111;box-shadow:0 0 0 1px #222;margin:9px auto 5px}
+.ptop{display:flex;align-items:center;justify-content:space-between;min-height:46px;padding:0 12px;font-size:14px;gap:8px}
+.pill{min-height:44px;min-width:44px;padding:0 12px;border:0;border-radius:22px;background:#2b2b2b;color:#fff;font-size:14px;font-weight:700}
+.pill.on{background:var(--ye);color:#111}
+.vf{position:relative;aspect-ratio:3/4;touch-action:none;background:#111;overflow:hidden}.vf canvas{width:100%;height:100%}
+.vf.scroll{touch-action:auto}.vf.pany{touch-action:pan-y}
+.lock{position:absolute;top:10px;left:50%;translate:-50%;background:var(--ye);color:#111;font-size:13px;font-weight:700;padding:2px 10px;border-radius:4px;white-space:nowrap}
+.menu{position:absolute;left:10px;top:10px;background:#262626f2;border-radius:14px;overflow:hidden;min-width:170px}
+.menu button{display:block;width:100%;min-height:46px;text-align:left;padding:0 16px;background:none;border:0;border-bottom:1px solid #4a4a4a;color:#fff}
+.tray{min-height:108px;padding:10px 12px 4px;display:grid;gap:8px;align-content:center;font-size:14px}
+.row{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;align-items:center}
+.shut{display:flex;justify-content:center;padding:6px 0 4px}
+#shoot{width:72px;height:72px;border-radius:50%;border:4px solid #fff;background:#fff;background-clip:content-box;padding:4px}
+#shoot:active{padding:9px}#shoot.busy{background-color:var(--ye)}
+.sl{display:grid;grid-template-columns:auto minmax(0,1fr) 3.2em;gap:10px;align-items:center}.sl output{text-align:right;color:var(--ye);font-weight:700}
+input[type=range]{accent-color:var(--ye);width:100%;height:44px;margin:0}
+.band{position:relative;display:block}.band::before{content:"";position:absolute;top:31px;height:5px;left:calc(8px + (100% - 16px)*var(--l));width:calc((100% - 16px)*var(--w));background:var(--cy)}
+.more h3{font-size:22px;margin-bottom:10px}
+.res{display:grid;grid-template-columns:minmax(0,330px) minmax(0,1fr);gap:22px;border-top:6px solid var(--ink);padding-top:20px}
+.res .win{background:center 30%/cover var(--ink);min-height:130px;margin-bottom:14px}.res .btn{margin-top:16px;width:100%}
+.real ol{margin:0;padding-left:1.4em}.real li{padding:4px 0}.real p{color:var(--dim);font-size:15px;margin-top:8px}
+.quiz{background:var(--ink);color:#fff;padding:20px}.quiz .o{display:grid;gap:10px;margin-top:12px}
+.quiz button{min-height:50px;text-align:left;padding:8px 14px;background:#fff;color:#111;border:0;font-weight:700}
+.quiz .y{background:var(--cy)}.quiz .n{background:#ffb9bd}.quiz p{margin-top:14px}
+@media(max-width:860px){.les{grid-template-columns:minmax(0,1fr);grid-template-areas:"hd" "ph" "more"}}
+@media(max-width:600px){.res{grid-template-columns:minmax(0,1fr)}.coach{grid-template-columns:60px minmax(0,1fr)}.av{width:60px;height:60px}.phone{max-width:340px}}
+</style>
+<main id="class"><div class="in"><div class="tabs" id="tabs" role="group" aria-label="選擇課程"></div>
+<div class="les"><div class="hd"><small id="no">第 1 課，共 8 課</small><h2 id="tt">先把照片拍正</h2><div class="coach"><div class="av" role="img" aria-label="真南人"></div><p class="say" id="say" aria-live="polite">照片載入中，等我一下。</p></div><ul class="task" id="task"></ul></div>
+<div class="ph"><div class="phone"><div class="scr"><div class="isl"></div><div class="ptop" id="ptop"></div><div class="vf" id="vf"><canvas id="cv" width="540" height="720" role="img" aria-label="模擬相機畫面"></canvas><div class="lock" id="lock" hidden>自動曝光/自動對焦鎖定</div><div id="over"></div></div><div class="tray" id="tray"></div><div class="shut"><button id="shoot" aria-label="按快門"></button></div></div></div></div>
+<div class="more"><section class="res" id="res" hidden><div class="cmp" id="cmp"><canvas width="540" height="720"></canvas><canvas class="a" width="540" height="720"></canvas><span class="lb">前</span><span class="la">後</span><i></i><input type="range" id="cmpr" value="50" aria-label="左右拉動，比較前後照片"></div><div><div class="win" id="win" role="img" aria-label="真南人"></div><h3 id="rt"></h3><p id="rx"></p><button class="btn go" id="next">下一課</button><button class="btn" id="again">再拍一次</button></div></section>
+<section class="real"><h3>換你的 iPhone 做一次</h3><ol id="real"></ol><p id="tip"></p></section>
+<section class="quiz"><h3 id="q"></h3><div class="o" id="opt"></div><p id="qa" hidden></p></section></div></div></div></main>
+
+<style>
+.lab{background:var(--cy);padding-block:48px}.lab h2,.notes h2{font-size:clamp(28px,4vw,42px)}
+.lab>.in>p{margin:10px 0 20px;max-width:44em}
+.lg{display:grid;grid-template-columns:minmax(0,420px) minmax(0,1fr);gap:28px;align-items:start}
+.lg .cmp{aspect-ratio:auto;border:4px solid var(--ink)}.lg .cmp .b{position:static;height:auto}
+.src{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}.src .btn{padding:6px 14px;min-height:44px}.src .on{background:var(--ink);color:#fff}
+.src label{position:relative;cursor:pointer}.src input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%}
+.knobs{background:#fff;border:4px solid var(--ink);padding:12px 18px}
+.knobs .sl{grid-template-columns:6em minmax(0,1fr) 3em;font-weight:700}.knobs output{color:var(--red)}.knobs input{accent-color:var(--red)}
+.act{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px;align-items:center}#lreset{margin-left:auto}
+@media(max-width:760px){.lg{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="lab" id="lab"><div class="in"><h2>拿你的照片來練修圖</h2><p>選一張示範照，或放自己的照片。照片只在你的裝置上處理，不會上傳。調到喜歡後，把數值抄回 iPhone「照片」App 的「編輯」裡當起點。</p>
+<div class="src" id="src"></div><div class="lg"><div class="cmp" id="lcmp"><canvas class="b" width="600" height="800"></canvas><canvas class="a" width="600" height="800"></canvas><span class="lb">前</span><span class="la">後</span><i></i><input type="range" id="lcmpr" value="50" aria-label="左右拉動，比較修圖前後"></div>
+<div><div class="src" id="pre"></div><div class="knobs" id="knobs"></div><div class="act"><button class="btn" id="lundo">復原上一步</button><button class="btn" id="lcopy">複製數值</button><button class="btn" id="lreset">全部歸零</button></div></div></div></div></section>
+
+<style>
+.notes{padding-block:48px}.notes dl{margin:22px 0 0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 40px}
+.notes dl div{border-top:4px solid var(--ink);padding:14px 0 20px}.notes dt{font-size:20px;font-weight:900}.notes dd{margin:4px 0 0}.notes dd b{display:block;color:var(--red);font-weight:900}
+.toast{position:fixed;bottom:22px;left:50%;translate:-50%;background:var(--ink);color:#fff;padding:10px 20px;font-weight:700;z-index:40}
+footer{background:var(--ink);color:#fff;padding-block:30px;font-size:15px}footer p+p{margin-top:8px}footer .act{margin-top:16px}footer .btn{color:#111}
+@media(max-width:700px){.notes dl{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="notes" id="notes"><div class="in"><h2>出門前看一眼的小抄</h2><dl id="cheat"></dl></div></section>
+<footer><div class="in"><p>示範照由人工智慧生成，效果由網頁模擬，用來看懂變化方向，和真實手機的成像會有差異。</p><p>操作名稱依 <a href="https://support.apple.com/zh-tw/guide/iphone/iph3dc593597/ios">Apple 臺灣版 iPhone 使用手冊</a>（iOS 27）整理；舊版系統與不同機型的按鈕位置可能不同。本站與 Apple 無關。</p><div class="act"><button class="btn" id="wipe">清除這台裝置的學習紀錄</button><span id="sure" hidden>確定清除？ <button class="btn" id="yes">清除</button> <button class="btn" id="no2">保留</button></span></div></div></footer>
+<div class="toast" id="toast" role="status" hidden></div>
+<script src="engine.js"></script><script src="lessons.js"></script><script src="app.js"></script>
+</body></html>

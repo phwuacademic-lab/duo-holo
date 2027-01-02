@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>真南人跑陪教練</title>
+<meta name="description" content="會看影片的跑步教練。上傳側面跑步影片，在瀏覽器裡抓出骨架，量步頻、落腳位置、小腿角度、前傾、上下起伏和配速，最多三種速度疊在一起比較。漫畫裡的真南人依數據和跑者的體感只挑一個重點講評，再用節拍和語音帶跑一份間歇練習。紅青黑白漫畫風，含跑姿分析、陪跑節拍器和紀錄。">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&display=swap">
+<style>
+:root{color-scheme:dark;--red:#d4000a;--cy:#12edf4;--ink:#0a0a0f;--p:#1c1c24;--mut:#c9c9d2}
+*{box-sizing:border-box;min-width:0}html{scroll-padding-top:12px}
+body{margin:0;background:var(--ink);color:#fff;font:500 16px/1.6 "Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+h1,h2,h3,p{margin:0}h2{font-weight:900;font-size:26px;line-height:1.2}
+button,select,input{font:inherit;color:inherit}button{font-weight:700;border:0;min-height:46px;cursor:pointer;touch-action:manipulation}
+button:focus-visible,label:focus-within,select:focus-visible,input:focus-visible{outline:3px solid var(--cy);outline-offset:3px}
+[hidden]{display:none!important}
+.go{background:var(--red);color:#fff;font-weight:900;font-size:21px;min-height:58px;padding:0 24px;transform:skewX(-6deg);box-shadow:6px 6px 0 var(--cy);width:calc(100% - 6px)}
+.go:disabled{opacity:.45;cursor:default}.sub{background:#fff;color:var(--ink);padding:0 18px}
+.w{max-width:1080px;margin:auto;padding:0 16px}.s{font-size:14px;color:var(--mut)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+#cover{position:relative;height:42vh;min-height:270px;max-height:460px;background:var(--red) url(img/stand.webp) 50% 0/cover;border-bottom:6px solid #fff}
+#cover h1{position:absolute;left:16px;bottom:-12px;font-weight:900;font-size:clamp(40px,11vw,76px);line-height:1.05;transform:skewX(-6deg);transform-origin:0 100%;-webkit-text-stroke:10px var(--ink);paint-order:stroke fill;filter:drop-shadow(-3px 0 0 var(--cy)) drop-shadow(3px 0 0 var(--red))}
+#home .w{padding-block:30px 40px;display:grid;gap:22px}
+.lead{font-weight:700;font-size:18px}
+.slots{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))}
+.slot{background:var(--p);padding:12px;display:grid;grid-template-columns:84px 1fr;gap:12px;align-items:center;border-left:8px solid var(--c)}
+.slot .th{width:84px;height:84px;background:#2b2b36;object-fit:cover;display:grid;place-items:center;font-size:34px;font-weight:900;color:var(--c)}
+.slot b{font-size:18px}.slot .r{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
+.pick{display:inline-flex;align-items:center;justify-content:center;background:#fff;color:var(--ink);font-weight:700;min-height:44px;padding:0 14px;cursor:pointer;position:relative}
+.pick input{position:absolute;inset:0;opacity:0;width:100%;cursor:pointer;font-size:16px}
+select,input[type=number]{background:#2b2b36;border:2px solid #565664;min-height:44px;padding:0 10px;border-radius:0}
+.fld{display:flex;gap:12px;align-items:center;flex-wrap:wrap}.fld input{width:96px}
+.cols{display:grid;gap:22px}@media(min-width:820px){.cols{grid-template-columns:1fr 1fr}}
+.how{margin:8px 0 0;padding-left:1.3em}.how li{margin:3px 0}
+#log p{border-top:1px solid #3a3a46;padding:8px 0;display:flex;justify-content:space-between;gap:12px}
+</style>
+<main id="home">
+  <div id="cover" role="img" aria-label="真南人單手插腰站在紅底青色大圓前"><h1>真南人<br>跑陪教練</h1></div>
+  <div class="w">
+    <p class="lead">拍一段側面跑步影片給我。我量你的跑姿，只挑一個重點，再陪你跑著改。</p>
+    <div class="slots" id="slots"></div>
+    <div class="fld"><label for="ht">你的身高</label><input type="number" id="ht" inputmode="numeric" min="100" max="220"><span>公分</span><span class="s">把畫面換算成公分要用</span></div>
+    <div style="display:grid;gap:14px"><button class="go" id="bGo" disabled>先放一段影片</button><button class="sub" id="bDemo">沒有影片，先看示範</button><button class="sub" id="bJog">不分析，直接陪我跑</button></div>
+    <div class="cols">
+      <div><h2>怎麼拍才量得準</h2><ul class="how"><li>手機固定不動，從正側面拍，鏡頭約在腰的高度。</li><li>離跑道 5 到 8 公尺，頭到腳都入鏡，畫面裡只有你。</li><li>每段連續跑 6 步以上，3 到 6 秒就夠。跑步機也可以。</li><li>光線要亮。手機能調就用每秒 60 格以上。</li><li>想看差別，就在同一個位置拍輕鬆、中速、快速三趟。</li></ul></div>
+      <div id="log"><h2>練習紀錄</h2><div id="logs"></div></div>
+    </div>
+    <p class="s">影片只在你的裝置上計算，不會上傳。第一次分析要下載約 19 MB 的骨架模型。這是練習參考，不是醫療診斷；會痛就停，持續痛請找醫師或物理治療師。</p>
+  </div>
+</main>
+
+<style>
+#proc .w{padding-block:20px;display:grid;gap:14px;max-width:760px}
+#pc{width:100%;max-height:64vh;object-fit:contain;background:#000;display:block}
+.bar{height:16px;background:#33333d}.bar i{display:block;height:100%;width:0;background:var(--cy)}
+#perr{background:#fff;color:var(--ink);padding:14px 16px;font-weight:700;border-left:10px solid var(--red)}
+</style>
+<section id="proc" hidden><div class="w"><h2 id="pt">我來看看</h2><canvas id="pc" width="640" height="360"></canvas><div class="bar"><i id="pb"></i></div><p id="pm" role="status"></p><p id="perr" role="alert" hidden></p><button class="sub" id="pBack">取消，回首頁</button></div></section>
+
+<style>
+#talk{background:var(--red);border-bottom:6px solid #fff;overflow:hidden}
+#talk .w{display:grid;grid-template-columns:minmax(0,1fr);position:relative;padding-top:0}
+#face{height:210px;margin:0 -16px;background:url(img/wink.webp) 50% 22%/cover;border-bottom:6px solid #fff}
+#bub{padding:18px 0 24px;display:grid;gap:10px}#bub h1{font-weight:900;font-size:clamp(32px,8.6vw,54px);line-height:1.1}
+#bub p{font-weight:700;font-size:17px;max-width:36em}#bub .sub{justify-self:start}
+@media(min-width:760px){#talk .w{grid-template-columns:1fr 1.15fr;gap:28px;align-items:center}#face{height:100%;min-height:330px;margin:0;border:0;border-right:6px solid #fff}}
+#res>.w{padding-block:26px 50px;display:grid;gap:34px}
+.sec{display:grid;gap:12px}
+.seg{display:flex;gap:4px;flex-wrap:wrap}.seg button{background:#2b2b36;padding:0 14px;flex:1}.seg button[aria-pressed=true]{background:var(--cy);color:var(--ink);font-weight:900}
+#cv{width:100%;max-height:70vh;object-fit:contain;background:#000;display:block;border:3px solid #fff}
+.ctl{display:flex;gap:10px;align-items:center}.ctl input{flex:1;accent-color:var(--red);height:44px}.ctl button{background:#fff;color:var(--ink);width:88px}
+.strip{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}@media(max-width:620px){.strip{grid-template-columns:1fr 1fr}}
+.strip button{background:var(--p);padding:0;text-align:left;font-size:14px;border:2px solid #3a3a46}.strip canvas{width:100%;display:block}.strip span{display:block;padding:6px 8px}
+#ov{width:100%;height:330px;display:block;background:#fff}
+#key{display:flex;gap:16px;flex-wrap:wrap;font-weight:700}#key i{display:inline-block;width:22px;height:8px;margin-right:6px;vertical-align:3px}
+.m{border-top:2px solid #3a3a46;padding:12px 0;display:grid;gap:4px}.m .h{display:flex;justify-content:space-between;gap:10px;align-items:baseline;flex-wrap:wrap}.m h3{font-size:18px;font-weight:900}
+.tag{font-size:13px;font-weight:700;padding:1px 8px;border:2px solid currentColor}.tag.a{color:var(--cy)}.tag.b{color:#ffd3d3}
+.vs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;font-size:13px;max-width:560px}.vs div{line-height:1.15}.vs b{font-size:30px;font-weight:900;font-variant-numeric:tabular-nums}.vs .bad b{color:#ff6a70}.vs small{display:block;font-size:13px;color:var(--c);font-weight:700}
+.chips{display:flex;gap:8px;flex-wrap:wrap}.chips button{background:#2b2b36;padding:0 16px}.chips button[aria-pressed=true]{background:#fff;color:var(--ink)}
+#body{font-weight:700;border-left:8px solid var(--cy);padding:4px 0 4px 14px}
+#warn{background:#fff;color:var(--ink);padding:10px 14px;font-weight:700}
+.plan{display:flex;height:52px;gap:3px}.plan i{background:#55555f;height:45%;align-self:end}.plan i.on{background:var(--cy);height:100%}
+</style>
+<section id="res" hidden>
+  <div id="talk"><div class="w"><div id="face" role="img" aria-label="真南人笑著指向你"></div><div id="bub"><h1 id="t1"></h1><p id="t2"></p><p id="t3"></p><button class="sub" id="bSay">聽教練說</button></div></div></div>
+  <div class="w">
+    <p id="warn" hidden></p>
+    <div class="sec"><h2>你的骨架</h2><div class="seg" id="clipSeg"></div><canvas id="cv"></canvas><div class="ctl"><button id="bPlay">播放</button><input type="range" id="rng" min="0" max="1000" value="0" aria-label="影片位置"><select id="spd" aria-label="播放速度"><option value=".25">0.25 倍</option><option value=".5" selected>0.5 倍</option><option value="1">1 倍</option></select></div><div class="strip" id="strip"></div></div>
+    <div class="sec"><h2 id="ovT">疊在一起看</h2><canvas id="ov"></canvas><div id="key"></div><p class="s">把每段影片對齊到同一個著地瞬間、同一個身高。直線是髖部正下方，腳落得離它越遠，煞車越大。</p></div>
+    <div class="sec"><h2>量到什麼</h2><div id="ms"></div><p class="s">「量到的」直接從畫面位置和時間算出。「推估的」還要靠身高換算或關節位置，公分數可能差到 10 公分，適合拿自己前後比較。參考範圍是一般練習常用值，不是及格線。</p></div>
+    <div class="sec"><h2>跑的時候，你覺得怎樣？</h2><p>影片看不到你的感覺，這題要你來答。可以選很多個。</p><div class="chips" id="feel"></div><p id="body" role="status"></p></div>
+    <div class="sec"><h2>陪你練一次</h2><p id="pl"></p><div class="seg" id="mins"></div><div class="plan" id="plan"></div><button class="go" id="bRun">帶我跑</button></div>
+    <button class="sub" id="bHome">換影片再分析</button>
+  </div>
+</section>
+
+<style>
+#run{position:fixed;inset:0;background:var(--red);z-index:5;overflow:hidden}#run canvas{position:absolute;inset:0;width:100%;height:100%}
+#rt{position:absolute;left:12px;right:12px;top:12px;display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+#clk{background:var(--ink);padding:8px 16px;font-weight:900;font-size:40px;line-height:1;font-variant-numeric:tabular-nums}#clk small{display:block;font-size:15px;margin-top:6px}
+#rt button{background:#fff;color:var(--ink);border:3px solid var(--ink);padding:0 18px}
+#line{position:absolute;left:16px;right:16px;top:112px;margin:auto;width:fit-content;max-width:430px;background:#fff;color:var(--ink);border:4px solid var(--ink);border-radius:24px;padding:10px 20px;font-weight:900;font-size:20px;line-height:1.35;text-align:center}
+#hud{position:absolute;left:12px;right:12px;bottom:14px;margin:auto;max-width:480px;background:var(--ink);border:3px solid #fff;padding:12px 16px;display:grid;gap:10px}
+#hud .h{display:flex;justify-content:space-between;align-items:center;gap:8px}#hud b{font-size:42px;line-height:1;font-weight:900}#hud button{background:#2b2b36;min-width:52px;font-size:20px}#hud .k{font-size:15px;min-width:0}#hud .k[aria-pressed=true]{background:var(--cy);color:var(--ink)}
+.sheet{position:fixed;inset:0;z-index:6;background:rgba(10,10,15,.84);display:grid;place-items:center;padding:16px;overflow:auto}.sheet>div{background:#fff;color:var(--ink);width:100%;max-width:430px;padding:22px 20px;display:grid;gap:14px;box-shadow:-7px 0 0 var(--cy),7px 0 0 var(--red)}.sheet .sub{border:3px solid var(--ink)}.sheet .chips button{background:#e7e7ec}.sheet .chips button[aria-pressed=true]{background:var(--ink);color:#fff}
+#end img{width:100%;display:block}
+</style>
+<section id="run" hidden><canvas id="rc"></canvas><div id="rt"><div id="clk"><span id="ck">0:00</span><small id="ph"></small></div><button id="rStop">暫停</button></div><div id="line" role="status"></div>
+ <div id="hud"><div class="h"><button id="bm" aria-label="拍子慢一點">−</button><div style="text-align:center"><b id="bpm">170</b><div class="s">步／分，一聲踩一步</div></div><button id="bp" aria-label="拍子快一點">＋</button></div><div class="h"><button class="k" id="kB" aria-pressed="true">節拍聲</button><button class="k" id="kV" aria-pressed="true">教練說話</button></div></div></section>
+<div class="sheet" id="pz" hidden><div><h2>休息一下</h2><p>慢慢走，喝口水。我等你。</p><button class="go" id="zGo">繼續跑</button><button class="sub" id="zEnd">今天到這裡</button></div></div>
+<div class="sheet" id="end" hidden><div><img src="img/grin.webp" alt="真南人開心地指著你"><h2>跑完了！</h2><p id="eT"></p><div><b>今天累不累？</b><div class="chips" id="rpe" style="margin-top:8px"></div></div><p>先慢慢走一分鐘再坐下。下週同一個位置再拍一段，看數字有沒有動。</p><button class="go" id="eOk">存下紀錄</button></div></div>
+
+<video id="v" playsinline muted preload="auto" style="position:fixed;left:0;top:0;width:2px;height:2px;opacity:.01;pointer-events:none"></video>
+<script src="gait.js"></script>
+<script src="puppet.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

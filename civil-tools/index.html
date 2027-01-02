@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><title>工程影像工具箱</title>
+<meta name="description" content="工程影像工具箱，七個可實際操作的土木工程工具：梁配筋改版比對、點雲與模型偏差、兩期空拍變遷、空拍轉 DXF、橋梁裂縫紀錄、隧道襯砌追蹤、COCO 與 YOLO 標註。載入自己的檔案在瀏覽器內計算並匯出。深灰工作畫面配螢光粉紅標線。civil engineering toolkit, rebar takeoff, point cloud, crack detection, annotation.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@500;600&family=Noto+Sans+TC:wght@400;500;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#1d1e20);--ink:light-dark(#17181a,#f1f1f0);--mut:light-dark(#5d6065,#a9acb1);--ln:light-dark(#d5d6d8,#414347);--sf:light-dark(#f2f2f1,#292a2d);--pk:light-dark(#d10058,#ff6ba3);--bl:light-dark(#1877b8,#6fc4ff);--as:#26282b}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans TC","PingFang TC",sans-serif;overflow-x:clip}
+h1{font-size:clamp(28px,4vw,40px);line-height:1.1;margin:0}h2{font-size:clamp(22px,2.6vw,30px);line-height:1.2;margin:0 0 4px}h3{font-size:17px;margin:22px 0 8px}aside h3:first-child{margin-top:0}p{margin:0 0 10px}
+.in{max-width:1320px;margin:auto;padding-inline:max(16px,3vw)}
+:focus-visible{outline:3px solid var(--pk);outline-offset:2px}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+header{background:#ff2e7e;color:#17181a;padding:22px 0 0}header p{margin:6px 0 14px;max-width:44em}
+nav{display:flex;overflow-x:auto;scrollbar-width:none;gap:2px}nav a{flex:none;color:#17181a;text-decoration:none;font-weight:700;padding:12px 15px;min-height:48px}nav a[aria-current]{background:var(--bg);color:var(--ink)}nav a:focus-visible{outline-color:#17181a;outline-offset:-4px}
+main{padding:22px 0 60px}.lead{color:var(--mut);max-width:46em;margin-bottom:14px}
+</style>
+<header><div class="in"><h1>工程影像工具箱</h1><p>載入自己的圖檔就能計算與匯出。檔案留在你的瀏覽器，不會上傳；只有按下 Claude 判讀時才會送出該張圖。</p><nav id="nav" aria-label="工具"></nav></div></header>
+<style>
+.work{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:20px;align-items:start}.work.wide{grid-template-columns:repeat(3,minmax(0,1fr))}.wide .stage{grid-column:1/-1}
+.stage{background:var(--as);color:#fff;position:relative;border-radius:4px;overflow:hidden}.cv{position:relative;height:clamp(300px,62vh,640px)}.wide .cv{height:clamp(240px,40vh,420px)}.cv canvas{position:absolute;inset:0;width:100%!important;height:100%!important;display:block;touch-action:none}
+.stage .tools{display:flex;gap:4px;padding:6px;overflow-x:auto;background:#17181a;scrollbar-width:none}.stage .btn{flex:none;background:none;border-color:transparent;color:#fff}.stage .btn.on{background:#fff;color:#17181a}
+.hud{position:absolute;left:12px;bottom:10px;font-weight:500;background:#17181acc;padding:4px 10px;border-radius:3px;pointer-events:none}
+.busy::after{content:"處理中…";position:absolute;inset:0;display:grid;place-items:center;background:#17181ab8;color:#fff;font-weight:700;z-index:3}button.busy{position:relative;overflow:hidden}
+aside{max-height:none}.row{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0;align-items:end}
+.btn{font-family:inherit;font-size:15px;font-weight:500;line-height:1.2;color:inherit;background:var(--bg);border:1px solid var(--ln);border-radius:4px;padding:0 13px;min-height:44px;display:inline-flex;align-items:center;justify-content:center;gap:6px;cursor:pointer}.btn:hover{border-color:currentColor}.btn.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}.btn.pri{background:var(--pk);border-color:var(--pk);color:light-dark(#fff,#17181a)}.btn i{width:8px;height:8px;border-radius:50%;background:#ff2e7e}
+.file{position:relative}.file input{position:absolute;inset:0;opacity:0;cursor:pointer;font-size:0}.file:focus-within{outline:3px solid var(--pk);outline-offset:2px}
+input,select,textarea{font-family:inherit;font-size:16px;line-height:1.3;color:inherit;background:var(--bg);border:1px solid var(--ln);border-radius:4px;padding:8px 9px;min-height:44px;width:100%}input[type=range]{padding:0;border:0;accent-color:var(--pk);background:none}input[type=checkbox]{width:20px;height:20px;min-height:0;flex:none;accent-color:var(--pk);margin:2px 0 0}
+.f{display:block;font-size:14px;color:var(--mut);margin-bottom:8px}.f input,.f select,.f textarea{display:block;color:var(--ink);margin-top:3px}.f output{float:right;color:var(--ink);font-weight:700}.row>.f{flex:1 1 130px;max-width:260px;margin:0}.inl{flex:1 1 120px;width:auto}
+.g4{display:grid;grid-template-columns:1fr 1fr;gap:0 10px;align-items:end}.chk{display:flex;gap:9px;align-items:flex-start;padding:9px 0;cursor:pointer}.chk b{margin-right:8px}
+.pair select{padding-inline:4px}.pair{display:grid;grid-template-columns:1.05fr 1fr 1fr;gap:6px;align-items:center;font-size:14px;padding:2px 0}.pair.h{text-align:center;position:sticky;top:0;background:var(--bg);z-index:1}.pair.chg span{color:var(--pk);font-weight:700}.pair.chg [data-r=b]{border-color:var(--pk)}#rb-form{max-height:min(54vh,520px);overflow-y:auto;padding-right:4px}
+.src,.note,.empty{font-size:14px;color:var(--mut);overflow-wrap:anywhere}.note{margin-top:20px;max-width:70em}.err{color:var(--pk);font-weight:500}.err:empty{display:none}
+.figs{display:grid;grid-template-columns:repeat(4,1fr);margin:22px 0 4px;border-block:2px solid var(--ink)}.figs div{padding:12px 14px 12px 0}.figs div+div{border-left:1px solid var(--ln);padding-left:14px}.figs b{display:block;font:600 clamp(25px,3.3vw,40px)/1.1 "Barlow Semi Condensed","Noto Sans TC",sans-serif;font-variant-numeric:tabular-nums}.figs small{font-size:.5em;margin-left:4px}.figs span{font-size:14px;color:var(--mut)}.figs .hot b,.hot{color:var(--pk)}
+.two{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:0 36px}
+table{width:100%;border-collapse:collapse;font-size:15px;font-variant-numeric:tabular-nums}th{text-align:left;font-size:14px;font-weight:500;color:var(--mut)}td,th{padding:7px 10px 7px 0;border-bottom:1px solid var(--ln)}tr.chg td:last-child{color:var(--pk);font-weight:700}tr.sel{background:var(--sf)}td input:not([type=checkbox]),td select{min-height:40px;padding:5px 7px}
+.lk{font:inherit;font-weight:700;background:none;border:0;color:inherit;text-decoration:underline;min-height:40px;min-width:40px;text-align:left;cursor:pointer;padding:0}.lk.bad{color:var(--pk)}tr[data-z]{cursor:pointer}
+.hist{display:flex;align-items:end;gap:2px;height:130px;border-bottom:1px solid var(--ink)}.hist i{flex:1}.ax{display:flex;justify-content:space-between;font-size:13px;color:var(--mut);margin:4px 0 10px}.sp{display:inline-flex;align-items:end;gap:3px;height:30px}.sp i{width:11px}
+.strip{display:flex;gap:10px;overflow-x:auto;padding:14px 3px 8px}.thumb{flex:0 0 190px;font:inherit;text-align:left;color:inherit;background:var(--sf);border:2px solid transparent;border-radius:4px;padding:0 0 8px;cursor:pointer;overflow:hidden}.thumb.on{border-color:var(--pk)}.thumb img{display:block;width:100%;height:96px;object-fit:cover}.thumb span,.thumb small{display:block;padding:3px 9px 0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.thumb span{font-weight:700;font-size:15px}.thumb small{font-size:13px;color:var(--mut)}
+#br-z{width:100%;height:auto;display:block;border-radius:4px;background:#17181a}.btn .dot{width:12px;height:12px}.aibox,.aionly{display:none}.ai .aibox,.ai .aionly{display:block}.aibox{background:var(--sf);padding:14px 18px;margin-top:22px;border-radius:4px}.aibox h3{margin-top:0}
+#toast{position:fixed;left:50%;bottom:20px;transform:translate(-50%,90px);background:#17181a;color:#fff;border:1px solid #5d6065;padding:11px 18px;border-radius:4px;max-width:min(92vw,520px);transition:transform .2s;z-index:9;visibility:hidden}#toast.on{transform:translate(-50%,0);visibility:visible}#toast.bad{background:#ff2e7e;color:#17181a}
+@media(max-width:900px){.work,.two,.work.wide{grid-template-columns:minmax(0,1fr)}.cv{height:clamp(280px,48vh,480px)}#rb-form{max-height:none}.pair.h{position:static}}
+@media(max-width:600px){.cv{height:300px}.wide .cv{height:200px}.figs{grid-template-columns:1fr 1fr}.figs div:nth-child(odd){border-left:0;padding-left:0}.figs div:nth-child(n+3){border-top:1px solid var(--ln)}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--ln)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;color:var(--mut);font-size:14px}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+<main class="in" id="main"></main><div id="toast" role="status" aria-live="polite"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="core.js"></script><script src="vision.js"></script><script src="view3d.js"></script><script src="demo.js"></script><script src="t_rebar.js"></script><script src="t_cloud.js"></script><script src="t_change.js"></script><script src="t_cad.js"></script><script src="t_bridge.js"></script><script src="t_tunnel.js"></script><script src="t_label.js"></script>
+<script>{
+const L=[['rebar','鋼筋圖說','圖說改版，鋼筋用量差多少？','輸入或匯入兩版梁配筋，算出數量差異與報價待核項目。'],['cloud','點雲測量','現場與模型，哪裡有出入？','比對點雲與 IFC 模型的偏差，或用兩期測量資料算出挖填方。'],['change','工地變遷','兩次拍攝之間，現場變了什麼？','對齊兩期空拍，圈出變化區域並排出現勘順序。拖曳中間的白線可以對照前後。'],['cad','空拍轉 CAD','從空拍影像繪製 CAD 圖面','點一下地塊就描出邊界，依編號核對面積清冊，匯出 DXF。'],['bridge','橋梁檢測','這道痕跡真的是裂縫嗎？','找出疑似裂縫並連回原始照片與構件，逐處記錄現場查證結果。'],['tunnel','隧道襯砌','追蹤裂縫與滲水範圍','依里程對照歷次襯砌影像，計算每處異狀長了多少。'],['label','資料標註','複核機具輪廓，匯出訓練資料','描出機具輪廓、逐一複核，匯出 COCO 或 YOLO 格式。']];
+$('#nav').innerHTML=L.map(t=>`<a href="#${t[0]}">${t[1]}</a>`).join('');
+$('#main').innerHTML=L.map(t=>`<section id="s-${t[0]}" hidden><h2>${t[2]}</h2><p class="lead">${t[3]}</p><div class="body"></div></section>`).join('');
+const done={};
+const go=()=>{const id=L.some(t=>'#'+t[0]===location.hash)?location.hash.slice(1):'rebar';for(const t of L){$('#s-'+t[0]).hidden=t[0]!==id;const a=$(`#nav a[href="#${t[0]}"]`);if(t[0]===id){a.setAttribute('aria-current','page');const n=$('#nav');n.scrollLeft=a.offsetLeft-n.offsetLeft-40}else a.removeAttribute('aria-current')}if(!done[id]){done[id]=1;TOOLS[id].init($(`#s-${id} .body`))}};
+addEventListener('hashchange',go);
+const h=window.claude?.hot;h?.snapshot?.(()=>({rebar:TOOLS.rebar.state()}));
+const start=d=>{if(d?.rebar)TOOLS.rebar.restore(d.rebar);go()};h?.ready?h.ready(start):start(h?.data);
+}</script></body></html>

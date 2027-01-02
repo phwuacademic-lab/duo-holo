@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>開花島</title>
+<meta name="description" content="會開花的 3D 漂浮小島。用手指或滑鼠撥動花草，七種花代表七個教學問題，每朵大花是一件 AI 實作作品，點花看介紹、開啟作品，再挑最多三件做成一張學習明信片存下來。可切換清晨、正午、夜晚。珊瑚色海報風格，互動作品集入口。3D blooming island portfolio, postcard maker.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@700&family=Noto+Sans+TC:wght@400;700;900&display=swap">
+<style>
+:root{--ink:#571427;--peach:#ffd0ae;--teal:#08716c;--pale:#fff4e8;--hand:"LXGW WenKai TC","Kaiti TC","BiauKai",serif}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--peach);color:var(--ink);color-scheme:light;font:17px/1.65 "Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;overflow-x:clip}
+h1,h2,h3,p{margin:0}h2{font-size:clamp(32px,5vw,52px);line-height:1.15;font-weight:900}
+button,input,textarea{font:inherit;color:inherit}button{cursor:pointer}
+a{color:inherit}:focus-visible{outline:3px solid var(--teal);outline-offset:3px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:8px 20px;border:0;border-radius:23px;background:var(--teal);color:#fff;font-weight:700;text-decoration:none}
+.btn.alt{background:#fff;color:var(--ink)}.btn:disabled{opacity:.5}
+.band{padding:clamp(48px,7vw,96px) max(5vw,16px)}.wrap{max-width:1240px;margin:auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+#hero{--a:#ff9b78;--b:#ffd9b4;--t:#7d1a31;--h:#571427;position:relative;height:100vh;height:100svh;min-height:580px;max-height:980px;overflow:hidden;background:linear-gradient(var(--a),var(--b) 78%,var(--peach));color:var(--h)}
+#hero.noon{--a:#4cc7c0;--b:#c9f0dc;--t:#075450;--h:#06413e}
+#hero.night{--a:#1d1440;--b:#7a3565;--t:#ffc9a3;--h:#fff0e2}
+#hero h1{position:absolute;top:clamp(64px,9vh,96px);left:0;right:0;text-align:center;font-weight:900;font-size:min(27vw,34vh,300px);line-height:1;color:var(--t);letter-spacing:.02em;white-space:nowrap}
+#c{position:absolute;inset:0;width:100%;height:100%;touch-action:pan-y;cursor:grab;-webkit-user-select:none;user-select:none}
+nav{position:absolute;z-index:3;top:0;left:0;right:0;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0 20px;padding:10px max(3vw,16px);font-weight:700;font-size:15px}
+nav a{display:inline-flex;align-items:center;min-height:44px;text-decoration:none}nav a:hover{text-decoration:underline}nav div{display:flex;gap:20px}
+#lead{position:absolute;z-index:2;left:max(3vw,16px);bottom:28px;max-width:12.5em;pointer-events:none}#lead p{margin-bottom:12px;font-weight:700}#lead a{pointer-events:auto}
+#side{position:absolute;z-index:2;right:max(3vw,16px);bottom:28px;text-align:right;font-weight:700}
+#count{font-size:15px}#count b{font-size:34px;line-height:1.1}
+.set{display:flex;gap:8px;justify-content:flex-end;margin-top:8px}
+.set button{min-width:46px;height:46px;padding:0 12px;border-radius:23px;border:2px solid var(--h);background:transparent;font-size:15px;font-weight:700;color:var(--h)}
+.set button[aria-pressed=true]{background:var(--h);color:var(--b)}
+#tag,#hint{position:absolute;z-index:2;pointer-events:none;background:var(--ink);color:#fff;border-radius:16px;padding:4px 13px;font-size:14px;font-weight:700;white-space:nowrap;transform:translate(-50%,-150%)}
+#tag{left:0;top:0}#hint{left:50%;top:62%;transform:translate(-50%,0);background:#fff;color:var(--ink);transition:opacity .4s}
+#card{position:absolute;z-index:4;right:max(3vw,16px);top:50%;transform:translateY(-50%);width:320px;background:#fff;color:var(--ink);border-radius:20px;padding:20px;box-shadow:0 14px 40px #57142740}
+#card small{font-size:14px;font-weight:700}#card h3{font-size:23px;line-height:1.3;margin:4px 30px 6px 0}#card p{font-size:16px;margin-bottom:14px}
+#card .r{display:flex;flex-wrap:wrap;gap:8px}#card .x{position:absolute;right:8px;top:8px;width:44px;height:44px;border:0;background:none;font-size:24px}
+#card .alt{background:#ffe3cf}
+[hidden]{display:none!important}
+@media(max-width:700px){#hero h1{top:66px}nav div{gap:14px}nav .l{display:none}#lead{bottom:16px;max-width:10.5em}#lead p{font-size:15px;line-height:1.45;margin-bottom:8px}#side{bottom:16px}#count{font-size:14px}.set{gap:5px}.set button{padding:0 8px;min-width:44px;height:44px;font-size:14px}#card{left:16px;right:16px;width:auto;top:auto;bottom:16px;transform:none}#hint{top:73%}}
+</style>
+<header id="hero">
+<h1>開花島</h1>
+<canvas id="c" role="img" aria-label="一座漂浮的小島，島上的花會隨著撥動搖晃和綻放。所有作品也列在下方「七種花」。"></canvas>
+<nav><a href="#hero">開花島</a><div><a class="l" href="#cards">做明信片</a><a href="#flowers">七種花</a><a href="https://claude.ai/artifact/Bj64wnFKcbA7uPGXVPTTuy" target="_blank" rel="noopener">AI 實作島 ↗</a></div></nav>
+<div id="hint">左右撥動花草</div><div id="tag" hidden></div>
+<div id="lead"><p>每朵大花都是一件作品。撥開它，帶一張明信片回家。</p><a class="btn" href="#cards">做一張明信片</a></div>
+<div id="side"><div id="count" aria-live="polite"></div>
+<div class="set"><button id="left" aria-label="小島向左轉">←</button><button id="right" aria-label="小島向右轉">→</button><button id="all">全開</button></div>
+<div class="set" id="scenes"><button data-s="dawn">清晨</button><button data-s="noon">正午</button><button data-s="night">夜晚</button></div></div>
+<div id="card" hidden></div>
+</header>
+
+<style>
+#cards{background:var(--ink);color:#fff}
+#cards .wrap{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:clamp(24px,4vw,56px);align-items:center}
+#pc{display:block;width:100%;height:auto;border-radius:6px;transform:rotate(-1.4deg);box-shadow:0 22px 50px #0006}
+#cards h2{margin-bottom:10px}#cards label{display:block;font-weight:700;margin:16px 0 6px}
+#cards input,#cards textarea{width:100%;border:0;border-radius:12px;padding:11px 14px;background:var(--pale);color:var(--ink)}#cards textarea{resize:vertical;display:block}
+#picks{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}#picks button{min-height:44px;border:0;border-radius:22px;padding:4px 16px;background:var(--peach);color:var(--ink);font-weight:700;font-size:15px;text-align:left}
+#act{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}#msgs{font-size:15px;margin-top:12px;min-height:1.6em}
+#shot{margin-top:28px;text-align:center}#shot img{max-width:100%;border-radius:6px}
+@media(max-width:860px){#cards .wrap{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section id="cards" class="band"><div class="wrap">
+<canvas id="pc" width="1500" height="1000" role="img" aria-label="明信片預覽"></canvas>
+<div><h2>我的學習明信片</h2><p>左邊會印上你現在的小島：開了哪些花、是清晨還是夜晚，都會留下來。</p>
+<div id="picks"></div>
+<label for="msg">寫一句今天想記住的事</label><textarea id="msg" rows="3" maxlength="60" placeholder="例如：原來分數可以用跳的"></textarea>
+<label for="who">署名（用暱稱就好）</label><input id="who" maxlength="12" autocomplete="off" placeholder="例如：小島民">
+<div id="act"><button class="btn alt" id="snap">重新拍小島</button><button class="btn" id="save">產生明信片圖片</button></div>
+<p id="msgs" role="status"></p></div></div>
+<div id="shot" class="wrap" hidden></div>
+</section>
+
+<style>
+#flowers h2{margin-bottom:12px}#flowers .wrap>p{max-width:36em}
+#rows{margin-top:36px}.row{display:grid;grid-template-columns:120px minmax(0,1fr) minmax(0,1.5fr);gap:12px clamp(16px,3vw,44px);align-items:center;padding:20px 0;border-top:2px solid var(--ink)}
+.row img{width:120px;height:120px;display:block}.row h3{font-size:25px;line-height:1.3}.row ul{list-style:none;margin:0;padding:0}
+.row li{display:flex;align-items:center;gap:10px;justify-content:space-between}.row li a{padding:9px 0;font-weight:700;text-underline-offset:4px}
+.row li button{flex:none;min-height:44px;border:2px solid var(--ink);border-radius:22px;background:none;padding:0 14px;font-size:14px;font-weight:700}.row li button[aria-pressed=true]{background:var(--ink);color:#fff}
+@media(max-width:760px){.row{grid-template-columns:76px minmax(0,1fr)}.row img{width:76px;height:76px}.row ul{grid-column:1/-1}}
+footer{background:var(--teal);color:#fff}footer .wrap{display:flex;flex-wrap:wrap;gap:20px;align-items:center;justify-content:space-between}footer p{max-width:32em}
+</style>
+<section id="flowers" class="band"><div class="wrap"><h2>七種花，七個教學問題</h2><p>每種花選了三件作品。想先看哪個問題，就從那種花開始。</p><div id="rows"></div></div></section>
+<footer class="band"><div class="wrap"><div><h2>想看全部作品？</h2><p>這裡只種了 21 朵。完整作品都在 AI 實作島，依七座島分類，也能搜尋。</p></div><a class="btn alt" href="https://claude.ai/artifact/Bj64wnFKcbA7uPGXVPTTuy" target="_blank" rel="noopener">前往 AI 實作島 ↗</a></div></footer>
+
+<script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+<script>
+{
+const $=i=>document.getElementById(i),G='https://phwuacademic-lab.github.io/duo-holo/',C='https://claude.ai/artifact/';
+// 每種花：名稱、花名、顏色、問題、三件作品 [名稱, 說明, 連結]
+const T=[
+['認識校園與家鄉','鬱金香','#d8292f','人不在現場，要怎麼認識一個地方？',[['臺南大學擴增實境導覽','舉起手機，跟著金色導引線走訪校園。',G+'nutn-ar/'],['新生的一天','以新生的視角走完校園裡的一天。',C+'L4ukffKwyVcCkQ3syQyKQC'],['府城校區 3D 街廓','用真實地圖建出街廓，看一天的日照陰影。',G+'nutn/street-blocks/']]],
+['開口學語言','櫻花','#ff7fa6','單字記不住、不敢開口，要怎麼練？',[['小武士日語道場','在生活與旅遊情境裡練日語。',C+'Txbb8wwaCaP2qPwdEVBfiZ'],['小武士每日五關','每天走一張地圖，練國小英文 1200 字。',G+'daily-five/'],['真南人單字對決','雙人搶答，或全班紅青對抗。',G+'duel/']]],
+['看懂抽象概念','繡球花','#3d6fe0','課本上看不到、想不通的東西，要怎麼弄懂？',[['青蛙跳分數','幫青蛙選落點，用跳的認識分數。',G+'course-game/kit/frog.html'],['光圈互動實驗室','拖動焦距和光圈，看背景怎麼變模糊。',G+'aperture/'],['真南人骨骼教室','點一塊骨頭，真南人講給你聽。',G+'bone/']]],
+['練對動作與樂器','薰衣草','#8a4fd0','老師不在旁邊，怎麼知道自己做對了？',[['鋼琴花園','彈一個音，種一朵花。',G+'music/piano-garden/'],['真南人陪你超慢跑','打開鏡頭，和真南人一起踩節拍。',G+'jog/'],['找錯音聽力練習','樂譜藏了三個錯音，邊聽邊改。',G+'ear-training/']]],
+['課堂互動與自主學習','向日葵','#ffb800','怎麼讓每個學生都參與？',[['真南人歷史教室：鄭氏政權篇','七集互動影片，邊看邊闖關。',G+'koxinga/'],['真南人自然教室','在虛擬實驗桌測酸鹼、玩拔河。',G+'science/'],['真南人論文漫畫館','每篇研究不到 30 秒，附可用的步驟。',G+'courses/papers/']]],
+['探究真實議題','木棉花','#ff5a1f','怎麼用真實資料討論社會與環境？',[['真南人空氣偵探課','用真實測站資料闖五關。',G+'air/'],['福利社資料分析課','從一份有錯的帳本學會清理資料。',G+'shop-data/'],['空氣品質教學儀表板','用空氣品質資料上課。',C+'S2mH5KbeDGsiU3fRu3ds1R']]],
+['遊戲與故事創作','星星花','#0fa79c','怎麼把想像變成別人也想玩的體驗？',[['南大校園守護戰：突圍','在校區對抗失控無人機，可雙人合作。',G+'nutn/guardians/'],['真南人秘密基地','在 3D 營地裡露營的小遊戲。',C+'QX3Nefuex5HeME617An9V5'],['真南人 3D 虛擬主播','輸入講稿就會對嘴說話。',G+'vtuber/']]]
+];
+const W=[];T.forEach((t,k)=>t[4].forEach(w=>W.push({k,name:w[0],desc:w[1],url:w[2]})));
+let picks=[],scene='dawn',grown=[],api={},pic=null;
+const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+
+/* ---------- 清單 ---------- */
+$('rows').innerHTML=T.map((t,k)=>`<div class="row"><img alt="${t[1]}" data-f="${k}" src="data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10"><circle cx="5" cy="5" r="3" fill="${t[2]}"/></svg>`)}"><div><h3>${t[0]}</h3><p>${t[1]}：${t[3]}</p></div><ul>${W.map((w,i)=>w.k===k?`<li><a href="${w.url}" target="_blank" rel="noopener">${w.name}</a><button data-p="${i}" aria-label="把${w.name}放進明信片"></button></li>`:'').join('')}</ul></div>`).join('');
+function toggle(i){const at=picks.indexOf(i);if(at>=0)picks.splice(at,1);else{if(picks.length>2)picks.shift();picks.push(i)}sync()}
+function sync(){
+ document.querySelectorAll('[data-p]').forEach(b=>{const on=picks.includes(+b.dataset.p);b.setAttribute('aria-pressed',on);b.textContent=on?'已放入':'放進明信片'});
+ $('picks').innerHTML=picks.length?picks.map(i=>`<button data-r="${i}" aria-label="移除${W[i].name}">${W[i].name} ×</button>`).join(''):'<span>還沒放入作品。點島上的花，或從下方七種花挑選，最多三件。</span>';
+ draw();
+}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-p],[data-r]');if(b)toggle(+(b.dataset.p??b.dataset.r))});
+
+/* ---------- 明信片 ---------- */
+const pc=$('pc'),x=pc.getContext('2d'),SK={dawn:['#ff9b78','#ffe0c0','#7d1a31'],noon:['#4cc7c0','#d6f5e4','#075450'],night:['#1d1440','#8a3d6d','#ffc9a3']};
+function lines(s,w,max){const out=[];let l='';for(const ch of s){if(ch==='\n'||x.measureText(l+ch).width>w){out.push(l);l=ch==='\n'?'':ch}else l+=ch}if(l)out.push(l);if(out.length>max){out.length=max;out[max-1]=out[max-1].slice(0,-1)+'…'}return out}
+function draw(){
+ const s=SK[scene],H='"LXGW WenKai TC","Kaiti TC",serif',N='"Noto Sans TC","PingFang TC",sans-serif';
+ x.fillStyle='#fffaf2';x.fillRect(0,0,1500,1000);
+ const g=x.createLinearGradient(0,40,0,960);g.addColorStop(0,s[0]);g.addColorStop(1,s[1]);x.fillStyle=g;x.fillRect(40,40,860,920);
+ x.save();x.beginPath();x.rect(40,40,860,920);x.clip();x.fillStyle=s[2];x.textAlign='center';x.font='900 250px '+N;x.fillText('開花島',470,310);if(pic)x.drawImage(pic,40,100,860,860);x.restore();
+ x.textAlign='left';x.fillStyle='#571427';x.font='700 30px '+N;x.fillText('學習明信片',950,95);
+ // 郵票與郵戳
+ x.fillStyle=picks.length?T[W[picks[0]].k][2]:'#08716c';x.fillRect(1310,55,140,170);x.fillStyle='#fffaf2';for(let i=0;i<8;i++)for(const X of[1310,1450]){x.beginPath();x.arc(X,66+i*21.5,6,0,7);x.fill()}for(let i=0;i<7;i++)for(const Y of[55,225]){x.beginPath();x.arc(1319+i*20.5,Y,6,0,7);x.fill()}
+ const im=thumbs[picks.length?W[picks[0]].k:1];if(im&&im.complete&&im.naturalWidth)x.drawImage(im,1320,72,120,120);
+ const d=new Date();x.strokeStyle='#571427';x.lineWidth=4;x.beginPath();x.arc(1255,190,62,0,7);x.stroke();x.beginPath();x.arc(1255,190,50,0,7);x.stroke();x.fillStyle='#571427';x.textAlign='center';x.font='700 21px '+N;x.fillText(d.getFullYear(),1255,182);x.fillText((d.getMonth()+1)+'.'+d.getDate(),1255,210);x.textAlign='left';
+ // 手寫訊息
+ x.font='700 46px '+H;const m=$('msg').value.trim();x.fillStyle=m?'#571427':'#a2707b';const L=lines(m||'今天想記住的事，寫在這裡。',490,5);
+ for(let i=0;i<5;i++){const y=335+i*70;x.fillText(L[i]||'',950,y);x.fillStyle='#e9c4ab';x.fillRect(950,y+16,500,3);x.fillStyle=m?'#571427':'#a2707b'}
+ x.fillStyle='#571427';if(picks.length){x.font='700 24px '+N;x.fillText('我帶走的花',950,718)}
+ picks.forEach((i,n)=>{const y=768+n*52,w=W[i];const t=thumbs[w.k];if(t&&t.complete&&t.naturalWidth)x.drawImage(t,944,y-36,50,50);x.font='700 28px '+N;x.fillText(lines(w.name,430,1)[0],1006,y)});
+ const who=$('who').value.trim();if(who){x.textAlign='right';x.font='700 40px '+H;x.fillText(who,1450,940);x.textAlign='left'}
+}
+const thumbs=[];
+$('msg').oninput=$('who').oninput=draw;
+document.fonts.ready.then(draw);
+function fonts(){const s='開花島學習明信片'+$('msg').value+$('who').value+picks.map(i=>W[i].name).join('');return Promise.all([document.fonts.load('700 46px "LXGW WenKai TC"',s+'今天想記住的事，寫在這裡。'),document.fonts.load('900 250px "Noto Sans TC"','開花島'),document.fonts.load('700 28px "Noto Sans TC"',s+'我帶走的花…0123456789.')]).catch(()=>{})}
+$('msg').onblur=$('who').onblur=()=>fonts().then(draw);fonts().then(draw);
+let dl=null;try{window.claude?.use?.('downloads').then(d=>dl=d,()=>{})}catch(e){}
+$('snap').onclick=()=>{if(api.shoot){api.shoot();draw();$('msgs').textContent='已換成小島現在的樣子。'}else $('msgs').textContent='這台裝置無法顯示 3D 小島，明信片仍可使用。'};
+$('save').onclick=async()=>{await fonts();draw();pc.toBlob(async b=>{
+ $('shot').hidden=false;$('shot').innerHTML='<img alt="完成的明信片">';$('shot').firstChild.src=pc.toDataURL('image/png');
+ $('msgs').textContent='明信片在下方。手機長按圖片、電腦按右鍵，就能存下來。';
+ if(dl)try{await dl.save({filename:'開花島明信片.png',data:b});$('msgs').textContent='明信片已送出儲存。下方也有一份圖片。'}catch(e){}
+},'image/png')};
+
+/* ---------- 3D 小島 ---------- */
+function world(){
+const cv=$('c'),hero=$('hero'),R=new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:true});
+const phone=innerWidth<700;R.setPixelRatio(Math.min(devicePixelRatio,phone?1.75:2));R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;
+const S=new THREE.Scene(),cam=new THREE.PerspectiveCamera(28,1,.1,100);
+const hemi=new THREE.HemisphereLight(0xffffff,0xd98a70,1.7),sun=new THREE.DirectionalLight(0xfff0d8,2.6);sun.position.set(-8,13,8);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);Object.assign(sun.shadow.camera,{left:-8,right:8,top:8,bottom:-8,near:2,far:35});sun.shadow.bias=-.002;sun.shadow.normalBias=.04;S.add(hemi,sun);
+const isle=new THREE.Group();S.add(isle);
+let seed=7;const rnd=()=>(seed=seed*16807%2147483647)/2147483647;
+const mat=new THREE.MeshLambertMaterial({vertexColors:true}),mk=c=>new THREE.MeshLambertMaterial({color:c}),flat=c=>new THREE.MeshLambertMaterial({color:c,flatShading:true});
+// 合併幾何並上色
+function merge(parts){const p=[],n=[],c=[];for(const [geo,col,m] of parts){const g=geo.index?geo.toNonIndexed():geo.clone();if(m)g.applyMatrix4(m);p.push(...g.attributes.position.array);n.push(...g.attributes.normal.array);const k=new THREE.Color(col);for(let i=0;i<g.attributes.position.count;i++)c.push(k.r,k.g,k.b)}const o=new THREE.BufferGeometry();o.setAttribute('position',new THREE.Float32BufferAttribute(p,3));o.setAttribute('normal',new THREE.Float32BufferAttribute(n,3));o.setAttribute('color',new THREE.Float32BufferAttribute(c,3));return o}
+const M4=(px,py,pz,rx=0,ry=0,rz=0,sx=1,sy=1,sz=1)=>new THREE.Matrix4().compose(new THREE.Vector3(px,py,pz),new THREE.Quaternion().setFromEuler(new THREE.Euler(rx,ry,rz,'YXZ')),new THREE.Vector3(sx,sy,sz));
+const ball=new THREE.SphereGeometry(1,9,6);
+// 一圈花瓣：數量、長、寬、上揚角、顏色
+function ring(n,len,wid,up,col,off=0,y=0){return Array.from({length:n},(_,i)=>{const a=(i+off)/n*Math.PI*2;const m=new THREE.Matrix4().makeTranslation(0,y,0).multiply(new THREE.Matrix4().makeRotationY(a)).multiply(new THREE.Matrix4().makeRotationX(-up)).multiply(M4(0,0,len*.62,0,0,0,wid,.05,len*.55));return[ball,col,m]})}
+const heads=[
+ merge([...ring(3,.62,.3,1.25,'#d8292f'),...ring(3,.62,.3,1.12,'#f0484a',.5)]),
+ merge([...ring(5,.52,.27,.3,'#ff9dbb'),...ring(5,.3,.13,.5,'#ffd3e0',0,.03),[ball,'#c22f5c',M4(0,.08,0,0,0,0,.12,.1,.12)]]),
+ merge(Array.from({length:26},(_,i)=>{const y=1-i/25*1.5,r=Math.sqrt(1-y*y),a=i*2.4;return[ball,['#3d6fe0','#6f97f5','#a5bffc'][i%3],M4(Math.cos(a)*r*.38,.2+y*.32,Math.sin(a)*r*.38,0,0,0,.15,.13,.15)]})),
+ merge(Array.from({length:24},(_,i)=>{const a=i*2.2,r=.17*(1-i/34);return[ball,['#8a4fd0','#a873e8','#6b34ae'][i%3],M4(Math.cos(a)*r,-.35+i*.05,Math.sin(a)*r,0,0,0,.1,.085,.1)]})),
+ merge([...ring(13,.6,.13,.2,'#ffb800'),...ring(13,.5,.12,.38,'#ffd23d',.5,.03),[ball,'#6b3515',M4(0,.06,0,0,0,0,.26,.13,.26)]]),
+ merge([...ring(5,.6,.26,.55,'#ff5a1f'),...ring(5,.36,.12,.95,'#ffb23b',.5),[ball,'#ffd23d',M4(0,.12,0,0,0,0,.14,.13,.14)]]),
+ merge([...ring(6,.62,.14,.35,'#0fa79c'),...ring(6,.45,.12,.6,'#7fe3d6',.5,.02),[ball,'#ffe27a',M4(0,.08,0,0,0,0,.13,.12,.13)]])];
+const daisy=merge([...ring(8,.26,.075,.15,'#ffffff'),[ball,'#ffc933',M4(0,.03,0,0,0,0,.09,.07,.09)]]),
+ bud=merge([...ring(5,.2,.1,.6,'#ffe0ea'),[ball,'#f7a83a',M4(0,.05,0,0,0,0,.06,.05,.06)]]);
+const stem=(h,leaf)=>merge([[new THREE.CylinderGeometry(.035,.05,h,5),'#3f8a3c',M4(0,h/2,0)],...(leaf?[[ball,'#57a84b',M4(.2,h*.35,0,0,0,.6,.24,.03,.09)],[ball,'#4a9843',M4(-.17,h*.5,.03,0,0,-.6,.2,.03,.08)]]:[])]);
+const tuft=merge([0,1,2,3,4].map(i=>[new THREE.ConeGeometry(.045,.55,4),['#5fb04e','#4a9843','#79c45e'][i%3],M4(Math.cos(i*1.3)*.1,.25,Math.sin(i*1.3)*.1,Math.sin(i*1.3)*.35,0,-Math.cos(i*1.3)*.35)]));
+// 地形
+const RAD=5.6,Hh=(a,b)=>{const r=Math.hypot(a,b)/RAD;return 1.15*(1-r*r)+.13*Math.sin(a*1.3+1)*Math.cos(b*1.1)};
+const edge=a=>RAD*(1+.05*Math.sin(a*3+1)+.035*Math.sin(a*7));
+{const p=[],ix=[],seg=64,rr=12;for(let i=0;i<=rr;i++)for(let j=0;j<seg;j++){const a=j/seg*Math.PI*2,r=edge(a)*i/rr,X=Math.cos(a)*r,Z=Math.sin(a)*r;p.push(X,Hh(X,Z),Z)}for(let i=0;i<rr;i++)for(let j=0;j<seg;j++){const a=i*seg+j,b=i*seg+(j+1)%seg,c=a+seg,d=b+seg;ix.push(a,b,c,b,d,c)}
+ const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(p,3));g.setIndex(ix);g.computeVertexNormals();var land=new THREE.Mesh(g,mk('#86cc5a'));land.receiveShadow=true;isle.add(land)}
+{const p=[],col=[],ix=[],seg=40,L=[[1,0],[1.02,-.35],[.9,-.9],[.68,-1.7],[.42,-2.6],[.18,-3.4],[.02,-3.9]],cs=['#5da443','#b8694a','#a4553f','#8d4438','#7a3833','#682f30','#5a2a2e'];L.forEach(([k,y],i)=>{for(let j=0;j<seg;j++){const a=j/seg*Math.PI*2,q=i>1?1+(rnd()-.5)*.24:1,r=edge(a)*k*q,X=Math.cos(a)*r,Z=Math.sin(a)*r;p.push(X,i?y+(i>1?(rnd()-.5)*.35:0)+.05:Hh(X,Z),Z);const c=new THREE.Color(cs[i]);col.push(c.r,c.g,c.b)}});
+ for(let i=0;i<L.length-1;i++)for(let j=0;j<seg;j++){const a=i*seg+j,b=i*seg+(j+1)%seg,c=a+seg,d=b+seg;ix.push(a,b,c,b,d,c)}
+ const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(p,3));g.setAttribute('color',new THREE.Float32BufferAttribute(col,3));g.setIndex(ix);g.computeVertexNormals();isle.add(new THREE.Mesh(g,new THREE.MeshLambertMaterial({vertexColors:true,flatShading:true})))}
+// 小學堂與大樹
+const HX=-.9,HZ=-2.1,house=new THREE.Group();house.position.set(HX,Hh(HX,HZ)-.1,HZ);house.rotation.y=.35;
+const box=(w,h,d,c,X,Y,Z,g=house)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mk(c));m.position.set(X,Y,Z);m.castShadow=m.receiveShadow=true;g.add(m);return m};
+box(2.3,1.25,1.4,'#fff1dd',0,.62,0);box(.7,2.1,.7,'#fff1dd',0,1.05,.5);
+{const s=new THREE.Shape([new THREE.Vector2(-.95,0),new THREE.Vector2(.95,0),new THREE.Vector2(0,.8)]),g=new THREE.ExtrudeGeometry(s,{depth:2.6,bevelEnabled:false});g.translate(0,0,-1.3);g.rotateY(Math.PI/2);const m=new THREE.Mesh(g,flat('#b9333c'));m.position.y=1.22;m.castShadow=true;house.add(m);const t=new THREE.Mesh(new THREE.ConeGeometry(.68,.85,4),flat('#b9333c'));t.rotation.y=Math.PI/4;t.position.set(0,2.5,.5);t.castShadow=true;house.add(t)}
+box(.36,.62,.06,'#08716c',0,.35,.87);const wins=[box(.38,.42,.06,'#ffcf6b',-.72,.7,.71),box(.38,.42,.06,'#ffcf6b',.72,.7,.71)];{const m=new THREE.Mesh(new THREE.CylinderGeometry(.18,.18,.05,20),mk('#ffcf6b'));m.rotation.x=Math.PI/2;m.position.set(0,1.62,.87);house.add(m);wins.push(m)}isle.add(house);
+const tree=new THREE.Group();{const t=new THREE.Mesh(new THREE.CylinderGeometry(.14,.24,1.9,7),mk('#7a4630'));t.position.y=.95;t.castShadow=true;tree.add(t);[[0,2.3,0,.95],[.65,2,.2,.65],[-.6,2.05,-.1,.7],[.1,2.95,-.1,.62]].forEach(([a,b,c,r],i)=>{const m=new THREE.Mesh(new THREE.IcosahedronGeometry(r,2),mk(['#3f9a4c','#56b356','#4aa552','#6cc263'][i]));m.position.set(a,b,c);m.castShadow=true;tree.add(m)})}tree.position.set(2.1,Hh(2.1,-2.5)-.1,-2.5);isle.add(tree);
+// 花：格位、彈簧
+const F=[],stems=[stem(1.25,1),stem(1.5,1),stem(1.1,1)],sm=stem(.62,0),sm2=stem(.42,0);
+const N=150,spots=[];for(let i=0;i<N;i++){const r=5.15*Math.sqrt((i+.5)/N),a=i*2.39996,X=Math.cos(a)*r,Z=Math.sin(a)*r;if(Math.hypot(X-HX,Z-HZ)<1.75||Math.hypot(X-2.1,Z+2.5)<.6)continue;spots.push([X,Z])}
+// 作品花平均分散
+const chosen=[];{const cand=spots.map((_,i)=>i).filter(i=>spots[i][1]>-2.9);let cur=cand[8];while(chosen.length<21){chosen.push(cur);let best=-1,bi=0;for(const i of cand){const d=Math.min(...chosen.map(j=>Math.hypot(spots[i][0]-spots[j][0],spots[i][1]-spots[j][1])));if(d>best){best=d;bi=i}}cur=bi}}
+const order=Array.from({length:21},(_,i)=>i*8%21);
+spots.forEach(([X,Z],i)=>{const w=chosen.indexOf(i)>=0?order[chosen.indexOf(i)]:-1,g=new THREE.Group();g.position.set(X,Hh(X,Z)-.04,Z);const kind=w>=0?0:rnd()<.45?1:rnd()<.6?2:3;
+ const h=kind===0?[1.25,1.5,1.1][w%3]:kind===1?.62:kind===2?.42:0,s=new THREE.Mesh(kind===0?stems[w%3]:kind===1?sm:kind===2?sm2:tuft,mat);s.castShadow=kind===0;g.add(s);let hd=null;
+ if(kind<3){hd=new THREE.Group();hd.position.y=h;const m=new THREE.Mesh(kind===0?heads[W[w].k]:kind===1?daisy:bud,mat);m.castShadow=kind===0;m.rotation.set([3,2].includes(kind===0?W[w].k:-1)?0:.55,0,0);hd.add(m);g.add(hd)}
+ g.rotation.order='YXZ';isle.add(g);F.push({g,hd,w,kind,X,Z,size:(kind===0?1.12:1)*(.85+rnd()*.3),ph:rnd()*6,bx:0,bz:0,vx:0,vz:0,hx:0,hz:0,ux:0,uz:0,k:0,kv:0,goal:0,wait:0})});
+F.forEach(f=>{if(f.kind===3||(f.w>=0?(f.w%3===0||f.w%7===1):f.X>-1.5&&rnd()<.5))f.goal=1});
+// 蝴蝶
+const flies=[0,1,2,3].map(i=>{const g=new THREE.Group(),m=new THREE.MeshLambertMaterial({color:['#ffffff','#ffd23d','#ff7fa6','#ffffff'][i],side:THREE.DoubleSide}),q=new THREE.CircleGeometry(.17,10);q.translate(.15,0,0);const a=new THREE.Mesh(q,m),b=new THREE.Group();a.rotation.x=-Math.PI/2;const c=a.clone();b.add(c);b.scale.x=-1;const l=new THREE.Group();l.add(a);g.add(l,b);g.userData={l,b,i};S.add(g);return g});
+// 雲
+const clouds=[[-7.5,1.2,-7,1.5],[8,3.2,-9,1.8]].map(([a,b,c,s],i)=>{const g=new THREE.Group(),m=new THREE.MeshLambertMaterial({color:'#fff'});[[0,0,0,.9],[.9,-.1,.1,.65],[-.9,-.12,0,.7],[.3,.4,-.2,.6]].forEach(([X,Y,Z,r])=>{const q=new THREE.Mesh(new THREE.SphereGeometry(r,14,10),m);q.position.set(X,Y,Z);q.scale.y=.7;g.add(q)});g.position.set(a,b,c);g.scale.setScalar(s);g.userData.x=a;g.userData.m=m;S.add(g);return g});
+
+// 花朵小圖
+{R.setPixelRatio(1);R.setSize(240,240,false);const s2=new THREE.Scene();s2.add(new THREE.HemisphereLight(0xffffff,0xffc0a0,2.2));const l=new THREE.DirectionalLight(0xffffff,2);l.position.set(-2,4,3);s2.add(l);const c2=new THREE.PerspectiveCamera(30,1,.1,20);c2.position.set(0,2.1,2.9);c2.lookAt(0,-.02,0);
+ heads.forEach((h,k)=>{const g=new THREE.Group(),m=new THREE.Mesh(h,mat),st=new THREE.Mesh(stems[0],mat);st.position.y=-1.25;g.add(m,st);if(k===3)g.position.y=-.2;s2.add(g);R.render(s2,c2);const u=cv.toDataURL();s2.remove(g);const im=new Image();im.onload=draw;im.src=u;thumbs[k]=im;document.querySelector(`[data-f="${k}"]`).src=u});R.setPixelRatio(Math.min(devicePixelRatio,phone?1.75:2))}
+
+function frame(w,h){cam.aspect=w/h;const t=Math.tan(14*Math.PI/180),d=Math.max(6.5/(t*cam.aspect),w<700?26:24);const el=.5;cam.position.set(0,Math.sin(el)*d,Math.cos(el)*d);const vis=2*t*d;cam.lookAt(0,0,0);const sh=w<700?.055:.115;cam.setViewOffset(w,h,0,-h*sh,w,h);cam.updateProjectionMatrix();return vis}
+let cw=0,ch=0;function size(){cw=hero.clientWidth;ch=hero.clientHeight;if(!cw)return;R.setSize(cw,ch,false);frame(cw,ch)}size();const ro=new ResizeObserver(size);ro.observe(hero);
+let rot=0,rotTo=0;
+function setScene(s){scene=s;hero.className=s;document.querySelectorAll('[data-s]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.s===s));const n=s==='night';hemi.color.set(n?'#a99cff':'#ffffff');hemi.groundColor.set(n?'#5b2a5a':s==='noon'?'#7fc7b0':'#e08d70');hemi.intensity=n?1.35:1.7;sun.color.set(n?'#c9c2ff':s==='noon'?'#ffffff':'#ffe2bd');sun.intensity=n?1.1:2.5;sun.position.set(s==='noon'?-3:-8,s==='noon'?16:12,s==='noon'?6:8);wins.forEach(w=>w.material.emissive.set(n?'#ffb63d':'#000000'));clouds.forEach(c=>{c.userData.m.color.set(n?'#a783c4':'#ffffff')});draw()}
+function count(){const n=F.filter(f=>f.w>=0&&f.goal).length;$('count').innerHTML=`<b>${n}</b> / 21 件作品開花`;grown=F.filter(f=>f.w>=0&&f.goal).map(f=>f.w)}
+// 撥動
+const ray=new THREE.Raycaster(),v2=new THREE.Vector2(),v3=new THREE.Vector3();let last=null,down=null,at=null,sel=null;
+function ground(e){const r=cv.getBoundingClientRect();v2.set((e.clientX-r.left)/r.width*2-1,1-(e.clientY-r.top)/r.height*2);ray.setFromCamera(v2,cam);const h=ray.intersectObject(land)[0];return h?isle.worldToLocal(h.point.clone()):null}
+function brush(p,dx,dz){let c=0;for(const f of F){const d=Math.hypot(f.X-p.x,f.Z-p.z);if(d<1.7){const q=1-d/1.7;f.vz+=Math.max(-7,Math.min(7,-dx*q*9));f.vx+=Math.max(-7,Math.min(7,dz*q*9));if(!f.goal&&d<1.25){f.goal=1;f.wait=d*.18;c=1}}}if(c)count();$('hint').style.opacity=0}
+const headPos=f=>{(f.hd||f.g).getWorldPosition(v3);v3.project(cam);return[(v3.x+1)/2*cw,(1-v3.y)/2*ch]};
+function near(e,max){const r=cv.getBoundingClientRect(),X=e.clientX-r.left,Y=e.clientY-r.top;let b=null,bd=max;for(const f of F)if(f.w>=0&&f.k>.5){const[a,c]=headPos(f),d=Math.hypot(a-X,c-Y);if(d<bd){bd=d;b=f}}return b}
+let hov=null;
+cv.addEventListener('pointerdown',e=>{down=[e.clientX,e.clientY];last=ground(e);if(e.pointerType==='touch'&&last)at=last});
+cv.addEventListener('pointermove',e=>{const p=ground(e);if(p&&last)brush(p,p.x-last.x,p.z-last.z);last=p;at=p||at;if(e.pointerType==='mouse'){hov=near(e,30);cv.style.cursor=hov?'pointer':'grab'}});
+cv.addEventListener('pointerleave',()=>{last=null;hov=null});cv.addEventListener('pointercancel',()=>{last=null;down=null});
+cv.addEventListener('pointerup',e=>{if(down&&Math.hypot(e.clientX-down[0],e.clientY-down[1])<9){const f=near(e,42);if(f)open(f);else{const p=ground(e);if(p)brush(p,.5,.2);shut()}}down=null;if(e.pointerType!=='mouse')last=null});
+function open(f){sel=f;const w=W[f.w],t=T[w.k],c=$('card');c.innerHTML=`<button class="x" aria-label="關閉">×</button><small>${t[1]}｜${t[0]}</small><h3>${w.name}</h3><p>${w.desc}</p><div class="r"><a class="btn" href="${w.url}" target="_blank" rel="noopener">打開作品 ↗</a><button class="btn alt" data-p="${f.w}"></button></div>`;c.hidden=false;c.querySelector('.x').onclick=shut;$('hint').style.opacity=0;f.vx+=2;f.vz+=3;sync()}
+function shut(){sel=null;$('card').hidden=true}
+addEventListener('keydown',e=>{if(e.key==='Escape')shut()});
+$('left').onclick=()=>rotTo-=.9;$('right').onclick=()=>rotTo+=.9;
+$('all').onclick=()=>{F.forEach(f=>{if(!f.goal){f.goal=1;f.wait=Math.hypot(f.X,f.Z)*.16}});count();$('hint').style.opacity=0};
+$('scenes').onclick=e=>{const b=e.target.closest('[data-s]');if(b){setScene(b.dataset.s);api.shoot();draw()}};
+// 動態
+function step(dt,t){for(const f of F){if(f.goal){if(f.wait>0)f.wait-=dt;else{f.kv+=((1-f.k)*70-f.kv*9)*dt;f.k+=f.kv*dt}}
+ const s=Math.max(.001,f.k)*f.size;f.g.scale.setScalar(s);f.g.visible=f.k>.01;if(!f.g.visible)continue;
+ const wx=still?0:Math.sin(t*1.1+f.X*.5+f.ph*.2)*.05,wz=still?0:Math.sin(t*.9+f.Z*.6+f.ph*.2)*.06;
+ f.vx+=((wx-f.bx)*42-f.vx*3.6)*dt;f.vz+=((wz-f.bz)*42-f.vz*3.6)*dt;f.bx=Math.max(-.95,Math.min(.95,f.bx+f.vx*dt));f.bz=Math.max(-.95,Math.min(.95,f.bz+f.vz*dt));
+ f.g.rotation.x=f.bx;f.g.rotation.z=f.bz;
+ if(f.hd){f.ux+=((f.bx-f.hx)*60-f.ux*4)*dt;f.uz+=((f.bz-f.hz)*60-f.uz*4)*dt;f.hx+=f.ux*dt;f.hz+=f.uz*dt;f.hd.rotation.x=(f.hx-f.bx)*1.6+f.bx*.4;f.hd.rotation.z=(f.hz-f.bz)*1.6+f.bz*.4;f.hd.rotation.y=-isle.rotation.y}}}
+let on=true,t=0,prev=0;const io=new IntersectionObserver(e=>{on=e[0].isIntersecting;if(on)prev=0});io.observe(hero);
+function tick(now){requestAnimationFrame(tick);if(!on||!cw)return;const dt=Math.min(.033,prev?(now-prev)/1000:.016);prev=now;t+=dt;
+ rot+=(rotTo-rot)*Math.min(1,dt*4);isle.rotation.y=rot+(still?0:Math.sin(t*.25)*.09);isle.position.y=still?0:Math.sin(t*.8)*.12;step(dt,t);
+ const base=at||{x:0,z:1};flies.forEach(g=>{const{l,b,i}=g.userData,a=t*(.7+i*.13)+i*1.7;v3.set(base.x+Math.cos(a)*(1.3+i*.5),2.6+Math.sin(t*1.7+i)*.4+i*.15,base.z+Math.sin(a*1.2)*(1.1+i*.3));isle.localToWorld(v3);if(!still||!g.userData.set){g.position.lerp(v3,g.userData.set?.04:1);g.userData.set=1}const f=still?.4:Math.sin(t*15+i)*.9;l.rotation.z=f;b.rotation.z=-f;g.rotation.y=-a});
+ clouds.forEach((c,i)=>c.position.x=c.userData.x+(still?0:Math.sin(t*.12+i)*.8));
+ R.render(S,cam);const f=hov||sel,g=$('tag');g.hidden=!f;if(f){const[X,Y]=headPos(f);g.textContent=W[f.w].name;const hw=g.offsetWidth/2+8;g.style.left=Math.max(hw,Math.min(cw-hw,X))+'px';g.style.top=Y-6+'px'}}
+api.shoot=()=>{const pr=R.getPixelRatio();R.setPixelRatio(1);R.setSize(1000,1000,false);frame(1000,1000);cam.clearViewOffset();cam.updateProjectionMatrix();cam.setViewOffset(1000,1000,0,-60,1000,1000);R.render(S,cam);const p=document.createElement('canvas');p.width=p.height=1000;p.getContext('2d').drawImage(cv,0,0);pic=p;R.setPixelRatio(pr);size();R.render(S,cam)};
+api.restore=(g,s)=>{if(g)F.forEach(f=>{if(f.w>=0&&g.includes(f.w))f.goal=1});setScene(SK[s]?s:'dawn');count()};
+api.ready=()=>{for(let i=0;i<120;i++)step(.016,i*.016);isle.updateMatrixWorld(true);api.shoot();draw();requestAnimationFrame(tick)};
+// 捲到明信片時自動拍下最新的小島
+const io2=new IntersectionObserver(e=>{if(e[0].isIntersecting){api.shoot();draw()}},{rootMargin:'0px 0px 80px'});io2.observe($('cards'));
+}
+/* ---------- 啟動與還原 ---------- */
+function start(d={}){
+ picks=Array.isArray(d.picks)?d.picks.filter(i=>W[i]):[];if(d.msg)$('msg').value=d.msg;if(d.who)$('who').value=d.who;
+ try{world();api.restore(d.grown,d.scene);api.ready()}catch(e){console.error(e);api={};$('side').hidden=true;$('hint').textContent='這台裝置無法顯示 3D 小島，請往下看七種花'}
+ sync();
+}
+const hot=window.claude?.hot;hot?.snapshot?.(()=>({picks,scene,grown,msg:$('msg').value,who:$('who').value}));
+hot?.ready?hot.ready(start):start(hot?.data??{});
+}
+</script>
+</body>
+</html>
